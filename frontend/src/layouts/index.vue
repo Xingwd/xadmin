@@ -21,7 +21,7 @@ import { useEventListener } from '@vueuse/core'
 import { BEFORE_RESIZE_LAYOUT } from '/@/stores/constant/cacheKey'
 import { isEmpty } from 'lodash-es'
 import { setNavTabsWidth } from '/@/utils/layout'
-import useAuth, { clearSession, isLoggedIn } from '/@/utils/useAuth'
+import useAuth, { isLoggedIn } from '/@/utils/useAuth'
 import { ElMessage } from 'element-plus'
 import { ApiError } from '/@/client'
 
@@ -39,7 +39,7 @@ const state = reactive({
     autoMenuCollapseLock: false,
 })
 
-const { user: currentUser, userQueryError } = useAuth()
+const { user: currentUser, userQueryError, clearSession } = useAuth()
 
 const initialized = ref(false)
 

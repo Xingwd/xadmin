@@ -1,6 +1,7 @@
 import { test, expect, request } from '@playwright/test'
 import { firstSuperuser, firstSuperuserPassword } from './config.ts'
 import { LoginPage } from './pages/login.page'
+import { HomePage } from './pages/home.page'
 
 const API = 'http://localhost:8000/api/v1'
 
@@ -40,5 +41,11 @@ test.describe('Stale cached token', () => {
         await expect(loginPage.loginBox).toBeVisible({ timeout: 10000 })
         await expect(page).toHaveURL(/#\/login/)
         expect(await page.evaluate(() => window.localStorage.getItem('accessToken'))).toBeNull()
+
+        // 重新登录后不应因为旧的 /users/me 错误缓存再次被踢回登录页
+        await loginPage.login(firstSuperuser, firstSuperuserPassword)
+        const homePage = new HomePage(page)
+        await expect(homePage.welcomeTitle).toBeVisible({ timeout: 10000 })
+        await expect(page).not.toHaveURL(/#\/login/)
     })
 })
