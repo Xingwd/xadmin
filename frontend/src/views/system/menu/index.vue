@@ -56,8 +56,11 @@ const xaTable = new XaTableClass(
                 prop: 'menu_item_type',
                 align: 'center',
                 render: 'tag',
-                custom: { tab: 'primary', iframe: 'success', link: 'warning' },
+                // 目录的 menu_item_type 为 null，用 default 回退为 dir 展示
+                default: 'dir',
+                custom: { dir: 'info', tab: 'primary', iframe: 'success', link: 'warning' },
                 replaceValue: {
+                    dir: t('system.menus.type dir'),
                     tab: t('system.menus.type tab'),
                     iframe: t('system.menus.type iframe'),
                     link: t('system.menus.type link'),

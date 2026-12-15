@@ -13,6 +13,7 @@ test.describe('Menu Management', () => {
         await expect(menuPage.table).toBeVisible()
         await expect(menuPage.addButton).toBeVisible()
         await expect(page.locator('.xa-data-table')).toContainText('系统管理')
+        await expect(page.locator('.xa-data-table')).toContainText('目录')
     })
 
     test('should add a new menu', async ({ page }) => {
