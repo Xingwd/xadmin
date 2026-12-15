@@ -109,3 +109,17 @@ Pull requests should include a short summary, test results, issue links when ava
 ## Security & Configuration Tips
 
 Local configuration is read from `.env`. Replace default secrets such as `SECRET_KEY`, `FIRST_SUPERUSER_PASSWORD`, and `POSTGRES_PASSWORD`, and do not commit real credentials.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live as GitHub issues in `Xingwd/xadmin`, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Five canonical roles with default label strings (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
