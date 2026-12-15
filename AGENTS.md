@@ -99,7 +99,6 @@ Pull requests should include a short summary, test results, issue links when ava
 
 ## Gotchas
 
-- `CLAUDE.md` is a symlink to `AGENTS.md`. Edit `AGENTS.md` to update project guidelines.
 - The backend lint script runs both `mypy` and `ty` (a newer Python type checker). Both must pass.
 - You can mix local and Docker Compose development: both the local dev servers and Docker Compose use the same ports (frontend 5173, backend 8000). Stop a Docker service and start its local equivalent without changing URLs.
 - The `docker compose watch` command is the preferred way to run the full stack during development, as it auto-reloads on file changes.
