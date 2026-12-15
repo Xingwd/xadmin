@@ -139,3 +139,24 @@ def test_menu_visibility_permission_must_exist(
     )
     assert r.status_code == 400
     assert r.json()["detail"] == "Visibility permission not found"
+
+
+def test_menu_options_accessible_to_permission_manager(
+    client: TestClient, db: Session
+) -> None:
+    """权限管理员配置菜单分组时需要菜单选项。"""
+    from tests.utils.user import authentication_token_from_username
+    from tests.utils.utils import random_lower_string
+
+    headers = authentication_token_from_username(
+        client=client,
+        username=random_lower_string(),
+        permission_codes=["system:permission:read"],
+        db=db,
+    )
+    assert (
+        client.get(f"{settings.API_V1_STR}/menus/", headers=headers).status_code == 403
+    )
+    r = client.get(f"{settings.API_V1_STR}/menus/options", headers=headers)
+    assert r.status_code == 200
+    assert any(item["code"] == "system.users" for item in r.json())

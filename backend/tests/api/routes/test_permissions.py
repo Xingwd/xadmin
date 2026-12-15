@@ -170,3 +170,39 @@ def test_read_permissions_requires_permission(
         f"{settings.API_V1_STR}/permissions/", headers=normal_user_token_headers
     )
     assert r.status_code == 403
+
+
+def test_permission_options_accessible_to_role_manager(
+    client: TestClient, db: Session
+) -> None:
+    """角色管理员需要权限目录来分配权限，不应被 system:permission:read 挡住。"""
+    from tests.utils.user import authentication_token_from_username
+    from tests.utils.utils import random_lower_string
+
+    headers = authentication_token_from_username(
+        client=client,
+        username=random_lower_string(),
+        permission_codes=["system:role:read"],
+        db=db,
+    )
+    assert (
+        client.get(f"{settings.API_V1_STR}/permissions/", headers=headers).status_code
+        == 403
+    )
+    r = client.get(f"{settings.API_V1_STR}/permissions/options", headers=headers)
+    assert r.status_code == 200
+    assert any(item["code"] == "system:user:read" for item in r.json())
+
+
+def test_read_permissions_quick_search(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    r = client.get(
+        f"{settings.API_V1_STR}/permissions/",
+        params={"quick_search": "user:read"},
+        headers=superuser_token_headers,
+    )
+    assert r.status_code == 200
+    data = r.json()
+    assert data["total"] == 1
+    assert data["data"][0]["code"] == "system:user:read"
