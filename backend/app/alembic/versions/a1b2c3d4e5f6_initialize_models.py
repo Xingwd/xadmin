@@ -1,6 +1,6 @@
 """initialize models
 
-Revision ID: 638939984ef6
+Revision ID: a1b2c3d4e5f6
 Revises:
 Create Date: 2025-03-21 15:21:24.864299
 
@@ -14,7 +14,7 @@ import sqlmodel.sql.sqltypes
 
 
 # revision identifiers, used by Alembic.
-revision = '638939984ef6'
+revision = 'a1b2c3d4e5f6'
 down_revision = None
 branch_labels = None
 depends_on = None

@@ -10,10 +10,10 @@ from app.api.deps import (
     require_permission,
 )
 from app.core.audit import audit
+from app.core.authorization import get_user_permissions
 from app.core.config import settings
 from app.core.permissions import PermissionCode
 from app.crud import menu as menu_crud
-from app.crud import permission as permission_crud
 from app.crud import role as role_crud
 from app.crud import user as crud
 from app.models import Message
@@ -101,9 +101,7 @@ def read_user_me(session: SessionDep, current_user: CurrentUser) -> UserMePublic
     """
     return UserMePublic(
         **current_user.model_dump(),
-        permissions=permission_crud.get_user_permissions(
-            session=session, user=current_user
-        ),
+        permissions=get_user_permissions(session=session, user=current_user),
         menus=menu_crud.get_user_menus(session=session, user=current_user),
     )
 

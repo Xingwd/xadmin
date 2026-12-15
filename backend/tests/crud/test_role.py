@@ -1,7 +1,7 @@
 from sqlmodel import Session, select
 
+from app.core.authorization import get_user_permissions, has_permission
 from app.crud import role as crud
-from app.crud.permission import get_user_permissions, has_permission
 from app.models.permission import Permission
 from app.models.query import OrderDirection, PaginationParams
 from app.models.role import RoleCreate, RoleStatus, RoleUpdate

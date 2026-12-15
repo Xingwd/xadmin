@@ -91,16 +91,52 @@ export const onClickMenu = (menu: RouteRecordRaw) => {
     }
 }
 
+const dynamicRouteRemovers: Array<() => void> = []
+
+/** 移除本次会话动态注册的路由，用于登出或重新加载菜单 */
+export const clearDynamicRoutes = () => {
+    while (dynamicRouteRemovers.length) {
+        const remove = dynamicRouteRemovers.pop()
+        remove?.()
+    }
+}
+
 /**
  * 处理路由
  */
 export const handleRoute = (menus: any) => {
+    // 先清理上一次会话的动态路由，避免换用户后旧菜单路径仍然可达
+    clearDynamicRoutes()
     const viewsComponent = import.meta.glob('/src/views/**/*.vue')
     addRouteAll(viewsComponent, menus, '/')
 
     // 更新stores中的路由菜单数据
     const navTabs = useNavTabs()
     navTabs.setTabsViewRoutes(buildMenuRoutes(menus))
+}
+
+/**
+ * 处理 /loading/:to 中携带的目标路径：
+ * 已注册则跳转目标路径；未注册（无权限或不存在）则进入 404。
+ * 返回 true 表示已处理跳转。
+ */
+export const redirectToPendingRoute = (toParam: string): boolean => {
+    let target: anyObj
+    try {
+        target = JSON.parse(toParam)
+    } catch {
+        return false
+    }
+    if (!target?.path || target.path == '/') return false
+
+    const resolved = router.resolve(target.path)
+    const routeName = resolved.name ? String(resolved.name) : ''
+    if (!routeName || ['mainLoading', 'notFound'].includes(routeName)) {
+        router.replace({ name: 'notFound' })
+        return true
+    }
+    routePush({ path: target.path, query: target.query ?? {} })
+    return true
 }
 
 /**
@@ -223,11 +259,8 @@ export const addRouteItem = (viewsComponent: Record<string, any>, route: any, pa
             remark: route.remark,
         },
     }
-    if (parentName) {
-        router.addRoute(parentName, routeBaseInfo)
-    } else {
-        router.addRoute(routeBaseInfo)
-    }
+    const remove = parentName ? router.addRoute(parentName, routeBaseInfo) : router.addRoute(routeBaseInfo)
+    dynamicRouteRemovers.push(remove)
 }
 
 /**

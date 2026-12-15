@@ -6,7 +6,7 @@ export default {
     Description: '描述',
     Origin: '来源',
     'origin system': '系统权限',
-    'origin custom': 'UI 权限',
+    'origin custom': 'UI-only 权限',
     'Menu group': '菜单分组',
     'Menu group help': '仅用于角色分配界面的分组展示，不参与鉴权',
     Ungrouped: '未分组',

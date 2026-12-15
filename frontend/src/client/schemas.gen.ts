@@ -57,6 +57,26 @@ export const Body_login_access_tokenSchema = {
     title: 'Body_login-access_token'
 } as const;
 
+export const GrantedPermissionSchema = {
+    properties: {
+        id: {
+            type: 'integer',
+            title: 'Id'
+        },
+        code: {
+            type: 'string',
+            title: 'Code'
+        },
+        title: {
+            type: 'string',
+            title: 'Title'
+        }
+    },
+    type: 'object',
+    required: ['id', 'code', 'title'],
+    title: 'GrantedPermission'
+} as const;
+
 export const HTTPValidationErrorSchema = {
     properties: {
         detail: {
@@ -956,26 +976,6 @@ export const RoleCreateSchema = {
     title: 'RoleCreate'
 } as const;
 
-export const RolePermissionSchema = {
-    properties: {
-        id: {
-            type: 'integer',
-            title: 'Id'
-        },
-        code: {
-            type: 'string',
-            title: 'Code'
-        },
-        title: {
-            type: 'string',
-            title: 'Title'
-        }
-    },
-    type: 'object',
-    required: ['id', 'code', 'title'],
-    title: 'RolePermission'
-} as const;
-
 export const RolePermissionsUpdateSchema = {
     properties: {
         permission_ids: {
@@ -1043,7 +1043,7 @@ export const RolePublicSchema = {
             anyOf: [
                 {
                     items: {
-                        '$ref': '#/components/schemas/RolePermission'
+                        '$ref': '#/components/schemas/GrantedPermission'
                     },
                     type: 'array'
                 },

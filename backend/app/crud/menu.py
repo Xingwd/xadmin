@@ -1,9 +1,10 @@
 from collections.abc import Sequence
 
-from sqlmodel import Session, col, func, select, update
+from sqlmodel import Session, col, func, select
 
+from app.core.authorization import ALL_PERMISSIONS, get_user_permissions
+from app.crud import permission as permission_crud
 from app.crud.common import handle_search_params
-from app.crud.permission import get_user_permissions
 from app.models.menu import (
     Menu,
     MenuCreate,
@@ -45,11 +46,8 @@ def update_menu(*, session: Session, menu: Menu, menu_in: MenuUpdate) -> Menu:
 def delete_menu(*, session: Session, menu: Menu) -> None:
     """Delete a menu, lifting its children to the deleted menu's parent."""
     # 权限的 menu_id 只是展示分组，菜单删除后需要断开引用
-    session.exec(
-        update(Permission)
-        .where(col(Permission.menu_id) == menu.id)
-        .values(menu_id=None)
-    )
+    if menu.id is not None:
+        permission_crud.clear_menu_grouping(session=session, menu_id=menu.id)
     for child in session.exec(select(Menu).where(col(Menu.parent_id) == menu.id)).all():
         child.parent_id = menu.parent_id
         session.add(child)
@@ -114,10 +112,10 @@ def get_user_menus(*, session: Session, user: User) -> Sequence[UserMenuTreePubl
     is empty or held by the user. The parent chain of a visible menu stays
     visible so the tree remains navigable.
     """
-    if user.is_superuser:
+    codes = get_user_permissions(session=session, user=user)
+    if ALL_PERMISSIONS in codes:
         permitted_ids: set[int] | None = None
     else:
-        codes = get_user_permissions(session=session, user=user)
         permitted_ids = {
             permission_id
             for permission_id in session.exec(

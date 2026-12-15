@@ -158,7 +158,7 @@ async function saveRole(payload: anyObj) {
     const role =
         xaTable.form.operate == 'Add'
             ? await RolesService.createRole({ requestBody: roleData as any })
-            : await RolesService.updateRole({ id: requestBody.id, requestBody: roleData as any })
+            : await RolesService.updateRole({ id: items.id, requestBody: roleData as any })
     if (permissionIds !== null) {
         await RolesService.replaceRolePermissions({ id: role.id, requestBody: { permission_ids: permissionIds } })
     }

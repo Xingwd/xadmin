@@ -25,8 +25,10 @@ defineOptions({
 
 const { t } = useI18n()
 const optButtons = defaultOptButtons(['edit', 'delete'])
-for (const btn of optButtons) {
-    btn.display = (row) => row.origin === 'custom'
+// 系统权限可编辑展示属性，但不可删除；自定义权限两者皆可
+const deleteButton = optButtons.find((btn) => btn.name === 'delete')
+if (deleteButton) {
+    deleteButton.display = (row) => row.origin === 'custom'
 }
 
 const xaTable = new XaTableClass(

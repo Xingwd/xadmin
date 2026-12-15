@@ -6,6 +6,7 @@ import { Local } from '/@/utils/storage'
 import { ACCESS_TOKEN, USER_INFO } from '/@/stores/constant/cacheKey'
 import { useNavTabs } from '/@/stores/navTabs'
 import { useUserInfo } from '/@/stores/userInfo'
+import { clearDynamicRoutes } from '/@/utils/router'
 
 const isLoggedIn = () => {
     return Local.get(ACCESS_TOKEN) !== null
@@ -14,7 +15,10 @@ const isLoggedIn = () => {
 /** 清理本地会话：token、持久化的用户信息与标签页 */
 const clearLocalSession = () => {
     Local.remove(ACCESS_TOKEN)
-    useNavTabs().closeAllTab()
+    clearDynamicRoutes()
+    const navTabs = useNavTabs()
+    navTabs.closeAllTab()
+    navTabs.reset()
     useUserInfo().$reset()
     Local.remove(USER_INFO)
 }
@@ -77,5 +81,5 @@ const useAuth = () => {
     }
 }
 
-export { isLoggedIn }
+export { clearLocalSession, isLoggedIn }
 export default useAuth

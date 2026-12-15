@@ -42,7 +42,9 @@
 
 [![Routine UserInfo Page](img/routine-userInfo.png)](https://github.com/Xingwd/xadmin)
 
-### 系统管理 - 规则管理
+### 系统管理 - 菜单与权限管理
+
+> 说明：下方截图展示的是旧版「规则管理」页面，菜单管理与权限管理的界面将在后续更新截图。
 
 [![System Rule](img/system-rule.png)](https://github.com/Xingwd/xadmin)
 

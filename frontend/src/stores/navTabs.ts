@@ -126,6 +126,17 @@ export const useNavTabs = defineStore(
         }
 
         /**
+         * 重置标签页与路由状态（登出/会话失效时使用）
+         */
+        const reset = () => {
+            state.activeIndex = 0
+            state.activeRoute = null
+            state.tabsView = []
+            state.tabFullScreen = false
+            state.tabsViewRoutes = []
+        }
+
+        /**
          * 设置从后台加载到的菜单路由列表
          */
         const setTabsViewRoutes = (data: RouteRecordRaw[]): void => {
@@ -190,6 +201,7 @@ export const useNavTabs = defineStore(
             state,
             closeAllTab,
             closeTabByPath,
+            reset,
             updateTabTitle,
             setTabsViewRoutes,
             setFullScreen,

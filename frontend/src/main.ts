@@ -15,7 +15,8 @@ import '/@/styles/index.scss'
 import { getUrl } from './utils/request.ts'
 import { OpenAPI } from './client/index.ts'
 import { Local } from './utils/storage.ts'
-import { ACCESS_TOKEN, USER_INFO } from './stores/constant/cacheKey.ts'
+import { ACCESS_TOKEN } from './stores/constant/cacheKey.ts'
+import { clearLocalSession } from './utils/useAuth.ts'
 // modules import mark, Please do not remove.
 
 OpenAPI.BASE = getUrl()
@@ -25,8 +26,7 @@ OpenAPI.TOKEN = async () => {
 
 OpenAPI.interceptors.response.use((response) => {
     if (response.status === 401) {
-        Local.remove(ACCESS_TOKEN)
-        Local.remove(USER_INFO)
+        clearLocalSession()
         router.push({ name: 'login' })
     } else if (response.status === 403) {
         router.push({ name: 'noPower' })

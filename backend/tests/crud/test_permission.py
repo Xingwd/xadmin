@@ -1,5 +1,6 @@
 from sqlmodel import Session, select
 
+from app.core.authorization import get_user_permissions
 from app.core.permissions import SYSTEM_PERMISSION_CODES
 from app.crud import permission as crud
 from app.models.permission import Permission, PermissionOrigin
@@ -71,7 +72,7 @@ def test_inactive_permission_grants_nothing(db: Session) -> None:
     role_crud.set_user_roles(session=db, user=user, role_ids=[role.id])
     db.refresh(user)
 
-    assert crud.get_user_permissions(session=db, user=user) == []
+    assert get_user_permissions(session=db, user=user) == []
 
     # 恢复，避免影响其他测试
     permission.is_active = True

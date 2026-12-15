@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 from sqlmodel import Field, Relationship, SQLModel
 
 from .common import TableRecordCreatedDateTime, TableRecordUpdatedDateTime
-from .link import RolePermissionLink
+from .link import RoleGrantLink
 
 if TYPE_CHECKING:
     from .role import Role
@@ -52,7 +52,7 @@ class Permission(PermissionBase, table=True):
     created_at: TableRecordCreatedDateTime
     updated_at: TableRecordUpdatedDateTime
     roles: list["Role"] = Relationship(
-        back_populates="permissions", link_model=RolePermissionLink
+        back_populates="permissions", link_model=RoleGrantLink
     )
 
 

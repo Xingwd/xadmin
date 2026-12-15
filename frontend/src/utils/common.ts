@@ -159,7 +159,6 @@ export const getFileNameFromPath = (path: string) => {
 export function hasPermission(code: string): boolean {
     const userInfo = useUserInfo()
     if (!code) return false
-    if (userInfo.is_superuser) return true
     return userInfo.permissions.includes(code) || userInfo.permissions.includes('*')
 }
 

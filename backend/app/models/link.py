@@ -1,7 +1,7 @@
 from sqlmodel import Field, SQLModel
 
 
-class RolePermissionLink(SQLModel, table=True):
+class RoleGrantLink(SQLModel, table=True):
     __tablename__ = "role_permission"
     role_id: int = Field(foreign_key="role.id", primary_key=True, ondelete="CASCADE")
     permission_id: int = Field(

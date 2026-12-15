@@ -8,10 +8,10 @@ from jwt.exceptions import InvalidTokenError
 from pydantic import ValidationError
 from sqlmodel import Session
 
+from app.core.authorization import has_all_permissions, has_any_permission
 from app.core.config import settings
 from app.core.db import engine
 from app.core.security import decode_token
-from app.crud.permission import has_permission
 from app.models.query import CommonSearchParam
 from app.models.security import TokenPayload
 from app.models.user import User
@@ -83,18 +83,12 @@ def require_permission(*codes: str) -> Callable[..., User]:
         if codes:
             # 供操作日志使用；在鉴权失败前写入，403 也能记录到操作码
             request.state.permission_code = codes[0]
-        if not current_user.is_superuser:
-            missing = [
-                code
-                for code in codes
-                if not has_permission(session=session, user=current_user, code=code)
-            ]
-            if missing:
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail="Not enough permissions",
-                    headers={"WWW-Authenticate": "Bearer"},
-                )
+        if not has_all_permissions(session=session, user=current_user, codes=codes):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not enough permissions",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
         return current_user
 
     return dependency
@@ -111,10 +105,7 @@ def require_any_permission(*codes: str) -> Callable[..., User]:
         session: SessionDep,
         current_user: CurrentUser,
     ) -> User:
-        if not current_user.is_superuser and not any(
-            has_permission(session=session, user=current_user, code=code)
-            for code in codes
-        ):
+        if not has_any_permission(session=session, user=current_user, codes=codes):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Not enough permissions",

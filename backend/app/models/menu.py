@@ -1,14 +1,10 @@
 from collections.abc import Sequence
 from datetime import datetime
 from enum import Enum
-from typing import TYPE_CHECKING
 
 from sqlmodel import Field, Relationship, SQLModel
 
 from .common import TableRecordCreatedDateTime, TableRecordUpdatedDateTime
-
-if TYPE_CHECKING:
-    pass
 
 
 class MenuItemType(str, Enum):

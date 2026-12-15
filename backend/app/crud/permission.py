@@ -1,85 +1,19 @@
 from collections.abc import Sequence
 
-from sqlmodel import Session, col, select
+from sqlmodel import Session, col, select, update
 
 from app.core.permissions import SYSTEM_PERMISSION_CODES, SYSTEM_PERMISSIONS
-from app.models.link import RolePermissionLink
 from app.models.menu import Menu
 from app.models.permission import Permission, PermissionOrigin
-from app.models.role import Role, RoleStatus
-from app.models.user import User
 
 
-def get_role_permissions(*, session: Session, role_ids: Sequence[int]) -> Sequence[str]:
-    if not role_ids:
-        return []
-    enabled_role_ids = session.exec(
-        select(Role.id).where(
-            col(Role.id).in_(role_ids),
-            col(Role.status) == RoleStatus.enabled,
-        )
-    ).all()
-    if not enabled_role_ids:
-        return []
-    statement = select(Permission.code).where(
-        col(Permission.id).in_(
-            select(RolePermissionLink.permission_id).where(
-                col(RolePermissionLink.role_id).in_(enabled_role_ids)
-            )
-        ),
-        col(Permission.is_active).is_(True),
+def clear_menu_grouping(*, session: Session, menu_id: int) -> None:
+    """Detach permissions grouped under a menu that is being deleted."""
+    session.exec(
+        update(Permission)
+        .where(col(Permission.menu_id) == menu_id)
+        .values(menu_id=None)
     )
-    return list(session.exec(statement).all())
-
-
-def get_user_permissions(*, session: Session, user: User) -> Sequence[str]:
-    """Resolve the effective permission codes of a user.
-
-    Superusers bypass authorization entirely and are represented by the
-    wildcard ``"*"``. Disabling a role or deactivating a permission removes
-    access immediately.
-    """
-    if user.is_superuser:
-        return ["*"]
-    return get_role_permissions(
-        session=session,
-        role_ids=[role.id for role in user.roles if role.id is not None],
-    )
-
-
-def has_permission(*, session: Session, user: User, code: str) -> bool:
-    if user.is_superuser:
-        return True
-    role_ids = [role.id for role in user.roles if role.id is not None]
-    if not role_ids:
-        return False
-    enabled_role_ids = session.exec(
-        select(Role.id).where(
-            col(Role.id).in_(role_ids),
-            col(Role.status) == RoleStatus.enabled,
-        )
-    ).all()
-    if not enabled_role_ids:
-        return False
-    statement = (
-        select(Permission.id)
-        .where(
-            col(Permission.code) == code,
-            col(Permission.is_active).is_(True),
-            col(Permission.id).in_(
-                select(RolePermissionLink.permission_id).where(
-                    col(RolePermissionLink.role_id).in_(enabled_role_ids)
-                )
-            ),
-        )
-        .limit(1)
-    )
-    return session.exec(statement).first() is not None
-
-
-def get_active_permission_codes(*, session: Session) -> Sequence[str]:
-    statement = select(Permission.code).where(col(Permission.is_active).is_(True))
-    return list(session.exec(statement).all())
 
 
 def get_permissions(*, session: Session) -> Sequence[Permission]:
@@ -192,8 +126,3 @@ def sync_system_permissions(*, session: Session) -> None:
             session.add(permission)
 
     session.commit()
-
-
-def menu_id_is_used_by_permission(*, session: Session, menu_id: int) -> bool:
-    statement = select(Permission.id).where(col(Permission.menu_id) == menu_id).limit(1)
-    return session.exec(statement).first() is not None

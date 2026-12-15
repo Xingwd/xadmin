@@ -1,5 +1,3 @@
-from collections.abc import Sequence
-
 from sqlmodel import Session
 
 from app.crud import menu as crud
@@ -32,9 +30,3 @@ def create_random_menu(
         visibility_permission_id=visibility_permission_id,
     )
     return crud.create_menu(session=db, menu_in=menu_create)
-
-
-def create_menu_tree(db: Session) -> Sequence[Menu]:
-    root = create_random_menu(db)
-    child = create_random_menu(db, parent_id=root.id)
-    return [root, child]

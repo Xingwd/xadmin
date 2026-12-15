@@ -9,6 +9,12 @@ export type Body_login_access_token = {
     client_secret?: (string | null);
 };
 
+export type GrantedPermission = {
+    id: number;
+    code: string;
+    title: string;
+};
+
 export type HTTPValidationError = {
     detail?: Array<ValidationError>;
 };
@@ -177,12 +183,6 @@ export type RoleCreate = {
     sort?: number;
 };
 
-export type RolePermission = {
-    id: number;
-    code: string;
-    title: string;
-};
-
 export type RolePermissionsUpdate = {
     permission_ids?: Array<(number)>;
 };
@@ -196,7 +196,7 @@ export type RolePublic = {
     id: number;
     created_at: string;
     updated_at: string;
-    permissions?: (Array<RolePermission> | null);
+    permissions?: (Array<GrantedPermission> | null);
     users?: (Array<RoleUser> | null);
 };
 

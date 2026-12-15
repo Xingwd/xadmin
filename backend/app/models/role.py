@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 from sqlmodel import Field, Relationship, SQLModel
 
 from .common import TableRecordCreatedDateTime, TableRecordUpdatedDateTime
-from .link import RolePermissionLink, UserRoleLink
+from .link import RoleGrantLink, UserRoleLink
 
 if TYPE_CHECKING:
     from .permission import Permission
@@ -52,12 +52,12 @@ class Role(RoleBase, table=True):
     created_at: TableRecordCreatedDateTime
     updated_at: TableRecordUpdatedDateTime
     permissions: list["Permission"] = Relationship(
-        back_populates="roles", link_model=RolePermissionLink
+        back_populates="roles", link_model=RoleGrantLink
     )
     users: list["User"] = Relationship(back_populates="roles", link_model=UserRoleLink)
 
 
-class RolePermission(SQLModel):
+class GrantedPermission(SQLModel):
     id: int
     code: str
     title: str
@@ -73,7 +73,7 @@ class RolePublic(RoleBase):
     id: int
     created_at: datetime
     updated_at: datetime
-    permissions: Sequence[RolePermission] | None = Field(default=None)
+    permissions: Sequence[GrantedPermission] | None = Field(default=None)
     users: Sequence[RoleUser] | None = Field(default=None)
 
 

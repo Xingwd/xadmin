@@ -6,7 +6,7 @@
 
 ## Decision
 
-采用 canonical RBAC：`User — Role — Permission` 三张实体加 `role_permission` / `user_role` 关联表。`Menu` 成为独立的、纯展示的导航实体，可见性由菜单上可空的 `visibility_permission` 推导。权限码改为稳定的三段式 `<domain>:<resource>:<action>`。JWT 只承载身份（`sub` + `exp`），权限每次请求从数据库解析，由唯一的 `require_permission` 依赖校验；`is_superuser` 保留为集中式 bypass。系统权限由代码注册表定义并同步到数据库，UI-only 权限允许管理员在后台维护。本次切换为破坏式重置，不迁移旧用户、角色、授权和操作日志。
+采用 canonical RBAC：`User — Role — Permission` 三张实体加 `role_permission` / `user_role` 关联表。`Menu` 成为独立的、纯展示的导航实体，可见性由菜单上可空的 `visibility_permission` 推导。权限码改为稳定的三段式 `<domain>:<resource>:<action>`。JWT 只承载身份（`sub` + `exp`），权限每次请求从数据库解析，由 `require_permission` / `require_any_permission` 依赖校验，鉴权与 superuser bypass 集中在 `core/authorization.py`。系统权限由代码注册表定义并同步到数据库，UI-only 权限允许管理员在后台维护。本次切换为破坏式重置，不迁移旧用户、角色、授权和操作日志。
 
 ## Considered Options
 

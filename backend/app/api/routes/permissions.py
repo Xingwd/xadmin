@@ -23,14 +23,14 @@ router = APIRouter()
 CODE_PATTERN = re.compile(r"^[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*){2}$")
 
 
+def _menu_title(menu_id: int | None, menu_titles: dict[int, str]) -> str | None:
+    return menu_titles.get(menu_id) if menu_id is not None else None
+
+
 def _to_public(permission: Permission, menu_titles: dict[int, str]) -> PermissionPublic:
     return PermissionPublic(
         **permission.model_dump(),
-        menu_title=(
-            menu_titles.get(permission.menu_id)
-            if permission.menu_id is not None
-            else None
-        ),
+        menu_title=_menu_title(permission.menu_id, menu_titles),
     )
 
 
@@ -71,11 +71,7 @@ def read_permission_options(session: SessionDep) -> Sequence[PermissionOption]:
             title=permission.title,
             origin=permission.origin,
             menu_id=permission.menu_id,
-            menu_title=(
-                titles.get(permission.menu_id)
-                if permission.menu_id is not None
-                else None
-            ),
+            menu_title=_menu_title(permission.menu_id, titles),
         )
         for permission in crud.get_active_permissions(session=session)
     ]

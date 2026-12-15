@@ -27,12 +27,17 @@ test.describe('Permission Catalog', () => {
         await expect(page.locator('.xa-data-table')).toContainText('未分组')
     })
 
-    test('should hide edit and delete for system permissions', async ({ page }) => {
+    test('should allow editing but not deleting system permissions', async ({ page }) => {
         const permissionPage = new PermissionPage(page)
         await permissionPage.search('system:user:read')
 
         const row = page.locator('.xa-data-table .el-table__row').first()
-        await expect(row.locator('.table-row-edit')).toHaveCount(0)
+        await expect(row.locator('.table-row-edit')).toHaveCount(1)
         await expect(row.locator('.table-row-delete')).toHaveCount(0)
+
+        // 系统权限可编辑展示属性，但权限码不可修改
+        await row.locator('.table-row-edit').click()
+        await expect(permissionPage.dialog).toBeVisible()
+        await expect(permissionPage.dialog.locator('input').first()).toBeDisabled()
     })
 })

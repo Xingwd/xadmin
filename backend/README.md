@@ -91,13 +91,24 @@ root@7f2607af31c3:/app# fastapi run --reload app/main.py
 
 ## 权限
 
-后端已封装权限模型，可根据配置的 `api path` 自动生成 `CRUD` 权限。如需增加或修改权限，可修改 `./backend/app/core/security.py` 文件中的 `ApiPermissions` 枚举类。
+权限模型采用 canonical RBAC：`User — Role — Permission`，前端菜单是独立的展示实体，与权限分离。
 
-定义好权限后，即可通过 `Security scopes` 使用权限，示例：
+- 权限码定义在 `app/core/permissions.py` 的 `PermissionCode` 枚举与 `SYSTEM_PERMISSIONS` 注册表中，格式为 `<domain>:<resource>:<action>`（如 `system:user:read`）。系统权限在应用启动时同步到 `permission` 表；管理员可在后台维护只用于 UI 控制的 UI-only 权限。
+- 路由通过 `require_permission(...)` / `require_any_permission(...)` 声明所需权限，鉴权逻辑统一在 `app/core/authorization.py`：
 
 ```python
-Security(get_current_user, scopes=[ApiPermissions.V1_RULES.value.read.name])
+@router.get(
+    "/",
+    dependencies=[
+        Depends(require_permission(PermissionCode.SYSTEM_USER_READ.value))
+    ],
+)
+def read_users(...): ...
 ```
+
+- 仅需登录的自助接口（如 `/users/me`、`/users/home`）不挂权限依赖。
+- 新增受保护接口时：在 `PermissionCode`/`SYSTEM_PERMISSIONS` 注册权限码，再在路由上声明 `require_permission(...)`。
+- JWT 只承载用户身份（`sub`、`exp`），权限每次请求从数据库解析，撤权立即生效；`is_superuser` 的绕过只在 `app/core/authorization.py` 中处理。
 
 ## 后端测试
 

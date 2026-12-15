@@ -8,7 +8,7 @@ from sqlmodel import Session
 from app.core.config import settings
 from app.core.db import engine, init_db
 from app.main import app
-from app.models.link import RolePermissionLink, UserRoleLink
+from app.models.link import RoleGrantLink, UserRoleLink
 from app.models.menu import Menu
 from app.models.operation_log import OperationLog
 from app.models.permission import Permission
@@ -23,7 +23,7 @@ def db() -> Generator[Session, None, None]:
     with Session(engine) as session:
         init_db(session)
         yield session
-        statement = delete(RolePermissionLink)
+        statement = delete(RoleGrantLink)
         session.execute(statement)
         statement = delete(UserRoleLink)
         session.execute(statement)

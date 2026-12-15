@@ -15,11 +15,10 @@ import Streamline from '/@/layouts/container/streamline.vue'
 import Double from '/@/layouts/container/double.vue'
 import { onMounted, onBeforeMount } from 'vue'
 import { Session } from '/@/utils/storage'
-import { handleRoute, getFirstRoute, routePush } from '/@/utils/router'
+import { handleRoute, getFirstRoute, redirectToPendingRoute, routePush } from '/@/utils/router'
 import router from '/@/router/index'
 import { useEventListener } from '@vueuse/core'
 import { BEFORE_RESIZE_LAYOUT } from '/@/stores/constant/cacheKey'
-import { isEmpty } from 'lodash-es'
 import { setNavTabsWidth } from '/@/utils/layout'
 import useAuth, { isLoggedIn } from '/@/utils/useAuth'
 import { ElMessage } from 'element-plus'
@@ -54,19 +53,8 @@ watch(currentUser, (newVal) => {
         handleRoute(newVal.menus)
 
         // 预跳转到上次路径
-        if (route.params.to) {
-            const lastRoute = JSON.parse(route.params.to as string)
-            if (lastRoute.path != '/') {
-                const resolved = router.resolve(lastRoute.path)
-                const routeName = resolved.name ? String(resolved.name) : ''
-                if (!routeName || ['mainLoading', 'notFound'].includes(routeName)) {
-                    router.replace({ name: 'notFound' })
-                    return
-                }
-                let query = !isEmpty(lastRoute.query) ? lastRoute.query : {}
-                routePush({ path: lastRoute.path, query: query })
-                return
-            }
+        if (typeof route.params.to === 'string' && redirectToPendingRoute(route.params.to)) {
+            return
         }
 
         // 跳转到第一个菜单
