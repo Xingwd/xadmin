@@ -1,4 +1,5 @@
 import json
+import logging
 from collections.abc import Awaitable, Callable
 
 from fastapi import FastAPI, Request, Response
@@ -8,17 +9,17 @@ from fastapi.openapi.docs import (
 )
 from fastapi.routing import APIRoute
 from fastapi.utils import generate_unique_id
-from sqlmodel import Session, select
 from starlette.middleware.cors import CORSMiddleware
 from starlette.responses import HTMLResponse
 
 from app.api.main import api_router
+from app.core.audit import get_audit_spec
 from app.core.config import settings
-from app.core.db import engine
 from app.core.permissions import get_permission_spec
 from app.crud import operation_log as operation_log_crud
-from app.models.menu import Menu
 from app.models.operation_log import OperationLogCreate
+
+logger = logging.getLogger(__name__)
 
 
 def custom_generate_unique_id(route: APIRoute) -> str:
@@ -65,57 +66,54 @@ async def swagger_ui_redirect() -> HTMLResponse:
     return get_swagger_ui_oauth2_redirect_html()
 
 
-def _get_menu_title(menu_code: str | None) -> str | None:
-    if menu_code is None:
-        return None
-    with Session(engine) as session:
-        menu = session.exec(select(Menu).where(Menu.code == menu_code)).first()
-        return menu.title if menu is not None else None
-
-
 @app.middleware("http")
 async def save_operation_log(
     request: Request, call_next: Callable[[Request], Awaitable[Response]]
 ) -> Response:
     response = await call_next(request)
+    if request.method == "OPTIONS":
+        return response
 
-    method, path = request.method, request.url.path
-    if path not in settings.LOG_EXCLUDE_PATHS and method != "OPTIONS":
-        # 获取用户信息
-        user = getattr(request.state, "user", None)
-        if user:
-            user_id, username = user.id, user.username
-        else:
-            user_id, username = None, None
+    # 路由级审计：权限路由由 PermissionSpec 推导，自助路由通过 @audit 显式声明，
+    # 其余路由（健康检查、选项接口、404 等）默认不记录。
+    route = request.scope.get("route")
+    audit_spec = get_audit_spec(getattr(route, "endpoint", None))
+    if audit_spec is not None and not audit_spec.enabled:
+        return response
 
-        permission_code = getattr(request.state, "permission_code", None)
-        spec = get_permission_spec(permission_code) if permission_code else None
-        menu_code = spec.menu_code if spec else None
-        title = spec.title if spec else None
+    permission_code = getattr(request.state, "permission_code", None)
+    permission_spec = get_permission_spec(permission_code) if permission_code else None
+    if audit_spec is None and permission_spec is None:
+        return response
 
-        static_title = settings.LOG_STATIC_PATHS.get(path)
-        if static_title is not None:
-            if static_title == "query_params.menu_code":
-                menu_code = request.query_params.get("menu_code")
-                title = _get_menu_title(menu_code)
-            else:
-                title = static_title
+    title = (
+        audit_spec.title if audit_spec is not None and audit_spec.title else None
+    ) or (permission_spec.title if permission_spec is not None else None)
+    menu_code = (
+        audit_spec.menu_code
+        if audit_spec is not None and audit_spec.menu_code
+        else None
+    ) or (permission_spec.menu_code if permission_spec is not None else None)
 
+    user = getattr(request.state, "user", None)
+    try:
         operation_log_crud.create_operation_log(
             OperationLogCreate(
-                user_id=user_id,
-                username=username,
+                user_id=user.id if user else None,
+                username=user.username if user else None,
                 permission_code=permission_code,
                 menu_code=menu_code,
                 title=title,
-                request_method=method,
-                request_path=path,
+                request_method=request.method,
+                request_path=request.url.path,
                 request_query_params=json.dumps(
-                    request.query_params._dict, ensure_ascii=False
+                    dict(request.query_params), ensure_ascii=False
                 ),
                 response_status_code=response.status_code,
             )
         )
+    except Exception:  # noqa: BLE001 - 审计写入失败不应影响业务响应
+        logger.exception("Failed to write operation log")
 
     return response
 

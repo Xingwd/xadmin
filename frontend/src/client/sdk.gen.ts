@@ -196,10 +196,10 @@ export class OperationLogsService {
     
     /**
      * Submit Operation Log
-     * Proactively submit an operation log. Authentication only.
+     * Record that the current user opened a menu (used by iframe/link menus).
      *
-     * The middleware records the request; this endpoint exists so iframe/link
-     * menus can be counted as used features.
+     * This endpoint writes its own audit record; the generic middleware does not
+     * log it because it has no permission dependency or @audit annotation.
      * @param data The data for the request.
      * @param data.menuCode
      * @returns Message Successful Response
@@ -207,7 +207,7 @@ export class OperationLogsService {
      */
     public static submitOperationLog(data: OperationLogsSubmitOperationLogData): CancelablePromise<OperationLogsSubmitOperationLogResponse> {
         return __request(OpenAPI, {
-            method: 'GET',
+            method: 'POST',
             url: '/api/v1/operation-logs/submit',
             query: {
                 menu_code: data.menuCode

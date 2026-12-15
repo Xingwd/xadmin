@@ -2,10 +2,11 @@ import time
 import uuid
 
 from fastapi.testclient import TestClient
+from sqlmodel import Session, select
 
 from app.core.config import settings
 from app.crud import operation_log as crud
-from app.models.operation_log import OperationLogCreate
+from app.models.operation_log import OperationLog, OperationLogCreate
 from tests.utils.operation_log import create_random_operation_log
 from tests.utils.utils import random_lower_string
 
@@ -191,10 +192,12 @@ def test_delete_operation_log_not_enough_permissions(
 
 
 def test_operation_log_submit(
-    client: TestClient, superuser_token_headers: dict[str, str]
+    client: TestClient,
+    superuser_token_headers: dict[str, str],
+    db: Session,
 ) -> None:
-    menu_code = random_lower_string()
-    r = client.get(
+    menu_code = "home"
+    r = client.post(
         f"{settings.API_V1_STR}/operation-logs/submit",
         params={"menu_code": menu_code},
         headers=superuser_token_headers,
@@ -202,3 +205,122 @@ def test_operation_log_submit(
     assert r.status_code == 200
     msg = r.json()
     assert msg["message"] == f"Operation log for {menu_code} generated successfully"
+
+    db.expire_all()
+    logs = db.exec(
+        select(OperationLog).where(
+            OperationLog.request_path == f"{settings.API_V1_STR}/operation-logs/submit"
+        )
+    ).all()
+    # 接口自行写日志，中间件不应重复记录
+    assert len(logs) == 1
+    assert logs[0].menu_code == menu_code
+    assert logs[0].title == "主页"
+
+
+def test_operation_log_submit_unknown_menu(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    r = client.post(
+        f"{settings.API_V1_STR}/operation-logs/submit",
+        params={"menu_code": random_lower_string()},
+        headers=superuser_token_headers,
+    )
+    assert r.status_code == 404
+
+
+def test_operation_log_submit_hidden_menu_is_forbidden(
+    client: TestClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    r = client.post(
+        f"{settings.API_V1_STR}/operation-logs/submit",
+        params={"menu_code": "system.users"},
+        headers=normal_user_token_headers,
+    )
+    assert r.status_code == 403
+
+
+def test_permission_route_is_audited(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    r = client.get(f"{settings.API_V1_STR}/users/", headers=superuser_token_headers)
+    assert r.status_code == 200
+
+    db.expire_all()
+    log = db.exec(
+        select(OperationLog)
+        .where(
+            OperationLog.request_path == f"{settings.API_V1_STR}/users/",
+            OperationLog.request_method == "GET",
+        )
+        .order_by(OperationLog.created_at.desc())  # type: ignore[union-attr]
+    ).first()
+    assert log is not None
+    assert log.permission_code == "system:user:read"
+    assert log.menu_code == "system.users"
+    assert log.title == "查看用户"
+
+
+def test_auth_only_route_is_audited_by_decorator(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    r = client.get(f"{settings.API_V1_STR}/users/me", headers=superuser_token_headers)
+    assert r.status_code == 200
+
+    db.expire_all()
+    log = db.exec(
+        select(OperationLog)
+        .where(
+            OperationLog.request_path == f"{settings.API_V1_STR}/users/me",
+            OperationLog.request_method == "GET",
+        )
+        .order_by(OperationLog.created_at.desc())  # type: ignore[union-attr]
+    ).first()
+    assert log is not None
+    assert log.title == "查看个人信息"
+    assert log.permission_code is None
+
+
+def test_unaudited_routes_are_not_logged(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    assert client.get(f"{settings.API_V1_STR}/utils/health-check/").status_code == 200
+    assert (
+        client.get(
+            f"{settings.API_V1_STR}/menus/options", headers=superuser_token_headers
+        ).status_code
+        == 200
+    )
+
+    db.expire_all()
+    logs = db.exec(
+        select(OperationLog).where(
+            OperationLog.request_path.in_(
+                [
+                    f"{settings.API_V1_STR}/utils/health-check/",
+                    f"{settings.API_V1_STR}/menus/options",
+                ]
+            )
+        )
+    ).all()
+    assert logs == []
+
+
+def test_denied_permission_route_is_audited(
+    client: TestClient, normal_user_token_headers: dict[str, str], db: Session
+) -> None:
+    r = client.get(f"{settings.API_V1_STR}/users/", headers=normal_user_token_headers)
+    assert r.status_code == 403
+
+    db.expire_all()
+    log = db.exec(
+        select(OperationLog)
+        .where(
+            OperationLog.request_path == f"{settings.API_V1_STR}/users/",
+            OperationLog.response_status_code == 403,
+        )
+        .order_by(OperationLog.created_at.desc())  # type: ignore[union-attr]
+    ).first()
+    assert log is not None
+    assert log.permission_code == "system:user:read"
+    assert log.title == "查看用户"

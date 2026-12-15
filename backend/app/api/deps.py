@@ -70,6 +70,9 @@ def require_permission(*codes: str) -> Callable[..., User]:
         current_user: CurrentUser,
         request: Request,
     ) -> User:
+        if codes:
+            # 供操作日志使用；在鉴权失败前写入，403 也能记录到操作码
+            request.state.permission_code = codes[0]
         if not current_user.is_superuser:
             missing = [
                 code
@@ -82,9 +85,6 @@ def require_permission(*codes: str) -> Callable[..., User]:
                     detail="Not enough permissions",
                     headers={"WWW-Authenticate": "Bearer"},
                 )
-        if codes:
-            # 供操作日志记录主操作码
-            request.state.permission_code = codes[0]
         return current_user
 
     return dependency

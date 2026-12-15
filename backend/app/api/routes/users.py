@@ -9,6 +9,7 @@ from app.api.deps import (
     build_common_search_params,
     require_permission,
 )
+from app.core.audit import audit
 from app.core.config import settings
 from app.core.permissions import PermissionCode
 from app.crud import menu as menu_crud
@@ -63,6 +64,7 @@ def read_users(
 
 
 @router.get("/home", response_model=UserHome)
+@audit("首页")
 def read_user_home(session: SessionDep, current_user: CurrentUser) -> UserHome:
     """
     Read current user home data. Authentication only.
@@ -71,6 +73,7 @@ def read_user_home(session: SessionDep, current_user: CurrentUser) -> UserHome:
 
 
 @router.get("/operation-logs", response_model=OperationLogsPublic)
+@audit("个人操作日志")
 def read_user_operation_logs(
     session: SessionDep,
     current_user: CurrentUser,
@@ -89,6 +92,7 @@ def read_user_operation_logs(
 
 
 @router.get("/me", response_model=UserMePublic)
+@audit("查看个人信息")
 def read_user_me(session: SessionDep, current_user: CurrentUser) -> UserMePublic:
     """
     Read the current user with its effective permissions and menu tree.
@@ -105,6 +109,7 @@ def read_user_me(session: SessionDep, current_user: CurrentUser) -> UserMePublic
 
 
 @router.patch("/me", response_model=Message)
+@audit("修改个人信息")
 def update_user_me(
     *,
     session: SessionDep,
@@ -122,6 +127,7 @@ def update_user_me(
 
 
 @router.delete("/me", response_model=Message)
+@audit("删除个人信息")
 def delete_user_me(session: SessionDep, current_user: CurrentUser) -> Message:
     """
     Delete own user. Authentication only.
@@ -138,6 +144,7 @@ def delete_user_me(session: SessionDep, current_user: CurrentUser) -> Message:
 
 
 @router.post("/signup", response_model=Message, status_code=201)
+@audit("注册")
 def register_user(session: SessionDep, user_in: UserRegister) -> Message:
     """
     Create new user without the need to be logged in.

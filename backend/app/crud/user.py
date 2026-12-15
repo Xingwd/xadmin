@@ -253,7 +253,6 @@ def get_user_home(*, session: Session, user: User) -> UserHome:
         col(OperationLog.menu_code).is_not(None),
         col(OperationLog.response_status_code) >= 200,
         col(OperationLog.response_status_code) < 300,
-        col(OperationLog.request_path).not_in(settings.HOME_FEATURE_EXCLUDE_PATHS),
     ]
     menus_statement: Any = (
         select(

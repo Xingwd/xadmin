@@ -6,6 +6,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 
 from app.api.deps import SessionDep, get_current_user
 from app.core import security
+from app.core.audit import audit
 from app.crud import security as crud
 from app.models.security import Token
 from app.models.user import User, UserPublic
@@ -14,6 +15,7 @@ router = APIRouter()
 
 
 @router.post("/login/access-token")
+@audit("登录")
 def access_token(
     *,
     request: Request,
@@ -40,6 +42,7 @@ def access_token(
 
 
 @router.post("/login/test-token", response_model=UserPublic)
+@audit("测试Token")
 def test_token(
     *,
     current_user: User = Depends(get_current_user),
