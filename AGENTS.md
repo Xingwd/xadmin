@@ -6,6 +6,8 @@ XAdmin is a full-stack admin app. Backend code lives in `backend/app`: FastAPI r
 
 Frontend code lives in `frontend/src`: pages in `views`, UI in `components`, routing in `router`, stores in `stores`, styles in `styles`, and generated API client files in `client`. Static screenshots are in `img`; Compose files and root scripts support local and CI workflows.
 
+Authorization: system permission codes are declared in `backend/app/core/permissions.py`; permission resolution and the superuser bypass live in `backend/app/core/authorization.py`; frontend gating uses `v-permission`. Domain terms and decisions are in `GLOSSARY.md` and `docs/adr/`.
+
 ## Build, Test, and Development Commands
 
 ### Frontend
@@ -25,6 +27,12 @@ Frontend code lives in `frontend/src`: pages in `views`, UI in `components`, rou
 - `cd backend && uv run alembic upgrade head`: apply database migrations.
 - `cd backend && uv run alembic downgrade -1`: rollback one migration.
 - `cd backend && uv run alembic revision --autogenerate -m "description"`: generate a new migration.
+
+### Local Dev (without Docker for app servers)
+
+- `docker compose up -d db`: start the database service.
+- `bun run dev:backend`: start FastAPI with auto-reload (logs in `.dev-logs/backend.log`).
+- `bun run dev:frontend`: start Vite (logs in `.dev-logs/frontend.log`).
 
 ### Full Stack (Docker Compose)
 
@@ -70,6 +78,8 @@ docker compose watch
 cd backend && uv run alembic upgrade head
 ```
 
+In a fresh git worktree, run `bash scripts/setup-worktree.sh` first: it ensures `.env` files exist, links or installs `node_modules`, and runs `uv sync`.
+
 ## Local Development URLs
 
 When running locally:
@@ -85,9 +95,11 @@ Python targets 3.10 and uses Ruff plus strict mypy. Keep backend modules lowerca
 
 Frontend uses Vue 3, TypeScript, Vite, Element Plus, ESLint, and Prettier. Prefer PascalCase for Vue components, camelCase for TypeScript symbols, and route/view names that match the feature area. Do not hand-edit `frontend/src/client`; regenerate it.
 
+Review-time judgement rules live in `CODING_STANDARDS.md`.
+
 ## Testing Guidelines
 
-Backend tests use pytest and coverage. Place tests under `backend/tests/<area>/test_*.py`, matching the module being exercised. Update API route, CRUD, and model tests when backend behavior changes.
+Backend tests use pytest and coverage. Place tests under `backend/tests/<area>/test_*.py`, matching the module being exercised. Update API route, CRUD, and model tests when backend behavior changes. Locally run `cd backend && POSTGRES_SERVER=localhost uv run pytest tests -q` against the `db` service; teardown restores the seeded baseline.
 
 Frontend end-to-end tests use Playwright from `frontend/playwright.config.ts`. Keep specs focused on user workflows and run `bun run test` before submitting UI changes.
 
@@ -104,6 +116,8 @@ Pull requests should include a short summary, test results, issue links when ava
 - The `docker compose watch` command is the preferred way to run the full stack during development, as it auto-reloads on file changes.
 - Pre-commit hooks use `prek` (not the traditional `pre-commit` package). After installing with `uv run prek install -f`, hooks run automatically on `git commit`.
 - The pre-commit hooks include `generate-client.sh`: modifying backend API code automatically regenerates `frontend/src/client`. If you see unstaged client changes after committing backend code, that's expected — stage them and commit again.
+- Git worktrees do not check out ignored `node_modules`; run `scripts/setup-worktree.sh` so Vite and the pre-commit hooks can find dependencies.
+- `bun run typecheck` checks both `tsconfig.app.json` and `tsconfig.node.json`; keep both real (a solution-style `tsconfig.json` alone checks nothing).
 
 ## Security & Configuration Tips
 

@@ -2,7 +2,7 @@
     <!-- 通用搜索 -->
     <transition name="el-zoom-in-bottom" mode="out-in">
         <CommonSearch v-show="props.buttons.includes('commonSearch') && xaTable.table.showCommonSearch">
-            <template v-for="(slot, idx) in $slots" :key="idx" #[idx]>
+            <template v-for="(_slot, idx) in $slots" :key="idx" #[idx]>
                 <slot :name="idx"></slot>
             </template>
         </CommonSearch>

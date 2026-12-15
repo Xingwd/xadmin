@@ -61,7 +61,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ElTable, TableInstance } from 'element-plus'
+import type { TableInstance, TableProps } from 'element-plus'
 import type { Component } from 'vue'
 import { computed, inject, nextTick, ref } from 'vue'
 import { useConfig } from '/@/stores/config'
@@ -78,7 +78,7 @@ const queryData = computed(() => {
         total: (indexQueryData.value as anyObj)?.total ?? 0,
     }
 })
-type ElTableProps = Partial<InstanceType<typeof ElTable>['$props']>
+type ElTableProps = Partial<TableProps>
 
 interface Props extends /* @vue-ignore */ ElTableProps {
     pagination?: boolean
@@ -101,7 +101,7 @@ const getRenderKey = (key: number, item: TableColumn, scope: any) => {
     return key + scope.$index + '-' + item.render + '-' + (item.prop ? '-' + item.prop + '-' + scope.row[item.prop] : '')
 }
 
-const onSortChange = ({ order, prop }: { order: string; prop: string }) => {
+const onSortChange = ({ order, prop }: { order: string | null; prop: string | null }) => {
     xaTable.onTableAction('sort-change', { orderBy: prop, orderDirection: order ? (order == 'ascending' ? 'asc' : 'desc') : '' })
 }
 

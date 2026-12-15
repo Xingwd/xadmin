@@ -159,7 +159,8 @@ export const getFileNameFromPath = (path: string) => {
 export function hasPermission(code: string): boolean {
     const userInfo = useUserInfo()
     if (!code) return false
-    return userInfo.permissions.includes(code) || userInfo.permissions.includes('*')
+    const permissions = userInfo.permissions ?? []
+    return permissions.includes(code) || permissions.includes('*')
 }
 
 /**
@@ -204,7 +205,9 @@ export const __ = (key: string, named?: Record<string, unknown>, options?: Trans
     const path = getCurrentRoutePath()
     langPath = trim(path, '/').replaceAll('/', '.')
     langPath = langPath ? langPath + '.' + key : key
-    return i18n.global.te(langPath) ? i18n.global.t(langPath, named ?? {}, options) : i18n.global.t(key, named ?? {}, options)
+    const values = named ?? {}
+    const translate = (path: string) => (options ? i18n.global.t(path, values, options) : i18n.global.t(path, values))
+    return i18n.global.te(langPath) ? translate(langPath) : translate(key)
 }
 
 /**

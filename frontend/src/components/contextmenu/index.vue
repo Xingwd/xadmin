@@ -9,7 +9,7 @@
             data-popper-placement="bottom"
         >
             <ul class="el-dropdown-menu">
-                <template v-for="(item, idx) in props.items" :key="idx">
+                <template v-for="item in props.items" :key="item.name">
                     <li class="el-dropdown-menu__item" :class="item.disabled ? 'is-disabled' : ''" tabindex="-1" @click="onMenuItemClick(item)">
                         <Icon size="12" :name="item.icon" />
                         <span>{{ item.label }}</span>

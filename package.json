@@ -10,6 +10,10 @@
     "format": "bun run --filter frontend format",
     "typecheck": "bun run --filter frontend typecheck",
     "test": "bun run --filter frontend test",
-    "test:ui": "bun run --filter frontend test:ui"
+    "test:ui": "bun run --filter frontend test:ui",
+    "dev:db": "docker compose up -d db",
+    "dev:backend": "bash scripts/dev-backend.sh",
+    "dev:frontend": "bash scripts/dev-frontend.sh",
+    "setup:worktree": "bash scripts/setup-worktree.sh"
   }
 }

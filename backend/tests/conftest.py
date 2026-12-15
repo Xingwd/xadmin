@@ -38,6 +38,8 @@ def db() -> Generator[Session, None, None]:
         statement = delete(OperationLog)
         session.execute(statement)
         session.commit()
+        # 恢复开发库的种子数据，避免本地跑完 pytest 后无法登录或影响后续 e2e
+        init_db(session)
 
 
 @pytest.fixture(scope="module")
