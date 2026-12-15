@@ -1,10 +1,31 @@
 import type { FormInstance, TableColumnCtx } from 'element-plus'
-import { dayjs } from 'element-plus'
+import { dayjs, ElNotification } from 'element-plus'
 import { cloneDeep, isEmpty } from 'lodash-es'
 import { computed, ComputedRef, reactive } from 'vue'
 import { useRoute } from 'vue-router'
 import { getArrayKey, hasPermission } from '/@/utils/common'
 import { httpStatusHandle } from '/@/utils/request'
+
+/** 将接口错误以通知形式展示，401/403 已由全局拦截器处理 */
+const notifyRequestError = (error: any) => {
+    console.error(error)
+    if (error?.status === 401 || error?.status === 403) return
+    const detail = error?.body?.detail
+    let message = ''
+    if (typeof detail === 'string') {
+        message = detail
+    } else if (Array.isArray(detail)) {
+        message = detail
+            .map((item: any) => item?.msg ?? '')
+            .filter(Boolean)
+            .join('; ')
+    } else if (error?.message) {
+        message = error.message
+    }
+    if (message) {
+        ElNotification({ type: 'error', message, zIndex: 9999 })
+    }
+}
 import type { UseMutationReturn, UseQueryReturn } from '@pinia/colada'
 import { useMutation, useQuery, useQueryCache } from '@pinia/colada'
 
@@ -134,7 +155,7 @@ export default class XaTable {
                     this.runAfter('del')
                 },
                 onError: (error) => {
-                    console.error(error)
+                    notifyRequestError(error)
                 },
                 onSettled: () => {
                     if (index === array.length - 1) {
@@ -219,7 +240,7 @@ export default class XaTable {
                         this.runAfter('onSubmit')
                     },
                     onError: (error) => {
-                        console.error(error)
+                        notifyRequestError(error)
                     },
                     onSettled: () => {
                         // invalidate the query to refetch the new data
@@ -241,7 +262,7 @@ export default class XaTable {
                         this.runAfter('onSubmit')
                     },
                     onError: (error) => {
-                        console.error(error)
+                        notifyRequestError(error)
                     },
                     onSettled: () => {
                         // invalidate the query to refetch the new data

@@ -90,6 +90,31 @@ def require_permission(*codes: str) -> Callable[..., User]:
     return dependency
 
 
+def require_any_permission(*codes: str) -> Callable[..., User]:
+    """Authorize callers holding at least one of the requested permissions.
+
+    Used for shared selector endpoints (options lists) that several admin
+    pages need with different primary permissions.
+    """
+
+    def dependency(
+        session: SessionDep,
+        current_user: CurrentUser,
+    ) -> User:
+        if not current_user.is_superuser and not any(
+            has_permission(session=session, user=current_user, code=code)
+            for code in codes
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not enough permissions",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        return current_user
+
+    return dependency
+
+
 def build_common_search_params(
     common_search: str | None = None,
 ) -> Sequence[CommonSearchParam]:

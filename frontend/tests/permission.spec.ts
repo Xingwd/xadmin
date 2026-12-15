@@ -23,6 +23,8 @@ test.describe('Permission Catalog', () => {
 
         await permissionPage.search(code)
         await expect(page.locator('.xa-data-table')).toContainText(code)
+        // 未选择菜单分组的 UI 权限显示为「未分组」而不是空白
+        await expect(page.locator('.xa-data-table')).toContainText('未分组')
     })
 
     test('should hide edit and delete for system permissions', async ({ page }) => {

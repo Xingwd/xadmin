@@ -68,3 +68,14 @@ class PermissionPublic(PermissionBase):
 class PermissionsPublic(SQLModel):
     data: Sequence[PermissionPublic]
     total: int
+
+
+class PermissionOption(SQLModel):
+    """Lightweight permission entry for selector controls."""
+
+    id: int
+    code: str
+    title: str
+    origin: PermissionOrigin
+    menu_id: int | None = None
+    menu_title: str | None = None

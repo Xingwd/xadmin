@@ -118,13 +118,13 @@ const rules: Partial<Record<string, FormItemRule[]>> = reactive({
 
 const { data: permissionsData } = useQuery({
     key: ['permissions', 'catalog'],
-    query: () => PermissionsService.readPermissions(),
+    query: () => PermissionsService.readPermissionOptions(),
     placeholderData: (previousData) => previousData,
 })
 
 const permissionTree = computed(() => {
     const groups = new Map<string, anyObj>()
-    for (const permission of permissionsData.value?.data ?? []) {
+    for (const permission of permissionsData.value ?? []) {
         const groupTitle = permission.menu_title || t('system.permissions.Ungrouped')
         if (!groups.has(groupTitle)) {
             groups.set(groupTitle, { id: `group:${groupTitle}`, label: groupTitle, children: [] })
@@ -148,6 +148,8 @@ const resetTree = () => {
 defineExpose({
     getCheckedPermissionIds,
     resetTree,
+    // 权限目录加载失败时不应把角色权限清空
+    isPermissionTreeReady: () => permissionsData.value !== undefined,
 })
 </script>
 

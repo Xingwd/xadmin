@@ -728,6 +728,52 @@ export const PermissionCreateSchema = {
     title: 'PermissionCreate'
 } as const;
 
+export const PermissionOptionSchema = {
+    properties: {
+        id: {
+            type: 'integer',
+            title: 'Id'
+        },
+        code: {
+            type: 'string',
+            title: 'Code'
+        },
+        title: {
+            type: 'string',
+            title: 'Title'
+        },
+        origin: {
+            '$ref': '#/components/schemas/PermissionOrigin'
+        },
+        menu_id: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Menu Id'
+        },
+        menu_title: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Menu Title'
+        }
+    },
+    type: 'object',
+    required: ['id', 'code', 'title', 'origin'],
+    title: 'PermissionOption',
+    description: 'Lightweight permission entry for selector controls.'
+} as const;
+
 export const PermissionOriginSchema = {
     type: 'string',
     enum: ['system', 'custom'],

@@ -61,6 +61,16 @@ const xaTable = new XaTableClass(
         column: [
             { type: 'selection', align: 'center' },
             { label: t('system.roles.Role name'), prop: 'name', align: 'left', width: '200' },
+            { label: t('system.roles.Role code'), prop: 'code', align: 'left', width: '160' },
+            {
+                label: t('State'),
+                prop: 'status',
+                align: 'center',
+                width: '90',
+                render: 'tag',
+                custom: { enabled: 'success', disabled: 'warning' },
+                replaceValue: { enabled: t('Enable'), disabled: t('Disable') },
+            },
             {
                 label: t('system.roles.Permissions'),
                 prop: 'permissions',
@@ -88,7 +98,12 @@ const xaTable = new XaTableClass(
             del: 'system:role:delete',
         },
     },
-    {},
+    {
+        defaultItems: {
+            status: 'enabled',
+            sort: 0,
+        },
+    },
     {
         onTableDblclick: ({ row }) => {
             infoButtonClick(row)
@@ -96,9 +111,10 @@ const xaTable = new XaTableClass(
         },
         // 提交前
         onSubmit: () => {
-            xaTable.form.extend!.permissionIds = formRef.value.getCheckedPermissionIds()
             const items = xaTable.form.items!
             items.sort = items.sort === '' || items.sort == null ? 0 : Number(items.sort)
+            // 权限目录未加载成功时传 null，保存属性但不覆盖已有授权
+            xaTable.form.extend!.permissionIds = formRef.value.isPermissionTreeReady() ? formRef.value.getCheckedPermissionIds() : null
             return true
         },
     },
@@ -131,7 +147,7 @@ const infoButtonClick = (row: TableRow) => {
  */
 async function saveRole(payload: anyObj) {
     const items = payload.requestBody ?? payload
-    const permissionIds: number[] = xaTable.form.extend!.permissionIds ?? []
+    const permissionIds: number[] | null = xaTable.form.extend!.permissionIds ?? null
     const roleData = {
         name: items.name,
         code: items.code,
@@ -143,7 +159,9 @@ async function saveRole(payload: anyObj) {
         xaTable.form.operate == 'Add'
             ? await RolesService.createRole({ requestBody: roleData as any })
             : await RolesService.updateRole({ id: requestBody.id, requestBody: roleData as any })
-    await RolesService.replaceRolePermissions({ id: role.id, requestBody: { permission_ids: permissionIds } })
+    if (permissionIds !== null) {
+        await RolesService.replaceRolePermissions({ id: role.id, requestBody: { permission_ids: permissionIds } })
+    }
     return { message: 'Role saved successfully' }
 }
 

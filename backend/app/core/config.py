@@ -77,11 +77,17 @@ class Settings(BaseSettings):
         "/docs",
         f"{API_V1_STR}/openapi.json",
         f"{API_V1_STR}/utils/health-check/",
+        f"{API_V1_STR}/menus/options",
+        f"{API_V1_STR}/permissions/options",
     ]
     LOG_STATIC_PATHS: dict[str, str] = {
         f"{API_V1_STR}/login/access-token": "登录",
         f"{API_V1_STR}/login/test-token": "测试Token",
         f"{API_V1_STR}/operation-logs/submit": "query_params.menu_code",
+        f"{API_V1_STR}/users/me": "个人信息",
+        f"{API_V1_STR}/users/home": "首页",
+        f"{API_V1_STR}/users/operation-logs": "个人操作日志",
+        f"{API_V1_STR}/users/signup": "注册",
     }
     HOME_FEATURE_EXCLUDE_PATHS: Sequence[str] = [
         f"{API_V1_STR}/login/access-token",

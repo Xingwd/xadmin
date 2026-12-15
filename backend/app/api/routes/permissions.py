@@ -1,8 +1,9 @@
 import re
+from collections.abc import Sequence
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from app.api.deps import SessionDep, require_permission
+from app.api.deps import SessionDep, require_any_permission, require_permission
 from app.core.permissions import SYSTEM_PERMISSION_CODES, PermissionCode
 from app.crud import menu as menu_crud
 from app.crud import permission as crud
@@ -10,6 +11,7 @@ from app.models import Message
 from app.models.permission import (
     Permission,
     PermissionCreate,
+    PermissionOption,
     PermissionOrigin,
     PermissionPublic,
     PermissionsPublic,
@@ -39,6 +41,47 @@ def _menu_titles(session: SessionDep) -> dict[int, str]:
 
 
 @router.get(
+    "/options",
+    dependencies=[
+        Depends(
+            require_any_permission(
+                PermissionCode.SYSTEM_PERMISSION_READ.value,
+                PermissionCode.SYSTEM_ROLE_READ.value,
+                PermissionCode.SYSTEM_ROLE_CREATE.value,
+                PermissionCode.SYSTEM_ROLE_UPDATE.value,
+                PermissionCode.SYSTEM_MENU_READ.value,
+                PermissionCode.SYSTEM_MENU_CREATE.value,
+                PermissionCode.SYSTEM_MENU_UPDATE.value,
+            )
+        )
+    ],
+    response_model=Sequence[PermissionOption],
+)
+def read_permission_options(session: SessionDep) -> Sequence[PermissionOption]:
+    """
+    Read active permissions for selector controls (role assignment, menu
+    visibility). Shared by role and menu managers, so any related admin
+    permission grants access.
+    """
+    titles = _menu_titles(session)
+    return [
+        PermissionOption(
+            id=permission.id or 0,
+            code=permission.code,
+            title=permission.title,
+            origin=permission.origin,
+            menu_id=permission.menu_id,
+            menu_title=(
+                titles.get(permission.menu_id)
+                if permission.menu_id is not None
+                else None
+            ),
+        )
+        for permission in crud.get_active_permissions(session=session)
+    ]
+
+
+@router.get(
     "/",
     dependencies=[
         Depends(require_permission(PermissionCode.SYSTEM_PERMISSION_READ.value))
@@ -49,6 +92,7 @@ def read_permissions(
     session: SessionDep,
     origin: PermissionOrigin | None = Query(None, description="Filter by origin"),
     active_only: bool = Query(True, description="Only return active permissions"),
+    quick_search: str | None = Query(None, description="Quick search"),
 ) -> PermissionsPublic:
     """
     Read the permission catalog.
@@ -60,6 +104,15 @@ def read_permissions(
     )
     if origin is not None:
         permissions = [item for item in permissions if item.origin == origin]
+    if quick_search:
+        keyword = quick_search.lower()
+        permissions = [
+            item
+            for item in permissions
+            if keyword in item.code.lower()
+            or keyword in item.title.lower()
+            or (item.description is not None and keyword in item.description.lower())
+        ]
     titles = _menu_titles(session)
     return PermissionsPublic(
         data=[_to_public(permission, titles) for permission in permissions],

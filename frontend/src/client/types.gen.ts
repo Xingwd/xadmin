@@ -128,6 +128,18 @@ export type PermissionCreate = {
     menu_id?: (number | null);
 };
 
+/**
+ * Lightweight permission entry for selector controls.
+ */
+export type PermissionOption = {
+    id: number;
+    code: string;
+    title: string;
+    origin: PermissionOrigin;
+    menu_id?: (number | null);
+    menu_title?: (string | null);
+};
+
 export type PermissionOrigin = 'system' | 'custom';
 
 export type PermissionPublic = {
@@ -422,6 +434,8 @@ export type OperationLogsDeleteOperationLogData = {
 
 export type OperationLogsDeleteOperationLogResponse = (Message);
 
+export type PermissionsReadPermissionOptionsResponse = (Array<PermissionOption>);
+
 export type PermissionsReadPermissionsData = {
     /**
      * Only return active permissions
@@ -431,6 +445,10 @@ export type PermissionsReadPermissionsData = {
      * Filter by origin
      */
     origin?: (PermissionOrigin | null);
+    /**
+     * Quick search
+     */
+    quickSearch?: (string | null);
 };
 
 export type PermissionsReadPermissionsResponse = (PermissionsPublic);

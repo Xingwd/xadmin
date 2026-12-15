@@ -38,6 +38,19 @@ test.describe('Menu Management', () => {
         await expect(menuPage.dialog).not.toContainText('链接地址')
     })
 
+    test('should show error when menu code duplicates', async ({ page }) => {
+        const menuPage = new MenuPage(page)
+        await menuPage.addButton.click()
+        await expect(menuPage.dialog).toBeVisible()
+
+        const form = menuPage.dialog.locator('.xa-Add-form')
+        await form.locator('.el-form-item').filter({ hasText: '标题' }).locator('input').fill('重复菜单')
+        await form.locator('.el-form-item').filter({ hasText: '标识' }).locator('input').first().fill('system')
+        await menuPage.saveButton.click()
+
+        await expect(page.locator('.el-notification')).toContainText('Menu code already exists', { timeout: 5000 })
+    })
+
     test('should refresh menu table', async ({ page }) => {
         const menuPage = new MenuPage(page)
 

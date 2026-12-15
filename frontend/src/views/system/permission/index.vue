@@ -4,7 +4,7 @@
             :buttons="['refresh', 'add', 'edit', 'delete', 'quickSearch', 'columnDisplay']"
             :quick-search-placeholder="t('Quick search placeholder', { fields: t('system.permissions.Title') + '/' + t('system.permissions.Code') })"
         />
-        <Table />
+        <Table :pagination="false" />
         <PopupForm />
     </div>
 </template>
@@ -38,6 +38,7 @@ const xaTable = new XaTableClass(
         del: PermissionsService.deletePermission,
     },
     {
+        pagination: false,
         permissions: {
             index: 'system:permission:read',
             add: 'system:permission:create',
@@ -57,7 +58,13 @@ const xaTable = new XaTableClass(
                 custom: { system: 'info', custom: 'success' },
                 replaceValue: { system: t('system.permissions.origin system'), custom: t('system.permissions.origin custom') },
             },
-            { label: t('system.permissions.Menu group'), prop: 'menu_title', align: 'center', width: '140' },
+            {
+                label: t('system.permissions.Menu group'),
+                prop: 'menu_title',
+                align: 'center',
+                width: '140',
+                formatter: (_row, _column, cellValue) => cellValue ?? t('system.permissions.Ungrouped'),
+            },
             {
                 label: t('State'),
                 prop: 'is_active',

@@ -87,8 +87,8 @@
                         :input-attr="{
                             pk: 'id',
                             field: 'title',
-                            remoteQueryKey: 'permissions',
-                            remoteQuery: PermissionsService.readPermissions,
+                            remoteQueryKey: 'permissions/options',
+                            remoteQuery: readPermissionOptions,
                         }"
                         :attr="{ blockHelp: t('system.menus.Visibility permission help') }"
                     />
@@ -142,6 +142,7 @@ const { t } = useI18n()
 
 // 选项接口返回数组，包装成 remoteSelect 期望的 { data } 结构
 const readMenuOptions = async () => ({ data: await MenusService.readMenuOptions() })
+const readPermissionOptions = async () => ({ data: await PermissionsService.readPermissionOptions() })
 
 const rules: Partial<Record<string, FormItemRule[]>> = reactive({
     title: [buildValidatorData({ name: 'required', title: t('system.menus.Title') })],

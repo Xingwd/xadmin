@@ -3,7 +3,7 @@
 import type { CancelablePromise } from './core/CancelablePromise';
 import { OpenAPI } from './core/OpenAPI';
 import { request as __request } from './core/request';
-import type { LoginAccessTokenData, LoginAccessTokenResponse, LoginTestTokenResponse, MenusReadMenusData, MenusReadMenusResponse, MenusCreateMenuData, MenusCreateMenuResponse, MenusReadMenuOptionsResponse, MenusReadMenuData, MenusReadMenuResponse, MenusUpdateMenuData, MenusUpdateMenuResponse, MenusDeleteMenuData, MenusDeleteMenuResponse, OperationLogsReadOperationLogsData, OperationLogsReadOperationLogsResponse, OperationLogsSubmitOperationLogData, OperationLogsSubmitOperationLogResponse, OperationLogsReadOperationLogByIdData, OperationLogsReadOperationLogByIdResponse, OperationLogsDeleteOperationLogData, OperationLogsDeleteOperationLogResponse, PermissionsReadPermissionsData, PermissionsReadPermissionsResponse, PermissionsCreatePermissionData, PermissionsCreatePermissionResponse, PermissionsUpdatePermissionData, PermissionsUpdatePermissionResponse, PermissionsDeletePermissionData, PermissionsDeletePermissionResponse, RolesReadRolesData, RolesReadRolesResponse, RolesCreateRoleData, RolesCreateRoleResponse, RolesReadRoleData, RolesReadRoleResponse, RolesUpdateRoleData, RolesUpdateRoleResponse, RolesDeleteRoleData, RolesDeleteRoleResponse, RolesReplaceRolePermissionsData, RolesReplaceRolePermissionsResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserHomeResponse, UsersReadUserOperationLogsData, UsersReadUserOperationLogsResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UsersReplaceUserRolesData, UsersReplaceUserRolesResponse, UtilsHealthCheckResponse } from './types.gen';
+import type { LoginAccessTokenData, LoginAccessTokenResponse, LoginTestTokenResponse, MenusReadMenusData, MenusReadMenusResponse, MenusCreateMenuData, MenusCreateMenuResponse, MenusReadMenuOptionsResponse, MenusReadMenuData, MenusReadMenuResponse, MenusUpdateMenuData, MenusUpdateMenuResponse, MenusDeleteMenuData, MenusDeleteMenuResponse, OperationLogsReadOperationLogsData, OperationLogsReadOperationLogsResponse, OperationLogsSubmitOperationLogData, OperationLogsSubmitOperationLogResponse, OperationLogsReadOperationLogByIdData, OperationLogsReadOperationLogByIdResponse, OperationLogsDeleteOperationLogData, OperationLogsDeleteOperationLogResponse, PermissionsReadPermissionOptionsResponse, PermissionsReadPermissionsData, PermissionsReadPermissionsResponse, PermissionsCreatePermissionData, PermissionsCreatePermissionResponse, PermissionsUpdatePermissionData, PermissionsUpdatePermissionResponse, PermissionsDeletePermissionData, PermissionsDeletePermissionResponse, RolesReadRolesData, RolesReadRolesResponse, RolesCreateRoleData, RolesCreateRoleResponse, RolesReadRoleData, RolesReadRoleResponse, RolesUpdateRoleData, RolesUpdateRoleResponse, RolesDeleteRoleData, RolesDeleteRoleResponse, RolesReplaceRolePermissionsData, RolesReplaceRolePermissionsResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserHomeResponse, UsersReadUserOperationLogsData, UsersReadUserOperationLogsResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UsersReplaceUserRolesData, UsersReplaceUserRolesResponse, UtilsHealthCheckResponse } from './types.gen';
 
 export class LoginService {
     /**
@@ -263,11 +263,27 @@ export class OperationLogsService {
 
 export class PermissionsService {
     /**
+     * Read Permission Options
+     * Read active permissions for selector controls (role assignment, menu
+     * visibility). Shared by role and menu managers, so any related admin
+     * permission grants access.
+     * @returns PermissionOption Successful Response
+     * @throws ApiError
+     */
+    public static readPermissionOptions(): CancelablePromise<PermissionsReadPermissionOptionsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/permissions/options'
+        });
+    }
+    
+    /**
      * Read Permissions
      * Read the permission catalog.
      * @param data The data for the request.
      * @param data.origin Filter by origin
      * @param data.activeOnly Only return active permissions
+     * @param data.quickSearch Quick search
      * @returns PermissionsPublic Successful Response
      * @throws ApiError
      */
@@ -277,7 +293,8 @@ export class PermissionsService {
             url: '/api/v1/permissions/',
             query: {
                 origin: data.origin,
-                active_only: data.activeOnly
+                active_only: data.activeOnly,
+                quick_search: data.quickSearch
             },
             errors: {
                 422: 'Validation Error'

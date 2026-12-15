@@ -14,24 +14,30 @@
                         {{ xaTable.form.extend!.info.user_id }}
                     </el-descriptions-item>
                     <el-descriptions-item :label="t('Create time')">
-                        {{ timeFormat(xaTable.form.extend!.info.create_time) }}
+                        {{ timeFormat(xaTable.form.extend!.info.created_at) }}
                     </el-descriptions-item>
                     <el-descriptions-item :label="t('system.operationLogs.username')">
                         {{ xaTable.form.extend!.info.username }}
                     </el-descriptions-item>
-                    <el-descriptions-item :width="120" :span="2" :label="t('Title')">
+                    <el-descriptions-item :span="2" :label="t('Title')">
                         {{ xaTable.form.extend!.info.title }}
                     </el-descriptions-item>
-                    <el-descriptions-item :width="120" :span="2" :label="t('system.operationLogs.Request Method')">
+                    <el-descriptions-item :span="2" :label="t('system.operationLogs.Permission code')">
+                        {{ xaTable.form.extend!.info.permission_code }}
+                    </el-descriptions-item>
+                    <el-descriptions-item :span="2" :label="t('system.operationLogs.Menu code')">
+                        {{ xaTable.form.extend!.info.menu_code }}
+                    </el-descriptions-item>
+                    <el-descriptions-item :span="2" :label="t('system.operationLogs.Request Method')">
                         {{ xaTable.form.extend!.info.request_method }}
                     </el-descriptions-item>
-                    <el-descriptions-item :width="120" :span="2" :label="t('system.operationLogs.Request Path')">
+                    <el-descriptions-item :span="2" :label="t('system.operationLogs.Request Path')">
                         {{ xaTable.form.extend!.info.request_path }}
                     </el-descriptions-item>
-                    <el-descriptions-item :width="120" :span="2" :label="t('system.operationLogs.Request Query Params')">
-                        <el-tree class="table-el-tree" :data="xaTable.form.extend!.info.data" :props="{ label: 'label', children: 'children' }" />
+                    <el-descriptions-item :span="2" :label="t('system.operationLogs.Request Query Params')">
+                        <span class="break-all">{{ xaTable.form.extend!.info.request_query_params }}</span>
                     </el-descriptions-item>
-                    <el-descriptions-item :width="120" :span="2" :label="t('system.operationLogs.Response Status Code')">
+                    <el-descriptions-item :span="2" :label="t('system.operationLogs.Response Status Code')">
                         {{ xaTable.form.extend!.info.response_status_code }}
                     </el-descriptions-item>
                 </el-descriptions>
@@ -51,14 +57,7 @@ const xaTable = inject('xaTable') as XaTableClass
 </script>
 
 <style scoped lang="scss">
-.table-el-tree {
-    :deep(.el-tree-node) {
-        white-space: unset;
-    }
-    :deep(.el-tree-node__content) {
-        display: block;
-        align-items: unset;
-        height: unset;
-    }
+.break-all {
+    word-break: break-all;
 }
 </style>
