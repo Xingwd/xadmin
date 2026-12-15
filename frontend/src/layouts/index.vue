@@ -21,7 +21,8 @@ import { useEventListener } from '@vueuse/core'
 import { BEFORE_RESIZE_LAYOUT } from '/@/stores/constant/cacheKey'
 import { isEmpty } from 'lodash-es'
 import { setNavTabsWidth } from '/@/utils/layout'
-import useAuth, { isLoggedIn } from '/@/utils/useAuth'
+import useAuth, { clearSession, isLoggedIn } from '/@/utils/useAuth'
+import { ElMessage } from 'element-plus'
 import { ApiError } from '/@/client'
 
 defineOptions({
@@ -74,11 +75,18 @@ watch(currentUser, (newVal) => {
     }
 })
 
-watch(userQueryError, (err) => {
-    if (err instanceof ApiError && err.status === 401) {
-        router.push({ path: '/401' })
-    }
-})
+watch(
+    userQueryError,
+    (err) => {
+        // 启动时 /users/me 失败说明本地 token 已失效（如数据重置后用户不存在）
+        if (err instanceof ApiError && [400, 401, 403, 404].includes(err.status)) {
+            clearSession()
+            ElMessage.warning('登录状态已失效，请重新登录')
+            router.replace({ name: 'login' })
+        }
+    },
+    { immediate: true }
+)
 
 onMounted(() => {
     if (!isLoggedIn()) return router.push({ name: 'login' })

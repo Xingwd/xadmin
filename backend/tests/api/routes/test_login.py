@@ -71,7 +71,7 @@ def test_invalid_access_token(client: TestClient) -> None:
         headers={"Authorization": f"Bearer {random_lower_string()}"},
     )
     msg = r.json()
-    assert r.status_code == 403
+    assert r.status_code == 401
     assert msg["detail"] == "Could not validate credentials"
 
 
@@ -82,8 +82,8 @@ def test_access_token_with_invalid_user(client: TestClient) -> None:
         headers={"Authorization": f"Bearer {token}"},
     )
     msg = r.json()
-    assert r.status_code == 404
-    assert msg["detail"] == "User not found"
+    assert r.status_code == 401
+    assert msg["detail"] == "Could not validate credentials"
 
 
 def test_access_token_with_inactive_user(client: TestClient, db: Session) -> None:
@@ -94,7 +94,7 @@ def test_access_token_with_inactive_user(client: TestClient, db: Session) -> Non
         headers={"Authorization": f"Bearer {token}"},
     )
     msg = r.json()
-    assert r.status_code == 400
+    assert r.status_code == 401
     assert msg["detail"] == "Inactive user"
 
 
