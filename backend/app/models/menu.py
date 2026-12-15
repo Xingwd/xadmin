@@ -60,8 +60,9 @@ class MenuUpdate(MenuBase):
     title: str | None = Field(default=None)  # type: ignore[assignment]
 
 
-# Database model, database table inferred from class name
+# Database model, table name is explicit so Python class renames do not touch the schema
 class Menu(MenuBase, table=True):
+    __tablename__ = "menu"
     id: int | None = Field(default=None, primary_key=True)
     created_at: TableRecordCreatedDateTime
     updated_at: TableRecordUpdatedDateTime

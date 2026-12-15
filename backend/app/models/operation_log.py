@@ -22,6 +22,7 @@ class OperationLogCreate(OperationLogBase):
 
 
 class OperationLog(OperationLogBase, table=True):
+    __tablename__ = "operation_log"
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(),

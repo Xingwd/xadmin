@@ -45,8 +45,9 @@ class RolePermissionsUpdate(SQLModel):
     permission_ids: Sequence[int] = Field(default=[])
 
 
-# Database model, database table inferred from class name
+# Database model, table name is explicit so Python class renames do not touch the schema
 class Role(RoleBase, table=True):
+    __tablename__ = "role"
     id: int | None = Field(default=None, primary_key=True)
     created_at: TableRecordCreatedDateTime
     updated_at: TableRecordUpdatedDateTime

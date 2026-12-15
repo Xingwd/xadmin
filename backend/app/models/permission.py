@@ -43,8 +43,9 @@ class PermissionUpdate(SQLModel):
     menu_id: int | None = Field(default=None)
 
 
-# Database model, database table inferred from class name
+# Database model, table name is explicit so Python class renames do not touch the schema
 class Permission(PermissionBase, table=True):
+    __tablename__ = "permission"
     id: int | None = Field(default=None, primary_key=True)
     origin: PermissionOrigin = Field(default=PermissionOrigin.system, index=True)
     is_active: bool = Field(default=True, index=True)

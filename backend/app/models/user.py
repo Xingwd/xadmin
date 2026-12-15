@@ -59,8 +59,9 @@ class UserUpdateMe(SQLModel):
     password: PasswordField | None = Field(default=None)
 
 
-# Database model, database table inferred from class name
+# Database model, table name is explicit so Python class renames do not touch the schema
 class User(UserBase, table=True):
+    __tablename__ = "user"
     id: int | None = Field(default=None, primary_key=True)
     hashed_password: str
     last_login_at: datetime | None = Field(default=None, index=True)

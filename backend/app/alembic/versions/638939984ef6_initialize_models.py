@@ -97,14 +97,14 @@ def upgrade():
     op.create_index(op.f('ix_menu_status'), 'menu', ['status'], unique=False)
     op.create_index(op.f('ix_menu_visibility_permission_id'), 'menu', ['visibility_permission_id'], unique=False)
 
-    op.create_table('rolepermissionlink',
+    op.create_table('role_permission',
     sa.Column('role_id', sa.Integer(), nullable=False),
     sa.Column('permission_id', sa.Integer(), nullable=False),
     sa.ForeignKeyConstraint(['role_id'], ['role.id'], ondelete='CASCADE'),
     sa.ForeignKeyConstraint(['permission_id'], ['permission.id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('role_id', 'permission_id')
     )
-    op.create_table('userrolelink',
+    op.create_table('user_role',
     sa.Column('user_id', sa.Integer(), nullable=False),
     sa.Column('role_id', sa.Integer(), nullable=False),
     sa.ForeignKeyConstraint(['user_id'], ['user.id'], ondelete='CASCADE'),
@@ -112,7 +112,7 @@ def upgrade():
     sa.PrimaryKeyConstraint('user_id', 'role_id')
     )
 
-    op.create_table('operationlog',
+    op.create_table('operation_log',
     sa.Column('user_id', sa.Integer(), nullable=True),
     sa.Column('username', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
     sa.Column('permission_code', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
@@ -126,24 +126,24 @@ def upgrade():
     sa.Column('created_at', sa.DateTime(), server_default=sa.text('CURRENT_TIMESTAMP'), nullable=False),
     sa.PrimaryKeyConstraint('id')
     )
-    op.create_index(op.f('ix_operationlog_created_at'), 'operationlog', ['created_at'], unique=False)
-    op.create_index(op.f('ix_operationlog_menu_code'), 'operationlog', ['menu_code'], unique=False)
-    op.create_index(op.f('ix_operationlog_permission_code'), 'operationlog', ['permission_code'], unique=False)
-    op.create_index(op.f('ix_operationlog_title'), 'operationlog', ['title'], unique=False)
-    op.create_index(op.f('ix_operationlog_user_id'), 'operationlog', ['user_id'], unique=False)
-    op.create_index(op.f('ix_operationlog_username'), 'operationlog', ['username'], unique=False)
+    op.create_index(op.f('ix_operation_log_created_at'), 'operation_log', ['created_at'], unique=False)
+    op.create_index(op.f('ix_operation_log_menu_code'), 'operation_log', ['menu_code'], unique=False)
+    op.create_index(op.f('ix_operation_log_permission_code'), 'operation_log', ['permission_code'], unique=False)
+    op.create_index(op.f('ix_operation_log_title'), 'operation_log', ['title'], unique=False)
+    op.create_index(op.f('ix_operation_log_user_id'), 'operation_log', ['user_id'], unique=False)
+    op.create_index(op.f('ix_operation_log_username'), 'operation_log', ['username'], unique=False)
 
 
 def downgrade():
-    op.drop_index(op.f('ix_operationlog_username'), table_name='operationlog')
-    op.drop_index(op.f('ix_operationlog_user_id'), table_name='operationlog')
-    op.drop_index(op.f('ix_operationlog_title'), table_name='operationlog')
-    op.drop_index(op.f('ix_operationlog_permission_code'), table_name='operationlog')
-    op.drop_index(op.f('ix_operationlog_menu_code'), table_name='operationlog')
-    op.drop_index(op.f('ix_operationlog_created_at'), table_name='operationlog')
-    op.drop_table('operationlog')
-    op.drop_table('userrolelink')
-    op.drop_table('rolepermissionlink')
+    op.drop_index(op.f('ix_operation_log_username'), table_name='operation_log')
+    op.drop_index(op.f('ix_operation_log_user_id'), table_name='operation_log')
+    op.drop_index(op.f('ix_operation_log_title'), table_name='operation_log')
+    op.drop_index(op.f('ix_operation_log_permission_code'), table_name='operation_log')
+    op.drop_index(op.f('ix_operation_log_menu_code'), table_name='operation_log')
+    op.drop_index(op.f('ix_operation_log_created_at'), table_name='operation_log')
+    op.drop_table('operation_log')
+    op.drop_table('user_role')
+    op.drop_table('role_permission')
     op.drop_index(op.f('ix_menu_visibility_permission_id'), table_name='menu')
     op.drop_index(op.f('ix_menu_status'), table_name='menu')
     op.drop_index(op.f('ix_menu_parent_id'), table_name='menu')
