@@ -42,19 +42,17 @@
 
 [![Routine UserInfo Page](img/routine-userInfo.png)](https://github.com/Xingwd/xadmin)
 
-### 系统管理 - 规则管理
+### 系统管理 - 菜单与权限管理
 
-[![System Rule](img/system-rule.png)](https://github.com/Xingwd/xadmin)
+[![System Menu](img/system-menu.png)](https://github.com/Xingwd/xadmin)
 
-[![System Rule Create](img/system-rule-create.png)](https://github.com/Xingwd/xadmin)
+[![System Menu Create](img/system-menu-create.png)](https://github.com/Xingwd/xadmin)
 
-[![System Rule Edit](img/system-rule-edit.png)](https://github.com/Xingwd/xadmin)
+[![System Permission](img/system-permission.png)](https://github.com/Xingwd/xadmin)
 
 ### 系统管理 - 角色管理
 
 [![System Role](img/system-role.png)](https://github.com/Xingwd/xadmin)
-
-[![System Role Info](img/system-role-info.png)](https://github.com/Xingwd/xadmin)
 
 [![System Role Create](img/system-role-create.png)](https://github.com/Xingwd/xadmin)
 

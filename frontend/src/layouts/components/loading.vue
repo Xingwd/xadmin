@@ -16,7 +16,7 @@
 import { onUnmounted, reactive } from 'vue'
 import router from '/@/router/index'
 import { useNavTabs } from '/@/stores/navTabs'
-import { getFirstRoute, routePush } from '/@/utils/router'
+import { getFirstRoute, redirectToPendingRoute, routePush } from '/@/utils/router'
 let timer: number
 
 const navTabs = useNavTabs()
@@ -29,9 +29,13 @@ const refresh = () => {
     router.go(0)
 }
 
-if (navTabs.state.tabsViewRoutes) {
-    let firstRoute = getFirstRoute(navTabs.state.tabsViewRoutes)
-    if (firstRoute) routePush(firstRoute.path)
+if (navTabs.state.tabsViewRoutes?.length) {
+    const to = router.currentRoute.value.params.to
+    const redirected = typeof to === 'string' && to ? redirectToPendingRoute(to) : false
+    if (!redirected) {
+        const firstRoute = getFirstRoute(navTabs.state.tabsViewRoutes)
+        if (firstRoute) routePush(firstRoute.path)
+    }
 }
 
 timer = window.setTimeout(() => {

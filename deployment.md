@@ -6,6 +6,20 @@
 
 但是你必须先配置几件事情。🤓
 
+## 升级到 canonical RBAC 版本（破坏性变更）
+
+该版本把菜单、权限和角色从单一的 `rule` 树表拆分为 `menu`、`permission`、`role` 三组实体，并 squash 了初始 Alembic 迁移。
+
+**升级会清空现有用户、角色、授权关系和操作日志。** 部署前请备份数据库，然后删除数据库卷再执行迁移：
+
+```bash
+docker compose down -v        # 清空数据库卷
+docker compose up -d db       # 启动新的数据库
+docker compose run --rm prestart
+```
+
+`prestart` 会执行迁移、创建超级管理员、写入默认菜单树，并把代码定义的 18 个系统权限同步到 `permission` 表。设计背景见 `docs/adr/0001-canonical-rbac.md`。
+
 ## 准备
 
 * 有一个远程服务器准备好并可用。

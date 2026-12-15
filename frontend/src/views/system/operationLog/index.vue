@@ -58,6 +58,10 @@ const xaTable = new XaTableClass(
         del: OperationLogsService.deleteOperationLog,
     },
     {
+        permissions: {
+            index: 'system:operation-log:read',
+            del: 'system:operation-log:delete',
+        },
         column: [
             { type: 'selection', align: 'center', operator: false },
             { type: 'index', align: 'center', operator: false },
@@ -75,6 +79,18 @@ const xaTable = new XaTableClass(
                 align: 'center',
                 operator: 'LIKE',
                 operatorPlaceholder: t('Fuzzy query'),
+            },
+            {
+                label: t('system.operationLogs.Permission code'),
+                prop: 'permission_code',
+                align: 'center',
+                showOverflowTooltip: true,
+            },
+            {
+                label: t('system.operationLogs.Menu code'),
+                prop: 'menu_code',
+                align: 'center',
+                showOverflowTooltip: true,
             },
             {
                 label: t('system.operationLogs.Request Method'),

@@ -6,8 +6,8 @@ from fastapi.security import OAuth2PasswordRequestForm
 
 from app.api.deps import SessionDep, get_current_user
 from app.core import security
+from app.core.audit import audit
 from app.crud import security as crud
-from app.crud.user import get_user_permissions
 from app.models.security import Token
 from app.models.user import User, UserPublic
 
@@ -15,6 +15,7 @@ router = APIRouter()
 
 
 @router.post("/login/access-token")
+@audit("登录")
 def access_token(
     *,
     request: Request,
@@ -31,10 +32,7 @@ def access_token(
         raise HTTPException(status_code=400, detail="Incorrect username or password")
     elif not user.is_active:
         raise HTTPException(status_code=400, detail="Inactive user")
-    permissions = get_user_permissions(session=session, user=user)
-    token = Token(
-        access_token=security.create_access_token(user.id, scopes=permissions)
-    )
+    token = Token(access_token=security.create_access_token(user.id))
     user.last_login_at = datetime.now()
     session.add(user)
     session.commit()
@@ -44,6 +42,7 @@ def access_token(
 
 
 @router.post("/login/test-token", response_model=UserPublic)
+@audit("测试Token")
 def test_token(
     *,
     current_user: User = Depends(get_current_user),

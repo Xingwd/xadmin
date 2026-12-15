@@ -3,7 +3,7 @@ import type { App } from 'vue'
 import * as elIcons from '@element-plus/icons-vue'
 import router from '/@/router/index'
 import Icon from '/@/components/icon/index.vue'
-import { useNavTabs } from '/@/stores/navTabs'
+import { useUserInfo } from '/@/stores/userInfo'
 import type { FormInstance } from 'element-plus'
 import { useSiteConfig } from '/@/stores/siteConfig'
 import { useTitle } from '@vueuse/core'
@@ -152,31 +152,14 @@ export const getFileNameFromPath = (path: string) => {
     return paths[paths.length - 1]
 }
 
-export function auth(node: string): boolean
-export function auth(node: { name: string; subNodeName?: string }): boolean
-
 /**
- * 鉴权
- * 提供 string 将根据当前路由 path 自动拼接和鉴权，还可以提供路由的 name 对象进行鉴权
- * @param node
+ * 权限判定
+ * 传入精确的权限码，超级管理员通配全部权限。
  */
-export function auth(node: string | { name: string; subNodeName?: string }): boolean {
-    const store = useNavTabs()
-    if (typeof node === 'string') {
-        const name = router.currentRoute.value.name as string
-        if (store.state.authNode.has(name)) {
-            if (store.state.authNode.get(name)!.some((v: string) => v == node)) {
-                return true
-            }
-        }
-    } else {
-        // 节点列表中没有找到 name
-        if (!node.name || !store.state.authNode.has(node.name)) return false
-
-        // 无需继续检查子节点或未找到子节点
-        if (!node.subNodeName || store.state.authNode.get(node.name)?.includes(node.subNodeName)) return true
-    }
-    return false
+export function hasPermission(code: string): boolean {
+    const userInfo = useUserInfo()
+    if (!code) return false
+    return userInfo.permissions.includes(code) || userInfo.permissions.includes('*')
 }
 
 /**

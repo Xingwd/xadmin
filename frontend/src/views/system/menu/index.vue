@@ -2,16 +2,12 @@
     <div class="default-main xa-table-box">
         <el-alert class="xa-table-alert" v-if="xaTable.table.remark" :title="xaTable.table.remark" type="info" show-icon />
 
-        <!-- 表格顶部菜单 -->
         <TableHeader
             :buttons="['refresh', 'add', 'edit', 'delete', 'unfold', 'quickSearch', 'columnDisplay']"
-            :quick-search-placeholder="t('Quick search placeholder', { fields: t('Title') })"
+            :quick-search-placeholder="t('Quick search placeholder', { fields: t('system.menus.Title') })"
         />
-        <!-- 表格 -->
-        <!-- 要使用`el-table`组件原有的属性，直接加在Table标签上即可 -->
         <Table ref="tableRef" :pagination="false" />
 
-        <!-- 表单 -->
         <PopupForm />
     </div>
 </template>
@@ -24,42 +20,53 @@ import TableHeader from '/@/components/table/header/index.vue'
 import { defaultOptButtons } from '/@/components/table'
 import { useI18n } from 'vue-i18n'
 import XaTableClass from '/@/utils/xaTable'
-import { RulesService } from '/@/client'
+import { MenusService } from '/@/client'
 
 defineOptions({
-    name: 'system/rule',
+    name: 'system/menu',
 })
 
 const { t } = useI18n()
 const tableRef = ref()
 const xaTable = new XaTableClass(
     {
-        queryKey: 'rules',
-        index: RulesService.readRules,
-        add: RulesService.createRule,
-        edit: RulesService.updateRule,
-        del: RulesService.deleteRule,
+        queryKey: 'menus',
+        index: MenusService.readMenus,
+        add: MenusService.createMenu,
+        edit: MenusService.updateMenu,
+        del: MenusService.deleteMenu,
     },
     {
+        pagination: false,
+        permissions: {
+            index: 'system:menu:read',
+            add: 'system:menu:create',
+            edit: 'system:menu:update',
+            del: 'system:menu:delete',
+        },
         expandAll: false,
         dblClickNotEditColumn: [undefined, 'cache', 'status'],
         column: [
             { type: 'selection', align: 'center' },
-            { label: t('Title'), prop: 'title', align: 'left', width: '200' },
+            { label: t('system.menus.Title'), prop: 'title', align: 'left', width: '200' },
+            { label: t('system.menus.Code'), prop: 'code', align: 'left', width: '180', showOverflowTooltip: true },
             { label: t('utils.Icon'), prop: 'icon', align: 'center', width: '60', render: 'icon', default: 'fa fa-circle-o' },
-            { label: t('Name'), prop: 'name', align: 'center', showOverflowTooltip: true },
             {
-                label: t('utils.type'),
-                prop: 'type',
+                label: t('system.menus.Item type'),
+                prop: 'menu_item_type',
                 align: 'center',
                 render: 'tag',
-                custom: { menu_item: 'danger', menu_dir: 'success', button: 'info' },
+                // 目录的 menu_item_type 为 null，用 default 回退为 dir 展示
+                default: 'dir',
+                custom: { dir: 'info', tab: 'primary', iframe: 'success', link: 'warning' },
                 replaceValue: {
-                    menu_item: t('system.rules.type menu_item'),
-                    menu_dir: t('system.rules.type menu_dir'),
-                    permission: t('system.rules.type permission'),
+                    dir: t('system.menus.type dir'),
+                    tab: t('system.menus.type tab'),
+                    iframe: t('system.menus.type iframe'),
+                    link: t('system.menus.type link'),
                 },
             },
+            { label: t('system.menus.Path'), prop: 'path', align: 'left', showOverflowTooltip: true },
             { label: t('Weight'), prop: 'weight', align: 'center', width: '100' },
             { label: t('Cache'), prop: 'cache', align: 'center', width: '80', render: 'switch' },
             {
@@ -84,10 +91,10 @@ const xaTable = new XaTableClass(
     },
     {
         defaultItems: {
-            type: 'menu_item',
-            menu_item_type: 'tab',
+            menu_item_type: 'dir',
             cache: false,
             status: true,
+            weight: 0,
             icon: 'fa fa-circle-o',
         },
     },
@@ -97,6 +104,30 @@ const xaTable = new XaTableClass(
         },
         onTableDblclick: (): boolean => {
             return xaTable.auth('edit')
+        },
+        onSubmit: () => {
+            const items = xaTable.form.items!
+            // 目录没有 menu_item_type，表单用 dir 占位后再提交为 null
+            if (items.menu_item_type === 'dir') {
+                items.menu_item_type = null
+            }
+            // 表单组件统一以字符串回传，提交前恢复类型
+            items.weight = items.weight === '' || items.weight == null ? 0 : Number(items.weight)
+            items.cache = items.cache === true || items.cache === 'true'
+            items.status = items.status === true || items.status === 'true'
+            return true
+        },
+    },
+    {
+        toggleForm: ({ operate }) => {
+            if (operate == 'Add') {
+                xaTable.form.items!.menu_item_type = 'dir'
+            }
+        },
+        requestEdit: () => {
+            if (!xaTable.form.items!.menu_item_type) {
+                xaTable.form.items!.menu_item_type = 'dir'
+            }
         },
     }
 )
@@ -109,5 +140,3 @@ onMounted(() => {
     xaTable.table.ref = tableRef.value
 })
 </script>
-
-<style scoped lang="scss"></style>

@@ -16,7 +16,6 @@
 </template>
 
 <script setup lang="ts">
-import { cloneDeep } from 'lodash-es'
 import { provide, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PopupForm from './popupForm.vue'
@@ -24,7 +23,6 @@ import { defaultOptButtons } from '/@/components/table'
 import TableHeader from '/@/components/table/header/index.vue'
 import Table from '/@/components/table/index.vue'
 import XaTableClass from '/@/utils/xaTable'
-import { uuid } from '/@/utils/random'
 import { RolesService } from '/@/client'
 
 defineOptions({
@@ -33,35 +31,30 @@ defineOptions({
 
 const formRef = ref()
 const { t } = useI18n()
-let optButtons: OptButton[] = [
-    {
-        render: 'tipButton',
-        name: 'info',
-        title: 'Info',
-        text: '',
-        type: 'info',
-        icon: 'fa fa-search-plus',
-        class: 'table-row-info',
-        disabledTip: false,
-        click: (row: TableRow) => {
-            infoButtonClick(row)
-        },
-    },
-]
-optButtons = optButtons.concat(defaultOptButtons(['edit', 'delete']))
+const optButtons = defaultOptButtons(['edit', 'delete'])
 
 const xaTable = new XaTableClass(
     {
         queryKey: 'roles',
         index: RolesService.readRoles,
-        add: RolesService.createRole,
-        edit: RolesService.updateRole,
+        add: saveRole,
+        edit: saveRole,
         del: RolesService.deleteRole,
     },
     {
         column: [
             { type: 'selection', align: 'center' },
             { label: t('system.roles.Role name'), prop: 'name', align: 'left', width: '200' },
+            { label: t('system.roles.Role code'), prop: 'code', align: 'left', width: '160' },
+            {
+                label: t('State'),
+                prop: 'status',
+                align: 'center',
+                width: '90',
+                render: 'tag',
+                custom: { enabled: 'success', disabled: 'warning' },
+                replaceValue: { enabled: t('Enable'), disabled: t('Disable') },
+            },
             {
                 label: t('system.roles.Permissions'),
                 prop: 'permissions',
@@ -82,16 +75,26 @@ const xaTable = new XaTableClass(
             { label: t('Create time'), prop: 'created_at', align: 'center', width: '160', render: 'datetime' },
             { label: t('Operate'), align: 'center', width: '130', render: 'buttons', buttons: optButtons },
         ],
-    },
-    {},
-    {
-        onTableDblclick: ({ row }) => {
-            infoButtonClick(row)
-            return false
+        permissions: {
+            index: 'system:role:read',
+            add: 'system:role:create',
+            edit: 'system:role:update',
+            del: 'system:role:delete',
         },
+    },
+    {
+        defaultItems: {
+            status: 'enabled',
+            sort: 0,
+        },
+    },
+    {
         // 提交前
         onSubmit: () => {
-            xaTable.form.items!.permissions = formRef.value.getCheckeds()
+            const items = xaTable.form.items!
+            items.sort = items.sort === '' || items.sort == null ? 0 : Number(items.sort)
+            // 权限目录未加载成功时传 null，保存属性但不覆盖已有授权
+            xaTable.form.extend!.permissionIds = formRef.value.isPermissionTreeReady() ? formRef.value.getCheckedPermissionIds() : null
             return true
         },
     },
@@ -99,46 +102,38 @@ const xaTable = new XaTableClass(
         // 切换表单后
         toggleForm({ operate }) {
             if (operate == 'Add') {
-                ruleTreeUpdate()
+                xaTable.form.items!.permissions = []
             }
+            formRef.value?.resetTree()
         },
         // 编辑请求完成后
         requestEdit: () => {
-            ruleTreeUpdate()
-            xaTable.form.items!.existingUsers = cloneDeep(xaTable.form.items!.users)
-            xaTable.form.items!.users = xaTable.form.items!.users.map((item: any) => item.id)
+            formRef.value?.resetTree()
         },
     }
 )
 
-/** 点击查看详情按钮响应 */
-const infoButtonClick = (row: TableRow) => {
-    if (!row) return
-    // 数据来自表格数据,未重新请求api,深克隆,不然可能会影响表格
-    let rowClone = cloneDeep(row)
-    xaTable.form.extend!.info = rowClone
-    xaTable.form.operate = 'Info'
-}
-
-const ruleTreeUpdate = () => {
-    if (xaTable.form.items!.permissions && xaTable.form.items!.permissions.length) {
-        xaTable.form.extend!.defaultCheckedKeys = processDefaultCheckedKeys(xaTable.form.items!.permissions)
-    } else {
-        xaTable.form.extend!.defaultCheckedKeys = []
+/**
+ * 保存角色属性，再单独替换权限集合
+ */
+async function saveRole(payload: anyObj) {
+    const items = payload.requestBody ?? payload
+    const permissionIds: number[] | null = xaTable.form.extend!.permissionIds ?? null
+    const roleData = {
+        name: items.name,
+        code: items.code,
+        description: items.description,
+        status: items.status,
+        sort: items.sort,
     }
-    xaTable.form.extend!.treeKey = uuid()
-}
-
-const processDefaultCheckedKeys = (permissions: anyObj[]) => {
-    const parentIds = new Set<number>()
-
-    permissions.forEach((item) => {
-        if (item.parent_id) {
-            parentIds.add(item.parent_id)
-        }
-    })
-
-    return permissions.filter((item: any) => !parentIds.has(item.id)).map((item: any) => item.id)
+    const role =
+        xaTable.form.operate == 'Add'
+            ? await RolesService.createRole({ requestBody: roleData as any })
+            : await RolesService.updateRole({ id: items.id, requestBody: roleData as any })
+    if (permissionIds !== null) {
+        await RolesService.replaceRolePermissions({ id: role.id, requestBody: { permission_ids: permissionIds } })
+    }
+    return { message: 'Role saved successfully' }
 }
 
 provide('xaTable', xaTable)

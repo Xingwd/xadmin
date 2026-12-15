@@ -28,6 +28,26 @@ test.describe('Role Management', () => {
         await expect(page.locator('.xa-data-table')).toContainText(testRoleName)
     })
 
+    test('should edit a role', async ({ page }) => {
+        const rolePage = new RolePage(page)
+        const name = `EditRole_${Date.now()}`
+        const newName = `${name}_edited`
+
+        await rolePage.addRole(name)
+        await expect(rolePage.dialog).not.toBeVisible()
+        await rolePage.search(name)
+        await expect(page.locator('.xa-data-table')).toContainText(name)
+
+        await rolePage.editFirstRole(newName)
+        await expect(rolePage.dialog).not.toBeVisible()
+        await rolePage.search(newName)
+        await expect(page.locator('.xa-data-table')).toContainText(newName)
+    })
+
+    test('should not show view details action', async ({ page }) => {
+        await expect(page.locator('.table-row-info')).toHaveCount(0)
+    })
+
     test('should search roles', async ({ page }) => {
         const rolePage = new RolePage(page)
 

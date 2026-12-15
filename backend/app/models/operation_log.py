@@ -8,7 +8,8 @@ from sqlmodel import Field, SQLModel, text
 class OperationLogBase(SQLModel):
     user_id: int | None = Field(default=None, index=True)
     username: str | None = Field(default=None, index=True)
-    name: str | None = Field(default=None)
+    permission_code: str | None = Field(default=None, index=True)
+    menu_code: str | None = Field(default=None, index=True)
     title: str | None = Field(default=None, index=True)
     request_method: str | None = Field(default=None)
     request_path: str | None = Field(default=None)
@@ -21,6 +22,7 @@ class OperationLogCreate(OperationLogBase):
 
 
 class OperationLog(OperationLogBase, table=True):
+    __tablename__ = "operation_log"
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     created_at: datetime = Field(
         default_factory=lambda: datetime.now(),

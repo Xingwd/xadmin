@@ -3,7 +3,7 @@
 import type { CancelablePromise } from './core/CancelablePromise';
 import { OpenAPI } from './core/OpenAPI';
 import { request as __request } from './core/request';
-import type { LoginAccessTokenData, LoginAccessTokenResponse, LoginTestTokenResponse, OperationLogsReadOperationLogsData, OperationLogsReadOperationLogsResponse, OperationLogsSubmitOperationLogData, OperationLogsSubmitOperationLogResponse, OperationLogsReadOperationLogByIdData, OperationLogsReadOperationLogByIdResponse, OperationLogsDeleteOperationLogData, OperationLogsDeleteOperationLogResponse, RolesReadRolesData, RolesReadRolesResponse, RolesCreateRoleData, RolesCreateRoleResponse, RolesReadRoleData, RolesReadRoleResponse, RolesUpdateRoleData, RolesUpdateRoleResponse, RolesDeleteRoleData, RolesDeleteRoleResponse, RulesReadRulesData, RulesReadRulesResponse, RulesCreateRuleData, RulesCreateRuleResponse, RulesReadPermissionsData, RulesReadPermissionsResponse, RulesReadRuleData, RulesReadRuleResponse, RulesUpdateRuleData, RulesUpdateRuleResponse, RulesDeleteRuleData, RulesDeleteRuleResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserHomeResponse, UsersReadUserOperationLogsData, UsersReadUserOperationLogsResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsHealthCheckResponse } from './types.gen';
+import type { LoginAccessTokenData, LoginAccessTokenResponse, LoginTestTokenResponse, MenusReadMenusData, MenusReadMenusResponse, MenusCreateMenuData, MenusCreateMenuResponse, MenusReadMenuOptionsResponse, MenusReadMenuData, MenusReadMenuResponse, MenusUpdateMenuData, MenusUpdateMenuResponse, MenusDeleteMenuData, MenusDeleteMenuResponse, OperationLogsReadOperationLogsData, OperationLogsReadOperationLogsResponse, OperationLogsSubmitOperationLogData, OperationLogsSubmitOperationLogResponse, OperationLogsReadOperationLogByIdData, OperationLogsReadOperationLogByIdResponse, OperationLogsDeleteOperationLogData, OperationLogsDeleteOperationLogResponse, PermissionsReadPermissionOptionsResponse, PermissionsReadPermissionsData, PermissionsReadPermissionsResponse, PermissionsCreatePermissionData, PermissionsCreatePermissionResponse, PermissionsUpdatePermissionData, PermissionsUpdatePermissionResponse, PermissionsDeletePermissionData, PermissionsDeletePermissionResponse, RolesReadRolesData, RolesReadRolesResponse, RolesCreateRoleData, RolesCreateRoleResponse, RolesReadRoleData, RolesReadRoleResponse, RolesUpdateRoleData, RolesUpdateRoleResponse, RolesDeleteRoleData, RolesDeleteRoleResponse, RolesReplaceRolePermissionsData, RolesReplaceRolePermissionsResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserHomeResponse, UsersReadUserOperationLogsData, UsersReadUserOperationLogsResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UsersReplaceUserRolesData, UsersReplaceUserRolesResponse, UtilsHealthCheckResponse } from './types.gen';
 
 export class LoginService {
     /**
@@ -36,6 +36,128 @@ export class LoginService {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/api/v1/login/test-token'
+        });
+    }
+}
+
+export class MenusService {
+    /**
+     * Read Menus
+     * Read the menu tree.
+     * @param data The data for the request.
+     * @param data.quickSearch Quick search
+     * @returns MenuTreesPublic Successful Response
+     * @throws ApiError
+     */
+    public static readMenus(data: MenusReadMenusData = {}): CancelablePromise<MenusReadMenusResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/menus/',
+            query: {
+                quick_search: data.quickSearch
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Create Menu
+     * Create a menu.
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns Message Successful Response
+     * @throws ApiError
+     */
+    public static createMenu(data: MenusCreateMenuData): CancelablePromise<MenusCreateMenuResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/menus/',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Read Menu Options
+     * Read a flat menu list for selectors.
+     * @returns MenuOption Successful Response
+     * @throws ApiError
+     */
+    public static readMenuOptions(): CancelablePromise<MenusReadMenuOptionsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/menus/options'
+        });
+    }
+    
+    /**
+     * Read Menu
+     * Read a menu by id.
+     * @param data The data for the request.
+     * @param data.id
+     * @returns MenuTreePublic Successful Response
+     * @throws ApiError
+     */
+    public static readMenu(data: MenusReadMenuData): CancelablePromise<MenusReadMenuResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/menus/{id}',
+            path: {
+                id: data.id
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Update Menu
+     * Update a menu.
+     * @param data The data for the request.
+     * @param data.id
+     * @param data.requestBody
+     * @returns Message Successful Response
+     * @throws ApiError
+     */
+    public static updateMenu(data: MenusUpdateMenuData): CancelablePromise<MenusUpdateMenuResponse> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/api/v1/menus/{id}',
+            path: {
+                id: data.id
+            },
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Delete Menu
+     * Delete a menu. Children are lifted to the deleted menu's parent.
+     * @param data The data for the request.
+     * @param data.id
+     * @returns Message Successful Response
+     * @throws ApiError
+     */
+    public static deleteMenu(data: MenusDeleteMenuData): CancelablePromise<MenusDeleteMenuResponse> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/v1/menus/{id}',
+            path: {
+                id: data.id
+            },
+            errors: {
+                422: 'Validation Error'
+            }
         });
     }
 }
@@ -74,18 +196,21 @@ export class OperationLogsService {
     
     /**
      * Submit Operation Log
-     * Proactively submit operation log. eg: Trigger the API to record operational logs upon accessing links or iframe menus in the frontend.
+     * Record that the current user opened a menu (used by iframe/link menus).
+     *
+     * This endpoint writes its own audit record; the generic middleware does not
+     * log it because it has no permission dependency or @audit annotation.
      * @param data The data for the request.
-     * @param data.ruleName
+     * @param data.menuCode
      * @returns Message Successful Response
      * @throws ApiError
      */
     public static submitOperationLog(data: OperationLogsSubmitOperationLogData): CancelablePromise<OperationLogsSubmitOperationLogResponse> {
         return __request(OpenAPI, {
-            method: 'GET',
+            method: 'POST',
             url: '/api/v1/operation-logs/submit',
             query: {
-                rule_name: data.ruleName
+                menu_code: data.menuCode
             },
             errors: {
                 422: 'Validation Error'
@@ -136,6 +261,115 @@ export class OperationLogsService {
     }
 }
 
+export class PermissionsService {
+    /**
+     * Read Permission Options
+     * Read active permissions for selector controls (role assignment, menu
+     * visibility). Shared by role and menu managers, so any related admin
+     * permission grants access.
+     * @returns PermissionOption Successful Response
+     * @throws ApiError
+     */
+    public static readPermissionOptions(): CancelablePromise<PermissionsReadPermissionOptionsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/permissions/options'
+        });
+    }
+    
+    /**
+     * Read Permissions
+     * Read the permission catalog.
+     * @param data The data for the request.
+     * @param data.origin Filter by origin
+     * @param data.activeOnly Only return active permissions
+     * @param data.quickSearch Quick search
+     * @returns PermissionsPublic Successful Response
+     * @throws ApiError
+     */
+    public static readPermissions(data: PermissionsReadPermissionsData = {}): CancelablePromise<PermissionsReadPermissionsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/permissions/',
+            query: {
+                origin: data.origin,
+                active_only: data.activeOnly,
+                quick_search: data.quickSearch
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Create Permission
+     * Create a UI-only permission. System permissions are code-defined and cannot
+     * be created through the API.
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns Message Successful Response
+     * @throws ApiError
+     */
+    public static createPermission(data: PermissionsCreatePermissionData): CancelablePromise<PermissionsCreatePermissionResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/permissions/',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Update Permission
+     * Update the display metadata of a permission. System permissions only accept
+     * metadata changes; their code and existence are owned by the code registry.
+     * @param data The data for the request.
+     * @param data.id
+     * @param data.requestBody
+     * @returns Message Successful Response
+     * @throws ApiError
+     */
+    public static updatePermission(data: PermissionsUpdatePermissionData): CancelablePromise<PermissionsUpdatePermissionResponse> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/api/v1/permissions/{id}',
+            path: {
+                id: data.id
+            },
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Delete Permission
+     * Delete a UI-only permission. System permissions cannot be deleted.
+     * @param data The data for the request.
+     * @param data.id
+     * @returns Message Successful Response
+     * @throws ApiError
+     */
+    public static deletePermission(data: PermissionsDeletePermissionData): CancelablePromise<PermissionsDeletePermissionResponse> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/v1/permissions/{id}',
+            path: {
+                id: data.id
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+}
+
 export class RolesService {
     /**
      * Read Roles
@@ -168,10 +402,10 @@ export class RolesService {
     
     /**
      * Create Role
-     * Create new role.
+     * Create a role.
      * @param data The data for the request.
      * @param data.requestBody
-     * @returns Message Successful Response
+     * @returns RolePublic Successful Response
      * @throws ApiError
      */
     public static createRole(data: RolesCreateRoleData): CancelablePromise<RolesCreateRoleResponse> {
@@ -209,11 +443,11 @@ export class RolesService {
     
     /**
      * Update Role
-     * Update a role.
+     * Update role attributes. Grants are managed through /{id}/permissions.
      * @param data The data for the request.
      * @param data.id
      * @param data.requestBody
-     * @returns Message Successful Response
+     * @returns RolePublic Successful Response
      * @throws ApiError
      */
     public static updateRole(data: RolesUpdateRoleData): CancelablePromise<RolesUpdateRoleResponse> {
@@ -251,133 +485,25 @@ export class RolesService {
             }
         });
     }
-}
-
-export class RulesService {
-    /**
-     * Read Rules
-     * Read rules.
-     * @param data The data for the request.
-     * @param data.onlyMenus Only return menus
-     * @param data.quickSearch Quick search
-     * @returns RuleTreesPublic Successful Response
-     * @throws ApiError
-     */
-    public static readRules(data: RulesReadRulesData = {}): CancelablePromise<RulesReadRulesResponse> {
-        return __request(OpenAPI, {
-            method: 'GET',
-            url: '/api/v1/rules/',
-            query: {
-                only_menus: data.onlyMenus,
-                quick_search: data.quickSearch
-            },
-            errors: {
-                422: 'Validation Error'
-            }
-        });
-    }
     
     /**
-     * Create Rule
-     * Create new rule.
-     * @param data The data for the request.
-     * @param data.requestBody
-     * @returns Message Successful Response
-     * @throws ApiError
-     */
-    public static createRule(data: RulesCreateRuleData): CancelablePromise<RulesCreateRuleResponse> {
-        return __request(OpenAPI, {
-            method: 'POST',
-            url: '/api/v1/rules/',
-            body: data.requestBody,
-            mediaType: 'application/json',
-            errors: {
-                422: 'Validation Error'
-            }
-        });
-    }
-    
-    /**
-     * Read Permissions
-     * Read permissions.
-     * @param data The data for the request.
-     * @param data.unassigned Unassigned to rule
-     * @returns Permission Successful Response
-     * @throws ApiError
-     */
-    public static readPermissions(data: RulesReadPermissionsData = {}): CancelablePromise<RulesReadPermissionsResponse> {
-        return __request(OpenAPI, {
-            method: 'GET',
-            url: '/api/v1/rules/permissions',
-            query: {
-                unassigned: data.unassigned
-            },
-            errors: {
-                422: 'Validation Error'
-            }
-        });
-    }
-    
-    /**
-     * Read Rule
-     * Read a rule by id.
-     * @param data The data for the request.
-     * @param data.id
-     * @returns RuleTreePublic Successful Response
-     * @throws ApiError
-     */
-    public static readRule(data: RulesReadRuleData): CancelablePromise<RulesReadRuleResponse> {
-        return __request(OpenAPI, {
-            method: 'GET',
-            url: '/api/v1/rules/{id}',
-            path: {
-                id: data.id
-            },
-            errors: {
-                422: 'Validation Error'
-            }
-        });
-    }
-    
-    /**
-     * Update Rule
-     * Update an rule.
+     * Replace Role Permissions
+     * Replace the permission set granted to a role.
      * @param data The data for the request.
      * @param data.id
      * @param data.requestBody
      * @returns Message Successful Response
      * @throws ApiError
      */
-    public static updateRule(data: RulesUpdateRuleData): CancelablePromise<RulesUpdateRuleResponse> {
+    public static replaceRolePermissions(data: RolesReplaceRolePermissionsData): CancelablePromise<RolesReplaceRolePermissionsResponse> {
         return __request(OpenAPI, {
             method: 'PUT',
-            url: '/api/v1/rules/{id}',
+            url: '/api/v1/roles/{id}/permissions',
             path: {
                 id: data.id
             },
             body: data.requestBody,
             mediaType: 'application/json',
-            errors: {
-                422: 'Validation Error'
-            }
-        });
-    }
-    
-    /**
-     * Delete Rule
-     * Delete an rule.
-     * @param data The data for the request.
-     * @param data.id
-     * @returns Message Successful Response
-     * @throws ApiError
-     */
-    public static deleteRule(data: RulesDeleteRuleData): CancelablePromise<RulesDeleteRuleResponse> {
-        return __request(OpenAPI, {
-            method: 'DELETE',
-            url: '/api/v1/rules/{id}',
-            path: {
-                id: data.id
-            },
             errors: {
                 422: 'Validation Error'
             }
@@ -422,7 +548,7 @@ export class UsersService {
      * Create new user.
      * @param data The data for the request.
      * @param data.requestBody
-     * @returns Message Successful Response
+     * @returns UserPublic Successful Response
      * @throws ApiError
      */
     public static createUser(data: UsersCreateUserData): CancelablePromise<UsersCreateUserResponse> {
@@ -439,7 +565,7 @@ export class UsersService {
     
     /**
      * Read User Home
-     * Read current user home data.
+     * Read current user home data. Authentication only.
      * @returns UserHome Successful Response
      * @throws ApiError
      */
@@ -452,7 +578,7 @@ export class UsersService {
     
     /**
      * Read User Operation Logs
-     * Read current user operation logs.
+     * Read current user operation logs. Authentication only.
      * @param data The data for the request.
      * @param data.skip
      * @param data.limit
@@ -475,7 +601,9 @@ export class UsersService {
     
     /**
      * Read User Me
-     * Read current user.
+     * Read the current user with its effective permissions and menu tree.
+     * Authentication only: this is the bootstrap endpoint the frontend needs
+     * before it can render anything.
      * @returns UserMePublic Successful Response
      * @throws ApiError
      */
@@ -488,7 +616,7 @@ export class UsersService {
     
     /**
      * Delete User Me
-     * Delete own user.
+     * Delete own user. Authentication only.
      * @returns Message Successful Response
      * @throws ApiError
      */
@@ -501,7 +629,7 @@ export class UsersService {
     
     /**
      * Update User Me
-     * Update own user.
+     * Update own user. Authentication only.
      * @param data The data for the request.
      * @param data.requestBody
      * @returns Message Successful Response
@@ -562,11 +690,11 @@ export class UsersService {
     
     /**
      * Update User
-     * Update a user.
+     * Update user attributes. Role membership is managed through /{id}/roles.
      * @param data The data for the request.
      * @param data.id
      * @param data.requestBody
-     * @returns Message Successful Response
+     * @returns UserPublic Successful Response
      * @throws ApiError
      */
     public static updateUser(data: UsersUpdateUserData): CancelablePromise<UsersUpdateUserResponse> {
@@ -599,6 +727,30 @@ export class UsersService {
             path: {
                 id: data.id
             },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Replace User Roles
+     * Replace the role membership of a user.
+     * @param data The data for the request.
+     * @param data.id
+     * @param data.requestBody
+     * @returns Message Successful Response
+     * @throws ApiError
+     */
+    public static replaceUserRoles(data: UsersReplaceUserRolesData): CancelablePromise<UsersReplaceUserRolesResponse> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/api/v1/users/{id}/roles',
+            path: {
+                id: data.id
+            },
+            body: data.requestBody,
+            mediaType: 'application/json',
             errors: {
                 422: 'Validation Error'
             }

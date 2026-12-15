@@ -15,6 +15,8 @@ declare global {
         selection?: TableRow[]
         // 表格列定义
         column: TableColumn[]
+        // 是否显示分页，树形数据（菜单、权限树）传 false
+        pagination?: boolean
         // 查询参数
         query?: {
             skip?: number
@@ -37,6 +39,8 @@ declare global {
         routePath?: string
         // 表格扩展数据，随意定义，以便一些自定义数据可以随 xaTable 实例传递
         extend?: anyObj
+        // UI 动作到权限码的映射，如 { add: 'system:user:create' }
+        permissions?: Record<string, string>
     }
 
     interface TableRenderPublicInstance extends ComponentPublicInstance {

@@ -7,7 +7,7 @@ from sqlmodel import Field, Relationship, SQLModel
 
 from .common import TableRecordCreatedDateTime, TableRecordUpdatedDateTime
 from .link import UserRoleLink
-from .rule import UserRuleTreePublic
+from .menu import UserMenuTreePublic
 
 if TYPE_CHECKING:
     from .role import Role
@@ -35,7 +35,6 @@ class UserBase(SQLModel):
 # Properties to receive via API on creation
 class UserCreate(UserBase):
     password: PasswordField
-    roles: Sequence[int] | None = Field(default=None)
 
 
 class UserRegister(SQLModel):
@@ -47,8 +46,11 @@ class UserRegister(SQLModel):
 # Properties to receive via API on update, all are optional
 class UserUpdate(UserBase):
     username: UsernameField | None = Field(default=None)  # type: ignore[assignment]
+    is_active: bool | None = Field(default=None)  # type: ignore[assignment]
+    is_superuser: bool | None = Field(default=None)  # type: ignore[assignment]
+    full_name: FullNameField | None = Field(default=None)
+    source: UserSource | None = Field(default=None)  # type: ignore[assignment]
     password: PasswordField | None = Field(default=None)
-    roles: list[int] | None = Field(default=None)
 
 
 # Properties to receive via API on update me, all are optional
@@ -57,8 +59,9 @@ class UserUpdateMe(SQLModel):
     password: PasswordField | None = Field(default=None)
 
 
-# Database model, database table inferred from class name
+# Database model, table name is explicit so Python class renames do not touch the schema
 class User(UserBase, table=True):
+    __tablename__ = "user"
     id: int | None = Field(default=None, primary_key=True)
     hashed_password: str
     last_login_at: datetime | None = Field(default=None, index=True)
@@ -70,6 +73,11 @@ class User(UserBase, table=True):
 class UserRole(SQLModel):
     id: int
     name: str
+    code: str
+
+
+class UserRolesUpdate(SQLModel):
+    role_ids: Sequence[int] = Field(default=[])
 
 
 # Properties to return via API, id is always required
@@ -87,7 +95,8 @@ class UsersPublic(SQLModel):
 
 
 class UserMePublic(UserPublic):
-    rules: Sequence[UserRuleTreePublic] = Field(default=[])
+    permissions: Sequence[str] = Field(default=[])
+    menus: Sequence[UserMenuTreePublic] = Field(default=[])
 
 
 class UserBehaviorCount(SQLModel):

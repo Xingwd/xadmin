@@ -16,7 +16,6 @@ export const useNavTabs = defineStore(
             tabsView: [],
             tabFullScreen: false,
             tabsViewRoutes: [],
-            authNode: new Map(),
         })
 
         /**
@@ -127,24 +126,21 @@ export const useNavTabs = defineStore(
         }
 
         /**
+         * 重置标签页与路由状态（登出/会话失效时使用）
+         */
+        const reset = () => {
+            state.activeIndex = 0
+            state.activeRoute = null
+            state.tabsView = []
+            state.tabFullScreen = false
+            state.tabsViewRoutes = []
+        }
+
+        /**
          * 设置从后台加载到的菜单路由列表
          */
         const setTabsViewRoutes = (data: RouteRecordRaw[]): void => {
             state.tabsViewRoutes = encodeRoutesURI(data)
-        }
-
-        /**
-         * 以key设置权限节点
-         */
-        const setAuthNode = (key: string, data: string[]) => {
-            state.authNode.set(key, data)
-        }
-
-        /**
-         * 覆盖设置权限节点
-         */
-        const fillAuthNode = (data: Map<string, string[]>) => {
-            state.authNode = data
         }
 
         /**
@@ -205,10 +201,9 @@ export const useNavTabs = defineStore(
             state,
             closeAllTab,
             closeTabByPath,
+            reset,
             updateTabTitle,
             setTabsViewRoutes,
-            setAuthNode,
-            fillAuthNode,
             setFullScreen,
             getTabsViewDataByPath,
             getTabsViewDataByRoute,

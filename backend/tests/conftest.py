@@ -8,10 +8,11 @@ from sqlmodel import Session
 from app.core.config import settings
 from app.core.db import engine, init_db
 from app.main import app
-from app.models.link import RoleRuleLink, UserRoleLink
+from app.models.link import RoleGrantLink, UserRoleLink
+from app.models.menu import Menu
 from app.models.operation_log import OperationLog
+from app.models.permission import Permission
 from app.models.role import Role
-from app.models.rule import Rule
 from app.models.user import User
 from tests.utils.user import authentication_token_from_username
 from tests.utils.utils import get_superuser_token_headers
@@ -22,11 +23,13 @@ def db() -> Generator[Session, None, None]:
     with Session(engine) as session:
         init_db(session)
         yield session
-        statement = delete(RoleRuleLink)
+        statement = delete(RoleGrantLink)
         session.execute(statement)
         statement = delete(UserRoleLink)
         session.execute(statement)
-        statement = delete(Rule)
+        statement = delete(Menu)
+        session.execute(statement)
+        statement = delete(Permission)
         session.execute(statement)
         statement = delete(Role)
         session.execute(statement)

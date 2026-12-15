@@ -80,7 +80,7 @@ export const onClickMenu = (menu: RouteRecordRaw) => {
     }
 
     if (['link', 'iframe'].includes(menu.meta?.menu_item_type as string)) {
-        OperationLogsService.submitOperationLog({ ruleName: menu.name as string })
+        OperationLogsService.submitOperationLog({ menuCode: menu.name as string })
     }
 
     const config = useConfig()
@@ -91,17 +91,52 @@ export const onClickMenu = (menu: RouteRecordRaw) => {
     }
 }
 
+const dynamicRouteRemovers: Array<() => void> = []
+
+/** 移除本次会话动态注册的路由，用于登出或重新加载菜单 */
+export const clearDynamicRoutes = () => {
+    while (dynamicRouteRemovers.length) {
+        const remove = dynamicRouteRemovers.pop()
+        remove?.()
+    }
+}
+
 /**
  * 处理路由
  */
-export const handleRoute = (routes: any) => {
+export const handleRoute = (menus: any) => {
+    // 先清理上一次会话的动态路由，避免换用户后旧菜单路径仍然可达
+    clearDynamicRoutes()
     const viewsComponent = import.meta.glob('/src/views/**/*.vue')
-    addRouteAll(viewsComponent, routes, '/')
+    addRouteAll(viewsComponent, menus, '/')
 
     // 更新stores中的路由菜单数据
     const navTabs = useNavTabs()
-    navTabs.setTabsViewRoutes(handleMenuRule(routes))
-    navTabs.fillAuthNode(handleAuthNode(routes))
+    navTabs.setTabsViewRoutes(buildMenuRoutes(menus))
+}
+
+/**
+ * 处理 /loading/:to 中携带的目标路径：
+ * 已注册则跳转目标路径；未注册（无权限或不存在）则进入 404。
+ * 返回 true 表示已处理跳转。
+ */
+export const redirectToPendingRoute = (toParam: string): boolean => {
+    let target: anyObj
+    try {
+        target = JSON.parse(toParam)
+    } catch {
+        return false
+    }
+    if (!target?.path || target.path == '/') return false
+
+    const resolved = router.resolve(target.path)
+    const routeName = resolved.name ? String(resolved.name) : ''
+    if (!routeName || ['mainLoading', 'notFound'].includes(routeName)) {
+        router.replace({ name: 'notFound' })
+        return true
+    }
+    routePush({ path: target.path, query: target.query ?? {} })
+    return true
 }
 
 /**
@@ -119,84 +154,45 @@ export const getMenuPaths = (menus: RouteRecordRaw[]): string[] => {
 }
 
 /**
- * 菜单处理
+ * 服务端已按权限过滤菜单，这里只负责把菜单转成前端路由结构
  */
-const handleMenuRule = (routes: any, pathPrefix = '/', type = ['menu_item', 'menu_dir']) => {
-    const menuRule: RouteRecordRaw[] = []
-    for (const key in routes) {
-        if (!type.includes(routes[key].type)) {
+const buildMenuRoutes = (menus: any, pathPrefix = '/'): RouteRecordRaw[] => {
+    const routes: RouteRecordRaw[] = []
+    for (const key in menus) {
+        const menu = menus[key]
+        const isExternal = ['link', 'iframe'].includes(menu.menu_item_type)
+        if (menu.menu_item_type == 'tab' && !menu.component) {
             continue
         }
-        if (routes[key].type == 'menu_dir' && routes[key].children && !routes[key].children.length) {
+        if (isExternal && !menu.url) {
             continue
         }
-        if (
-            ['menu_item'].includes(routes[key].type) &&
-            ((routes[key].menu_item_type == 'tab' && !routes[key].component) ||
-                (['link', 'iframe'].includes(routes[key].menu_item_type) && !routes[key].url))
-        ) {
+        const currentPath = isExternal ? menu.url : pathPrefix + menu.path
+        const children = menu.children && menu.children.length ? buildMenuRoutes(menu.children, pathPrefix) : []
+        const isTab = menu.menu_item_type == 'tab'
+        const isMenuDir = !isTab && !isExternal
+        // 目录节点没有子菜单时跳过
+        if (isMenuDir && !children.length) {
             continue
         }
-        const currentPath = ['link', 'iframe'].includes(routes[key].menu_item_type) ? routes[key].url : pathPrefix + routes[key].path
-        let children: RouteRecordRaw[] = []
-        if (routes[key].children && routes[key].children.length > 0) {
-            children = handleMenuRule(routes[key].children, pathPrefix, type)
-        }
-        menuRule.push({
+        routes.push({
             path: currentPath,
-            name: routes[key].name,
-            component: routes[key].component,
+            name: menu.code,
+            component: menu.component,
             meta: {
-                id: routes[key].id,
-                title: routes[key].title,
-                icon: routes[key].icon,
-                cache: routes[key].cache,
-                menu_item_type: routes[key].menu_item_type,
-                type: routes[key].type,
+                id: menu.id,
+                title: menu.title,
+                icon: menu.icon,
+                cache: menu.cache,
+                menu_item_type: menu.menu_item_type,
+                type: isMenuDir ? 'menu_dir' : 'menu_item',
+                url: menu.url,
+                remark: menu.remark,
             },
             children: children,
-        })
+        } as RouteRecordRaw)
     }
-    return menuRule
-}
-
-/**
- * 处理权限节点
- * @param routes 路由数据
- * @param parentName 父节点名称
- * @returns 组装好的权限节点
- */
-const handleAuthNode = (routes: any, parentName = '/') => {
-    const authNode: Map<string, string[]> = new Map([])
-    assembleAuthNode(routes, authNode, parentName)
-    return authNode
-}
-const assembleAuthNode = (routes: any, authNode: Map<string, string[]>, parentName = '/') => {
-    const authNodeTemp = []
-    for (const key in routes) {
-        if (routes[key].type == 'permission') {
-            switch (routes[key].name.replace(parentName + ':', '')) {
-                case 'create':
-                    authNodeTemp.push('add')
-                    break
-                case 'read':
-                    authNodeTemp.push('index')
-                    break
-                case 'update':
-                    authNodeTemp.push('edit')
-                    break
-                case 'delete':
-                    authNodeTemp.push('del')
-                    break
-            }
-        }
-        if (routes[key].children && routes[key].children.length > 0) {
-            assembleAuthNode(routes[key].children, authNode, routes[key].name)
-        }
-    }
-    if (authNodeTemp && authNodeTemp.length > 0) {
-        authNode.set(parentName, authNodeTemp)
-    }
+    return routes
 }
 
 /**
@@ -237,7 +233,7 @@ export const addRouteItem = (viewsComponent: Record<string, any>, route: any, pa
     }
 
     if (route.menu_item_type == 'tab' && analyticRelation) {
-        const parentNames = getParentNames(route.name)
+        const parentNames = getParentNames(route.code ?? route.name)
         if (parentNames.length) {
             for (const key in parentNames) {
                 if (router.hasRoute(parentNames[key])) {
@@ -250,24 +246,21 @@ export const addRouteItem = (viewsComponent: Record<string, any>, route: any, pa
 
     const routeBaseInfo: RouteRecordRaw = {
         path: path,
-        name: route.name,
+        name: route.code ?? route.name,
         component: component,
         meta: {
             title: route.title,
             icon: route.icon,
             cache: route.cache,
             menu_item_type: route.menu_item_type,
-            type: route.type,
+            type: route.menu_item_type == undefined ? 'menu_dir' : 'menu_item',
             url: route.url,
             addtab: true,
             remark: route.remark,
         },
     }
-    if (parentName) {
-        router.addRoute(parentName, routeBaseInfo)
-    } else {
-        router.addRoute(routeBaseInfo)
-    }
+    const remove = parentName ? router.addRoute(parentName, routeBaseInfo) : router.addRoute(routeBaseInfo)
+    dynamicRouteRemovers.push(remove)
 }
 
 /**

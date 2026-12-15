@@ -19,7 +19,7 @@ def _create_operation_log(
         OperationLogCreate(
             username=f"{prefix}_user",
             title=f"{prefix}_{title_suffix}",
-            name=f"{prefix}_{title_suffix}_name",
+            permission_code=f"{prefix}_{title_suffix}",
             request_path=f"/{prefix}/{title_suffix}",
             response_status_code=status_code,
         )

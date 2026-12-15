@@ -1,4 +1,6 @@
 export default {
+    'Permission code': '权限码',
+    'Menu code': '菜单标识',
     user_id: '用户ID',
     username: '用户名',
     'Request Method': '请求方法',

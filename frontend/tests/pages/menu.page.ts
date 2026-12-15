@@ -1,16 +1,14 @@
 import { Page, Locator, expect } from '@playwright/test'
 
-export class RulePage {
+export class MenuPage {
     readonly page: Page
     readonly addButton: Locator
-    readonly editButton: Locator
     readonly deleteButton: Locator
     readonly refreshButton: Locator
-    readonly unfoldButton: Locator
+    readonly quickSearchInput: Locator
     readonly dialog: Locator
     readonly dialogTitle: Locator
     readonly saveButton: Locator
-    readonly cancelButton: Locator
     readonly table: Locator
     readonly tableRows: Locator
 
@@ -18,43 +16,33 @@ export class RulePage {
         this.page = page
         this.refreshButton = page.locator('.table-header .el-button--info.table-header-operate')
         this.addButton = page.locator('.table-header .el-button--primary.table-header-operate').first()
-        this.editButton = page.locator('.table-header .el-button--primary.table-header-operate').nth(1)
         this.deleteButton = page.locator('.table-header .el-button--danger.table-header-operate')
-        this.unfoldButton = page
-            .locator('.table-header .el-button--warning.table-header-operate, .table-header .el-button--danger.table-header-operate')
-            .filter({ hasText: /展开|收缩/ })
+        this.quickSearchInput = page.locator('.quick-search input')
         this.dialog = page.locator('.xa-operate-dialog')
         this.dialogTitle = page.locator('.xa-operate-dialog .title')
         this.saveButton = page.locator('.xa-operate-dialog .el-dialog__footer .el-button--primary')
-        this.cancelButton = page.locator('.xa-operate-dialog .el-dialog__footer .el-button:not(.el-button--primary)')
         this.table = page.locator('.xa-data-table')
         this.tableRows = page.locator('.xa-data-table .el-table__row')
     }
 
     async goto() {
-        await this.page.goto('/#/system/rules')
+        await this.page.goto('/#/system/menus')
         await expect(this.table).toBeVisible()
     }
 
-    async addRule(title: string, name: string) {
+    async addMenu(title: string, code: string) {
         await this.addButton.click()
         await expect(this.dialog).toBeVisible()
         await expect(this.dialogTitle).toContainText('添加')
 
         const form = this.dialog.locator('.xa-Add-form')
-        await form.locator('.el-form-item').nth(1).locator('input').fill(title)
-        await form.locator('.el-form-item').nth(2).locator('input').fill(name)
-
+        await form.locator('.el-form-item').filter({ hasText: '标题' }).locator('input').fill(title)
+        await form.locator('.el-form-item').filter({ hasText: '标识' }).locator('input').first().fill(code)
         await this.saveButton.click()
     }
 
-    async deleteFirstRule() {
-        await this.tableRows.first().click()
-        await this.deleteButton.click()
-        await this.page.locator('.el-popconfirm__action .el-button--danger').click()
-    }
-
-    async toggleUnfold() {
-        await this.unfoldButton.click()
+    async search(query: string) {
+        await this.quickSearchInput.fill(query)
+        await this.page.waitForTimeout(900)
     }
 }

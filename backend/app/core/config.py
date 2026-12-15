@@ -73,23 +73,6 @@ class Settings(BaseSettings):
 
     OPEN_REGISTRATION: bool = False
 
-    LOG_EXCLUDE_PATHS: Sequence[str] = [
-        "/docs",
-        f"{API_V1_STR}/openapi.json",
-        f"{API_V1_STR}/utils/health-check/",
-    ]
-    LOG_STATIC_PATHS: dict[str, str] = {
-        f"{API_V1_STR}/login/access-token": "登录",
-        f"{API_V1_STR}/login/test-token": "测试Token",
-        f"{API_V1_STR}/operation-logs/submit": "query_params.rule_name",
-    }
-    HOME_FEATURE_EXCLUDE_PATHS: Sequence[str] = [
-        f"{API_V1_STR}/login/access-token",
-        f"{API_V1_STR}/login/test-token",
-        f"{API_V1_STR}/users/home",
-        f"{API_V1_STR}/users/me",
-        f"{API_V1_STR}/users/operation-logs",
-    ]
     HOME_FEATURE_LIMIT: int = 5
 
     def _check_default_secret(self, var_name: str, value: str | None) -> None:

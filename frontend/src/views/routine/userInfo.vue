@@ -29,20 +29,16 @@
                                 <el-input disabled v-model="state.userInfo.username"></el-input>
                             </el-form-item>
                             <el-form-item :label="t('system.users.Full name')" prop="full_name">
-                                <el-input
-                                    :placeholder="t('routine.userInfo.Please enter a full name')"
-                                    v-model="state.userInfo.full_name"
-                                    :disabled="!auth('edit')"
-                                ></el-input>
+                                <el-input :placeholder="t('routine.userInfo.Please enter a full name')" v-model="state.userInfo.full_name"></el-input>
                             </el-form-item>
-                            <el-form-item :label="t('routine.userInfo.New password')" prop="password" v-auth="'edit'">
+                            <el-form-item :label="t('routine.userInfo.New password')" prop="password">
                                 <el-input
                                     type="password"
                                     :placeholder="t('routine.userInfo.Please leave blank if not modified')"
                                     v-model="state.userInfo.password"
                                 ></el-input>
                             </el-form-item>
-                            <el-form-item v-auth="'edit'">
+                            <el-form-item>
                                 <el-button type="primary" :loading="updateUserMeLoading" @click="onSubmit()">
                                     {{ t('routine.userInfo.Save changes') }}
                                 </el-button>
@@ -82,7 +78,7 @@
 import { ref, reactive, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { FormInstance, FormItemRule } from 'element-plus'
-import { fullUrl, onResetForm, timeFormat, auth } from '/@/utils/common'
+import { fullUrl, onResetForm, timeFormat } from '/@/utils/common'
 import { uuid } from '/@/utils/random'
 import { buildValidatorData } from '/@/utils/validate'
 import { useUserInfo } from '/@/stores/userInfo'

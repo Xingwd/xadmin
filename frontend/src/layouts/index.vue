@@ -15,13 +15,13 @@ import Streamline from '/@/layouts/container/streamline.vue'
 import Double from '/@/layouts/container/double.vue'
 import { onMounted, onBeforeMount } from 'vue'
 import { Session } from '/@/utils/storage'
-import { handleRoute, getFirstRoute, routePush } from '/@/utils/router'
+import { handleRoute, getFirstRoute, redirectToPendingRoute, routePush } from '/@/utils/router'
 import router from '/@/router/index'
 import { useEventListener } from '@vueuse/core'
 import { BEFORE_RESIZE_LAYOUT } from '/@/stores/constant/cacheKey'
-import { isEmpty } from 'lodash-es'
 import { setNavTabsWidth } from '/@/utils/layout'
 import useAuth, { isLoggedIn } from '/@/utils/useAuth'
+import { ElMessage } from 'element-plus'
 import { ApiError } from '/@/client'
 
 defineOptions({
@@ -38,7 +38,7 @@ const state = reactive({
     autoMenuCollapseLock: false,
 })
 
-const { user: currentUser, userQueryError } = useAuth()
+const { user: currentUser, userQueryError, clearSession } = useAuth()
 
 const initialized = ref(false)
 
@@ -49,17 +49,12 @@ watch(currentUser, (newVal) => {
     userInfo.dataFill(newVal)
     siteConfig.setUserInitialize(true)
 
-    if (newVal?.rules) {
-        handleRoute(newVal.rules)
+    if (newVal?.menus) {
+        handleRoute(newVal.menus)
 
         // 预跳转到上次路径
-        if (route.params.to) {
-            const lastRoute = JSON.parse(route.params.to as string)
-            if (lastRoute.path != '/') {
-                let query = !isEmpty(lastRoute.query) ? lastRoute.query : {}
-                routePush({ path: lastRoute.path, query: query })
-                return
-            }
+        if (typeof route.params.to === 'string' && redirectToPendingRoute(route.params.to)) {
+            return
         }
 
         // 跳转到第一个菜单
@@ -68,11 +63,18 @@ watch(currentUser, (newVal) => {
     }
 })
 
-watch(userQueryError, (err) => {
-    if (err instanceof ApiError && err.status === 401) {
-        router.push({ path: '/401' })
-    }
-})
+watch(
+    userQueryError,
+    (err) => {
+        // 启动时 /users/me 失败说明本地 token 已失效（如数据重置后用户不存在）
+        if (err instanceof ApiError && [400, 401, 403, 404].includes(err.status)) {
+            clearSession()
+            ElMessage.warning('登录状态已失效，请重新登录')
+            router.replace({ name: 'login' })
+        }
+    },
+    { immediate: true }
+)
 
 onMounted(() => {
     if (!isLoggedIn()) return router.push({ name: 'login' })

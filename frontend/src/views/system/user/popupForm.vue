@@ -71,9 +71,9 @@
                     />
                     <FormItem
                         type="remoteSelect"
-                        prop="roles"
+                        prop="role_ids"
                         :label="t('system.users.Role list')"
-                        v-model="xaTable.form.items!.roles"
+                        v-model="xaTable.form.items!.role_ids"
                         :placeholder="t('Click select')"
                         :input-attr="{
                             remoteQueryKey: 'roles',
