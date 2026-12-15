@@ -3,10 +3,10 @@ import { nextTick } from 'vue'
 import horizontalScroll from '/@/utils/horizontalScroll'
 import { useEventListener } from '@vueuse/core'
 import { isString } from 'lodash-es'
-import { auth } from '/@/utils/common'
+import { hasPermission } from '/@/utils/common'
 
 export function directives(app: App) {
-    // 鉴权指令
+    // 权限指令
     authDirective(app)
     // 拖动指令
     dragDirective(app)
@@ -20,13 +20,13 @@ export function directives(app: App) {
 
 /**
  * 页面节点鉴权指令
- * @description v-auth="'name'"，name可以为：index,add,edit,del,...
+ * @description v-permission="'system:user:export'"，传入稳定权限码
  */
 function authDirective(app: App) {
-    app.directive('auth', {
+    app.directive('permission', {
         mounted(el, binding) {
             if (!binding.value) return false
-            if (!auth(binding.value)) el.parentNode.removeChild(el)
+            if (!hasPermission(binding.value)) el.parentNode.removeChild(el)
         },
     })
 }

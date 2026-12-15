@@ -2,12 +2,11 @@ from collections.abc import Sequence
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from sqlmodel import Session, case, col, func, select
+from sqlmodel import Session, col, func, select
 
 from app.core.config import settings
-from app.core.security import get_password_hash, oauth2_scopes
+from app.core.security import get_password_hash
 from app.crud.common import handle_search_params
-from app.crud.rule import get_rules
 from app.models.operation_log import (
     OperationLog,
     OperationLogPublic,
@@ -18,8 +17,6 @@ from app.models.query import (
     OrderDirection,
     PaginationParams,
 )
-from app.models.role import Role
-from app.models.rule import Rule, UserRuleTreePublic
 from app.models.user import (
     User,
     UserBehaviorCount,
@@ -36,14 +33,7 @@ from app.models.user import (
 def create_user(*, session: Session, user_create: UserCreate) -> User:
     db_obj = User.model_validate(
         user_create,
-        update={
-            "hashed_password": get_password_hash(user_create.password),
-            "roles": (
-                [session.get(Role, id) for id in user_create.roles]
-                if user_create.roles
-                else []
-            ),
-        },
+        update={"hashed_password": get_password_hash(user_create.password)},
     )
     session.add(db_obj)
     session.commit()
@@ -52,26 +42,14 @@ def create_user(*, session: Session, user_create: UserCreate) -> User:
 
 
 def update_user(*, session: Session, db_user: User, user_update: UserUpdate) -> Any:
-    user_data = user_update.model_dump(
-        exclude_unset=True, exclude_none=True, exclude={"roles"}
-    )
+    user_data = user_update.model_dump(exclude_unset=True)
     extra_data = {}
     if "password" in user_data:
         password = user_data["password"]
         hashed_password = get_password_hash(password)
         extra_data["hashed_password"] = hashed_password
     db_user.sqlmodel_update(user_data, update=extra_data)
-
-    # 更新用户角色
-    new_roles = []
-    if user_update.roles:
-        for id in user_update.roles:
-            role = session.get(Role, id)
-            if role:
-                new_roles.append(role)
-    if new_roles != db_user.roles:
-        db_user.roles = new_roles
-        db_user.updated_at = datetime.now()
+    db_user.updated_at = datetime.now()
 
     session.add(db_user)
     session.commit()
@@ -89,6 +67,7 @@ def update_user_me(
         hashed_password = get_password_hash(password)
         extra_data["hashed_password"] = hashed_password
     db_user.sqlmodel_update(user_data, update=extra_data)
+    db_user.updated_at = datetime.now()
 
     session.add(db_user)
     session.commit()
@@ -124,13 +103,14 @@ def get_users(
     total_statement = select(func.count()).select_from(User).where(*where_clause)
     total = session.exec(total_statement).one()
 
+    order_column = getattr(User, order_by)
     statement = (
         select(User)
         .where(*where_clause)
         .order_by(
-            getattr(User, order_by).desc()
+            order_column.desc()
             if order_direction == OrderDirection.desc
-            else getattr(User, order_by).asc()
+            else order_column.asc()
         )
         .offset((pagination.skip - 1) * pagination.limit)
         .limit(pagination.limit)
@@ -140,55 +120,6 @@ def get_users(
     return UsersPublic(
         data=[UserPublic.model_validate(user) for user in users], total=total
     )
-
-
-def get_user_permissions(*, session: Session, user: User) -> Sequence[str]:
-    permissions = set()
-    if user.is_superuser:
-        for rule in get_rules(session=session):
-            permissions.add(rule.name)
-    else:
-        for role in user.roles:
-            for permission in role.permissions:
-                permissions.add(permission.name)
-    return list(permissions)
-
-
-def get_user_rules(*, session: Session, user: User) -> Sequence[UserRuleTreePublic]:
-    where_clause = [col(Rule.status).is_(True)]
-    if not user.is_superuser:
-        where_clause.append(
-            col(Rule.name).in_(get_user_permissions(session=session, user=user))
-        )
-    statement = select(Rule).where(*where_clause)
-    rules = session.exec(statement).all()
-    # 构建规则字典，每个规则对象排除children属性
-    rule_dict = {
-        rule.id: Rule(**rule.model_dump(exclude={"children"})) for rule in rules
-    }
-
-    # 构建树形结构
-    root_rules = []
-    for rule in rule_dict.values():
-        parent = rule_dict.get(rule.parent_id)
-        if parent:  # 将子节点添加到父节点的 children 列表中
-            if parent.children is None:
-                parent.children = []
-            parent.children.append(rule)
-        else:  # 设置为根节点
-            root_rules.append(rule)
-
-    def process_children(children: Sequence[Rule]) -> Sequence[UserRuleTreePublic]:
-        sorted_children = sorted(children, key=lambda x: x.weight, reverse=True)
-        rules = []
-        for child in sorted_children:
-            rule = UserRuleTreePublic(**child.model_dump(exclude={"children"}))
-            if child.children:
-                rule.children = process_children(child.children)
-            rules.append(rule)
-        return rules
-
-    return process_children(root_rules)
 
 
 def get_user_logs(
@@ -317,21 +248,16 @@ def get_user_home(*, session: Session, user: User) -> UserHome:
     behavior_1w = build_behavior_data(logins_1w_detail, operations_1w_detail)
     behavior_1m = build_behavior_data(logins_1m_detail, operations_1m_detail, days=30)
 
+    # 常用功能按菜单聚合：API 操作与菜单导航都写入稳定的菜单 code
     menus_where_clause = [
-        col(OperationLog.name).in_(get_user_permissions(session=session, user=user)),
+        col(OperationLog.menu_code).is_not(None),
         col(OperationLog.response_status_code) >= 200,
         col(OperationLog.response_status_code) < 300,
         col(OperationLog.request_path).not_in(settings.HOME_FEATURE_EXCLUDE_PATHS),
     ]
-    menus_statement = (
+    menus_statement: Any = (
         select(
-            case(
-                (
-                    col(OperationLog.name).in_(oauth2_scopes.keys()),
-                    func.split_part(OperationLog.name, ":", 1),
-                ),
-                else_=OperationLog.name,
-            ).label("menu"),
+            col(OperationLog.menu_code).label("menu"),
             func.count().label("count"),
         )
         .where(
@@ -348,7 +274,7 @@ def get_user_home(*, session: Session, user: User) -> UserHome:
         for menu, count in session.exec(menus_statement).all()
     ]
 
-    home = UserHome(
+    return UserHome(
         logins_1w=logins_1w,
         previous_logins_1w=previous_logins_1w,
         logins_1m=logins_1m,
@@ -361,5 +287,3 @@ def get_user_home(*, session: Session, user: User) -> UserHome:
         behavior_1m=behavior_1m,
         menus=menus,
     )
-
-    return home

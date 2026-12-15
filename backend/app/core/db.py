@@ -1,8 +1,10 @@
+from dataclasses import dataclass
+
 from sqlmodel import Session, create_engine, select
 
 from app.core.config import settings
-from app.core.security import ApiPermissions
-from app.models.rule import MenuItemType, Rule, RuleCreate, RuleType
+from app.models.menu import Menu, MenuItemType
+from app.models.permission import Permission
 from app.models.user import User, UserCreate
 
 engine = create_engine(
@@ -13,24 +15,122 @@ engine = create_engine(
 )
 
 
-# make sure all SQLModel models are imported (app.models) before initializing DB
-# otherwise, SQLModel might fail to initialize relationships properly
-# for more details: https://github.com/fastapi/full-stack-fastapi-template/issues/28
+@dataclass(frozen=True)
+class MenuSeed:
+    code: str
+    title: str
+    parent: str | None = None
+    menu_item_type: MenuItemType | None = None
+    path: str | None = None
+    icon: str | None = None
+    component: str | None = None
+    url: str | None = None
+    weight: int = 0
+    cache: bool = False
+    visibility_permission: str | None = None
+    remark: str | None = None
+
+
+MENU_SEEDS: tuple[MenuSeed, ...] = (
+    MenuSeed(
+        code="home",
+        title="主页",
+        menu_item_type=MenuItemType.tab,
+        path="home",
+        icon="el-icon-HomeFilled",
+        component="/src/views/home.vue",
+        weight=999,
+        cache=True,
+        remark="主页banner文案",
+    ),
+    MenuSeed(
+        code="routine",
+        title="常规管理",
+        path="routine",
+        icon="fa fa-gear",
+        weight=2,
+    ),
+    MenuSeed(
+        code="routine.user-info",
+        title="个人信息",
+        parent="routine",
+        menu_item_type=MenuItemType.tab,
+        path="routine/user-info",
+        icon="el-icon-UserFilled",
+        component="/src/views/routine/userInfo.vue",
+        weight=1,
+    ),
+    MenuSeed(
+        code="system",
+        title="系统管理",
+        path="system",
+        icon="fa fa-cogs",
+        weight=1,
+    ),
+    MenuSeed(
+        code="system.menus",
+        title="菜单管理",
+        parent="system",
+        menu_item_type=MenuItemType.tab,
+        path="system/menus",
+        icon="el-icon-Grid",
+        component="/src/views/system/menu/index.vue",
+        weight=100,
+        visibility_permission="system:menu:read",
+    ),
+    MenuSeed(
+        code="system.permissions",
+        title="权限管理",
+        parent="system",
+        menu_item_type=MenuItemType.tab,
+        path="system/permissions",
+        icon="el-icon-Lock",
+        component="/src/views/system/permission/index.vue",
+        weight=99,
+        visibility_permission="system:permission:read",
+    ),
+    MenuSeed(
+        code="system.roles",
+        title="角色管理",
+        parent="system",
+        menu_item_type=MenuItemType.tab,
+        path="system/roles",
+        icon="el-icon-User",
+        component="/src/views/system/role/index.vue",
+        weight=98,
+        visibility_permission="system:role:read",
+    ),
+    MenuSeed(
+        code="system.users",
+        title="用户管理",
+        parent="system",
+        menu_item_type=MenuItemType.tab,
+        path="system/users",
+        icon="el-icon-UserFilled",
+        component="/src/views/system/user/index.vue",
+        weight=97,
+        visibility_permission="system:user:read",
+    ),
+    MenuSeed(
+        code="system.operation-logs",
+        title="操作日志",
+        parent="system",
+        menu_item_type=MenuItemType.tab,
+        path="system/operation-logs",
+        icon="el-icon-List",
+        component="/src/views/system/operationLog/index.vue",
+        weight=96,
+        visibility_permission="system:operation-log:read",
+    ),
+)
 
 
 def init_db(session: Session) -> None:
-    # Tables should be created with Alembic migrations
-    # But if you don't want to use migrations, create
-    # the tables un-commenting the next lines
-    # from sqlmodel import SQLModel
+    """Create the bootstrap superuser, menus, and system permission catalog.
 
-    # from app.core.engine import engine
-    # This works because the models are already imported and registered from app.models
-    # SQLModel.metadata.create_all(engine)
-
-    # app.crud.user 也依赖于 app.core.db，为了避免循环导入，在这个位置导入app.crud.user
-    from app.crud import user as crud_user
-
+    This function is intentionally idempotent: it can run on every startup.
+    It never overwrites menus an administrator has created or edited.
+    """
     user = session.exec(
         select(User).where(User.username == settings.FIRST_SUPERUSER)
     ).first()
@@ -40,297 +140,70 @@ def init_db(session: Session) -> None:
             password=settings.FIRST_SUPERUSER_PASSWORD,
             is_superuser=True,
         )
-        user = crud_user.create_user(session=session, user_create=user_in)
+        # app.crud.user 依赖于 app.core.db，延迟导入避免循环
+        from app.crud import user as crud_user
 
-    # 初始化规则
-    init_rule(session=session)
+        crud_user.create_user(session=session, user_create=user_in)
+
+    created_menus = seed_menus(session=session)
+    _sync_permissions(session=session)
+    _link_menu_visibility(session=session, created_menus=created_menus)
 
 
-def init_rule(session: Session) -> None:
-    # app.crud.rule 也依赖于 app.core.db，为了避免循环导入，在这个位置导入app.crud.rule
-    from app.crud import rule as crud_rule
+def seed_menus(session: Session) -> dict[str, Menu]:
+    """Create missing seeded menus. Existing menus are left untouched."""
+    existing = {menu.code: menu for menu in session.exec(select(Menu)).all()}
+    created: dict[str, Menu] = {}
 
-    home_path = "home"
-    # 如果规则已存在，则跳过初始化
-    if session.exec(select(Rule).where(Rule.path == home_path)).first():
+    for seed in MENU_SEEDS:
+        if seed.code in existing:
+            continue
+        parent = existing.get(seed.parent) if seed.parent else None
+        menu = Menu.model_validate(
+            {
+                "code": seed.code,
+                "title": seed.title,
+                "parent_id": parent.id if parent else None,
+                "menu_item_type": seed.menu_item_type,
+                "path": seed.path,
+                "icon": seed.icon,
+                "component": seed.component,
+                "url": seed.url,
+                "weight": seed.weight,
+                "cache": seed.cache,
+                "remark": seed.remark,
+            }
+        )
+        session.add(menu)
+        session.flush()
+        existing[menu.code] = menu
+        created[menu.code] = menu
+
+    session.commit()
+    return created
+
+
+def _sync_permissions(session: Session) -> None:
+    # app.crud.permission 依赖于 app.core.db，延迟导入避免循环
+    from app.crud import permission as crud_permission
+
+    crud_permission.sync_system_permissions(session=session)
+
+
+def _link_menu_visibility(*, session: Session, created_menus: dict[str, Menu]) -> None:
+    if not created_menus:
         return
-
-    # 初始化规则
-    ## home
-    home = crud_rule.create_rule(
-        session=session,
-        rule_create=RuleCreate(
-            type=RuleType.menu_item,
-            title="主页",
-            name=ApiPermissions.V1_USERS_HOME.value.path,
-            path=home_path,
-            icon="el-icon-HomeFilled",
-            menu_item_type=MenuItemType.tab,
-            component="/src/views/home.vue",
-            remark="主页banner文案",
-            cache=True,
-            weight=999,
-        ),
-    )
-    crud_rule.create_rule(
-        session=session,
-        rule_create=RuleCreate(
-            parent_id=home.id,
-            type=RuleType.permission,
-            title="查看",
-            name=ApiPermissions.V1_USERS_HOME.value.read.name,
-        ),
-    )
-
-    ## routine
-    routine_dir = crud_rule.create_rule(
-        session=session,
-        rule_create=RuleCreate(
-            type=RuleType.menu_dir,
-            title="常规管理",
-            name="routine",
-            path="routine",
-            icon="fa fa-gear",
-            weight=2,
-        ),
-    )
-    routine_dir_user_info = crud_rule.create_rule(
-        session=session,
-        rule_create=RuleCreate(
-            parent_id=routine_dir.id,
-            type=RuleType.menu_item,
-            title="个人信息",
-            name=ApiPermissions.V1_USERS_ME.value.path,
-            path="routine/user-info",
-            icon="el-icon-UserFilled",
-            menu_item_type=MenuItemType.tab,
-            component="/src/views/routine/userInfo.vue",
-            weight=1,
-        ),
-    )
-    crud_rule.create_rule(
-        session=session,
-        rule_create=RuleCreate(
-            parent_id=routine_dir_user_info.id,
-            type=RuleType.permission,
-            title="查看",
-            name=ApiPermissions.V1_USERS_ME.value.read.name,
-        ),
-    )
-    crud_rule.create_rule(
-        session=session,
-        rule_create=RuleCreate(
-            parent_id=routine_dir_user_info.id,
-            type=RuleType.permission,
-            title="编辑",
-            name=ApiPermissions.V1_USERS_ME.value.update.name,
-        ),
-    )
-    crud_rule.create_rule(
-        session=session,
-        rule_create=RuleCreate(
-            parent_id=routine_dir_user_info.id,
-            type=RuleType.permission,
-            title="删除",
-            name=ApiPermissions.V1_USERS_ME.value.delete.name,
-        ),
-    )
-
-    ## system
-    system_dir = crud_rule.create_rule(
-        session=session,
-        rule_create=RuleCreate(
-            type=RuleType.menu_dir,
-            title="系统管理",
-            name="system",
-            path="system",
-            icon="fa fa-cogs",
-            weight=1,
-        ),
-    )
-    ### sysrem_dir_rules
-    system_dir_rules = crud_rule.create_rule(
-        session=session,
-        rule_create=RuleCreate(
-            parent_id=system_dir.id,
-            type=RuleType.menu_item,
-            title="规则管理",
-            name=ApiPermissions.V1_RULES.value.path,
-            path="system/rules",
-            icon="el-icon-Grid",
-            menu_item_type=MenuItemType.tab,
-            component="/src/views/system/rule/index.vue",
-            weight=100,
-        ),
-    )
-    crud_rule.create_rule(
-        session=session,
-        rule_create=RuleCreate(
-            parent_id=system_dir_rules.id,
-            type=RuleType.permission,
-            title="查看",
-            name=ApiPermissions.V1_RULES.value.read.name,
-        ),
-    )
-    crud_rule.create_rule(
-        session=session,
-        rule_create=RuleCreate(
-            parent_id=system_dir_rules.id,
-            type=RuleType.permission,
-            title="添加",
-            name=ApiPermissions.V1_RULES.value.create.name,
-        ),
-    )
-    crud_rule.create_rule(
-        session=session,
-        rule_create=RuleCreate(
-            parent_id=system_dir_rules.id,
-            type=RuleType.permission,
-            title="编辑",
-            name=ApiPermissions.V1_RULES.value.update.name,
-        ),
-    )
-    crud_rule.create_rule(
-        session=session,
-        rule_create=RuleCreate(
-            parent_id=system_dir_rules.id,
-            type=RuleType.permission,
-            title="删除",
-            name=ApiPermissions.V1_RULES.value.delete.name,
-        ),
-    )
-    ### sysrem_dir_roles
-    system_dir_roles = crud_rule.create_rule(
-        session=session,
-        rule_create=RuleCreate(
-            parent_id=system_dir.id,
-            type=RuleType.menu_item,
-            title="角色管理",
-            name=ApiPermissions.V1_ROLES.value.path,
-            path="system/roles",
-            icon="fa fa-group",
-            menu_item_type=MenuItemType.tab,
-            component="/src/views/system/role/index.vue",
-            weight=99,
-        ),
-    )
-    crud_rule.create_rule(
-        session=session,
-        rule_create=RuleCreate(
-            parent_id=system_dir_roles.id,
-            type=RuleType.permission,
-            title="查看",
-            name=ApiPermissions.V1_ROLES.value.read.name,
-        ),
-    )
-    crud_rule.create_rule(
-        session=session,
-        rule_create=RuleCreate(
-            parent_id=system_dir_roles.id,
-            type=RuleType.permission,
-            title="添加",
-            name=ApiPermissions.V1_ROLES.value.create.name,
-        ),
-    )
-    crud_rule.create_rule(
-        session=session,
-        rule_create=RuleCreate(
-            parent_id=system_dir_roles.id,
-            type=RuleType.permission,
-            title="编辑",
-            name=ApiPermissions.V1_ROLES.value.update.name,
-        ),
-    )
-    crud_rule.create_rule(
-        session=session,
-        rule_create=RuleCreate(
-            parent_id=system_dir_roles.id,
-            type=RuleType.permission,
-            title="删除",
-            name=ApiPermissions.V1_ROLES.value.delete.name,
-        ),
-    )
-    ### system_dir_users
-    system_dir_users = crud_rule.create_rule(
-        session=session,
-        rule_create=RuleCreate(
-            parent_id=system_dir.id,
-            type=RuleType.menu_item,
-            title="用户管理",
-            name=ApiPermissions.V1_USERS.value.path,
-            path="system/users",
-            icon="el-icon-UserFilled",
-            menu_item_type=MenuItemType.tab,
-            component="/src/views/system/user/index.vue",
-            weight=98,
-        ),
-    )
-    crud_rule.create_rule(
-        session=session,
-        rule_create=RuleCreate(
-            parent_id=system_dir_users.id,
-            type=RuleType.permission,
-            title="查看",
-            name=ApiPermissions.V1_USERS.value.read.name,
-        ),
-    )
-    crud_rule.create_rule(
-        session=session,
-        rule_create=RuleCreate(
-            parent_id=system_dir_users.id,
-            type=RuleType.permission,
-            title="添加",
-            name=ApiPermissions.V1_USERS.value.create.name,
-        ),
-    )
-    crud_rule.create_rule(
-        session=session,
-        rule_create=RuleCreate(
-            parent_id=system_dir_users.id,
-            type=RuleType.permission,
-            title="编辑",
-            name=ApiPermissions.V1_USERS.value.update.name,
-        ),
-    )
-    crud_rule.create_rule(
-        session=session,
-        rule_create=RuleCreate(
-            parent_id=system_dir_users.id,
-            type=RuleType.permission,
-            title="删除",
-            name=ApiPermissions.V1_USERS.value.delete.name,
-        ),
-    )
-    ### system_dir_operation_logs
-    system_dir_operation_logs = crud_rule.create_rule(
-        session=session,
-        rule_create=RuleCreate(
-            parent_id=system_dir.id,
-            type=RuleType.menu_item,
-            title="操作日志",
-            name=ApiPermissions.V1_OPERATION_LOGS.value.path,
-            path="system/operation-logs",
-            icon="el-icon-List",
-            menu_item_type=MenuItemType.tab,
-            component="/src/views/system/operationLog/index.vue",
-            weight=97,
-        ),
-    )
-    crud_rule.create_rule(
-        session=session,
-        rule_create=RuleCreate(
-            parent_id=system_dir_operation_logs.id,
-            type=RuleType.permission,
-            title="查看",
-            name=ApiPermissions.V1_OPERATION_LOGS.value.read.name,
-        ),
-    )
-    crud_rule.create_rule(
-        session=session,
-        rule_create=RuleCreate(
-            parent_id=system_dir_operation_logs.id,
-            type=RuleType.permission,
-            title="删除",
-            name=ApiPermissions.V1_OPERATION_LOGS.value.delete.name,
-        ),
-    )
+    permissions = {
+        permission.code: permission
+        for permission in session.exec(select(Permission)).all()
+    }
+    for seed in MENU_SEEDS:
+        menu = created_menus.get(seed.code)
+        if menu is None or seed.visibility_permission is None:
+            continue
+        permission = permissions.get(seed.visibility_permission)
+        if permission is None:
+            continue
+        menu.visibility_permission_id = permission.id
+        session.add(menu)
+    session.commit()

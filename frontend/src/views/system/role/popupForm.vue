@@ -1,5 +1,4 @@
 <template>
-    <!-- 新增/编辑表单 -->
     <el-dialog
         class="xa-operate-dialog"
         :close-on-click-modal="false"
@@ -28,27 +27,24 @@
                     v-if="!xaTable.form.loading"
                 >
                     <el-form-item prop="name" :label="t('system.roles.Role name')">
-                        <el-input
-                            v-model="xaTable.form.items!.name"
-                            type="string"
-                            :placeholder="t('Please input field', { field: t('system.roles.Role name') })"
-                        ></el-input>
+                        <el-input v-model="xaTable.form.items!.name"></el-input>
+                    </el-form-item>
+                    <el-form-item prop="code" :label="t('system.roles.Role code')">
+                        <el-input v-model="xaTable.form.items!.code"></el-input>
+                    </el-form-item>
+                    <el-form-item :label="t('system.roles.Description')">
+                        <el-input v-model="xaTable.form.items!.description" type="textarea" :autosize="{ minRows: 2, maxRows: 4 }"></el-input>
                     </el-form-item>
                     <FormItem
-                        type="remoteSelect"
-                        prop="users"
-                        :label="t('system.roles.User list')"
-                        v-model="xaTable.form.items!.users"
-                        :input-attr="{
-                            field: 'username',
-                            remoteQueryKey: 'users',
-                            remoteQuery: UsersService.readUsers,
-                            initOptions: xaTable.form.items!.existingUsers,
-                            multiple: true,
-                            placeholder: t('Click select'),
-                        }"
+                        :label="t('State')"
+                        v-model="xaTable.form.items!.status"
+                        type="radio"
+                        :input-attr="{ border: true, content: { enabled: t('Enable'), disabled: t('Disable') } }"
                     />
-                    <el-form-item prop="permissions" :label="t('system.roles.Permissions')">
+                    <el-form-item :label="t('system.roles.Sort')">
+                        <el-input v-model="xaTable.form.items!.sort" type="number"></el-input>
+                    </el-form-item>
+                    <el-form-item :label="t('system.roles.Permissions')">
                         <el-tree
                             ref="treeRef"
                             :key="xaTable.form.extend!.treeKey"
@@ -56,8 +52,8 @@
                             :default-expand-all="true"
                             show-checkbox
                             node-key="id"
-                            :props="{ children: 'children', label: 'title', class: treeNodeClass }"
-                            :data="ruleTrees?.data"
+                            :props="{ children: 'children', label: 'label' }"
+                            :data="permissionTree"
                             class="w100"
                         />
                     </el-form-item>
@@ -68,7 +64,7 @@
             <div :style="'width: calc(100% - ' + xaTable.form.labelWidth! / 1.8 + 'px)'">
                 <el-button @click="xaTable.toggleForm('')">{{ t('Cancel') }}</el-button>
                 <el-button v-blur :loading="xaTable.form.submitLoading" @click="xaTable.onSubmit(formRef)" type="primary">
-                    {{ xaTable.form.operateRows && xaTable.form.operateRows.length > 1 ? t('Save and edit next item') : t('Save') }}
+                    {{ t('Save') }}
                 </el-button>
             </div>
         </template>
@@ -78,32 +74,18 @@
         <template #header>
             <div class="title" v-drag="['.xa-operate-dialog', '.el-dialog__header']" v-zoom="'.xa-operate-dialog'">{{ t('Info') }}</div>
         </template>
-        <el-scrollbar v-loading="xaTable.form.loading" class="xa-table-form-scrollbar">
-            <div class="xa-operate-form" :class="'xa-' + xaTable.form.operate + '-form'">
-                <el-descriptions :title="t('Basic information')" :column="4" border>
-                    <el-descriptions-item :label="t('Id')">
-                        {{ xaTable.form.extend!.info.id }}
-                    </el-descriptions-item>
-                    <el-descriptions-item :label="t('system.roles.Role name')">
-                        {{ xaTable.form.extend!.info.name }}
-                    </el-descriptions-item>
-                    <el-descriptions-item :label="t('Create time')">
-                        {{ timeFormat(xaTable.form.extend!.info.created_at) }}
-                    </el-descriptions-item>
-                    <el-descriptions-item :label="t('Update time')">
-                        {{ timeFormat(xaTable.form.extend!.info.updated_at) }}
-                    </el-descriptions-item>
+        <el-scrollbar class="xa-table-form-scrollbar">
+            <div class="xa-operate-form">
+                <el-descriptions :title="t('Basic information')" :column="2" border>
+                    <el-descriptions-item :label="t('Id')">{{ xaTable.form.extend!.info.id }}</el-descriptions-item>
+                    <el-descriptions-item :label="t('system.roles.Role name')">{{ xaTable.form.extend!.info.name }}</el-descriptions-item>
+                    <el-descriptions-item :label="t('system.roles.Role code')">{{ xaTable.form.extend!.info.code }}</el-descriptions-item>
+                    <el-descriptions-item :label="t('State')">{{ xaTable.form.extend!.info.status }}</el-descriptions-item>
                 </el-descriptions>
-                <el-descriptions :title="t('system.roles.User list')" :column="2" border style="margin-top: 20px" />
-                <el-table :data="xaTable.form.extend!.info.users" style="width: 100%">
-                    <el-table-column prop="id" :label="t('Id')" width="100" />
-                    <el-table-column prop="username" :label="t('Name')" />
-                </el-table>
                 <el-descriptions :title="t('system.roles.Permission list')" :column="2" border style="margin-top: 20px" />
                 <el-table :data="xaTable.form.extend!.info.permissions" style="width: 100%">
-                    <el-table-column prop="id" :label="t('Id')" width="100" />
-                    <el-table-column prop="name" :label="t('Name')" />
-                    <el-table-column prop="title" :label="t('Title')" />
+                    <el-table-column prop="code" :label="t('system.permissions.Code')" />
+                    <el-table-column prop="title" :label="t('system.permissions.Title')" />
                 </el-table>
             </div>
         </el-scrollbar>
@@ -111,16 +93,15 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, inject } from 'vue'
+import { reactive, ref, inject, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type XaTableClass from '/@/utils/xaTable'
 import type { FormInstance, ElTree, FormItemRule } from 'element-plus'
 import FormItem from '/@/components/formItem/index.vue'
 import { buildValidatorData } from '/@/utils/validate'
-import { timeFormat } from '/@/utils/common'
-import type Node from 'element-plus/es/components/tree/src/model/node'
+import { uuid } from '/@/utils/random'
 import { useConfig } from '/@/stores/config'
-import { UsersService, RulesService } from '/@/client'
+import { PermissionsService } from '/@/client'
 import { useQuery } from '@pinia/colada'
 
 const config = useConfig()
@@ -132,50 +113,46 @@ const { t } = useI18n()
 
 const rules: Partial<Record<string, FormItemRule[]>> = reactive({
     name: [buildValidatorData({ name: 'required', title: t('system.roles.Role name') })],
+    code: [buildValidatorData({ name: 'required', title: t('system.roles.Role code') })],
 })
 
-const { data: ruleTrees } = useQuery({
-    key: ['rules'],
-    query: () => RulesService.readRules(),
+const { data: permissionsData } = useQuery({
+    key: ['permissions', 'catalog'],
+    query: () => PermissionsService.readPermissions(),
     placeholderData: (previousData) => previousData,
 })
 
-const getCheckeds = () => {
-    return treeRef.value!.getCheckedKeys().concat(treeRef.value!.getHalfCheckedKeys())
+const permissionTree = computed(() => {
+    const groups = new Map<string, anyObj>()
+    for (const permission of permissionsData.value?.data ?? []) {
+        const groupTitle = permission.menu_title || t('system.permissions.Ungrouped')
+        if (!groups.has(groupTitle)) {
+            groups.set(groupTitle, { id: `group:${groupTitle}`, label: groupTitle, children: [] })
+        }
+        groups.get(groupTitle)!.children.push({ id: permission.id, label: permission.title })
+    }
+    return Array.from(groups.values())
+})
+
+const getCheckedPermissionIds = (): number[] => {
+    if (!treeRef.value) return []
+    return treeRef.value.getCheckedKeys().filter((key): key is number => typeof key === 'number')
 }
 
-const treeNodeClass = (_data: anyObj, node: Node) => {
-    if (node.isLeaf) return ''
-    let addClass = true
-    for (const key in node.childNodes) {
-        if (!node.childNodes[key].isLeaf) {
-            addClass = false
-        }
-    }
-    return addClass ? 'penultimate-node' : ''
+const resetTree = () => {
+    const checked = (xaTable.form.items!.permissions ?? []).map((item: anyObj) => item.id)
+    xaTable.form.extend!.defaultCheckedKeys = checked
+    xaTable.form.extend!.treeKey = uuid()
 }
 
 defineExpose({
-    getCheckeds,
+    getCheckedPermissionIds,
+    resetTree,
 })
 </script>
 
 <style scoped lang="scss">
-:deep(.penultimate-node) {
-    .el-tree-node__children {
-        padding-left: 60px;
-        white-space: pre-wrap;
-        line-height: 12px;
-        .el-tree-node {
-            display: inline-block;
-        }
-        .el-tree-node__content {
-            padding-left: 5px !important;
-            padding-right: 5px;
-            .el-tree-node__expand-icon {
-                display: none;
-            }
-        }
-    }
+:deep(.el-tree-node__content) {
+    height: 28px;
 }
 </style>

@@ -1,30 +1,23 @@
+from collections.abc import Sequence
 from datetime import datetime
 
-from sqlmodel import Session, func, select
+from sqlmodel import Session, col, func, select
 
 from app.crud.common import handle_search_params
+from app.models.permission import Permission
 from app.models.query import OrderDirection, PaginationParams
-from app.models.role import Role, RoleCreate, RolePublic, RolesPublic, RoleUpdate
-from app.models.rule import Rule
+from app.models.role import (
+    Role,
+    RoleCreate,
+    RolePublic,
+    RolesPublic,
+    RoleUpdate,
+)
 from app.models.user import User
 
 
 def create_role(*, session: Session, role_create: RoleCreate) -> Role:
-    db_role = Role.model_validate(
-        role_create,
-        update={
-            "permissions": (
-                [session.get(Rule, id) for id in role_create.permissions]
-                if role_create.permissions
-                else []
-            ),
-            "users": (
-                [session.get(User, id) for id in role_create.users]
-                if role_create.users
-                else []
-            ),
-        },
-    )
+    db_role = Role.model_validate(role_create)
     session.add(db_role)
     session.commit()
     session.refresh(db_role)
@@ -32,32 +25,8 @@ def create_role(*, session: Session, role_create: RoleCreate) -> Role:
 
 
 def update_role(*, session: Session, db_role: Role, role_update: RoleUpdate) -> Role:
-    role_data = role_update.model_dump(
-        exclude_unset=True, exclude={"permissions", "users"}
-    )
-    db_role.sqlmodel_update(role_data)
-
-    # 更新权限
-    new_permissions = []
-    if role_update.permissions:
-        for id in role_update.permissions:
-            rule = session.get(Rule, id)
-            if rule:
-                new_permissions.append(rule)
-    if new_permissions != db_role.permissions:
-        db_role.permissions = new_permissions
-        db_role.updated_at = datetime.now()
-    # 更新用户
-    new_users = []
-    if role_update.users:
-        for id in role_update.users:
-            user = session.get(User, id)
-            if user:
-                new_users.append(user)
-    if new_users != db_role.users:
-        db_role.users = new_users
-        db_role.updated_at = datetime.now()
-
+    db_role.sqlmodel_update(role_update.model_dump(exclude_unset=True))
+    db_role.updated_at = datetime.now()
     session.add(db_role)
     session.commit()
     session.refresh(db_role)
@@ -71,6 +40,32 @@ def delete_role(*, session: Session, role: Role) -> None:
     session.commit()
 
 
+def set_role_permissions(
+    *, session: Session, role: Role, permission_ids: Sequence[int]
+) -> Role:
+    permissions = [
+        permission
+        for id in permission_ids
+        if (permission := session.get(Permission, id)) is not None
+    ]
+    role.permissions = permissions
+    role.updated_at = datetime.now()
+    session.add(role)
+    session.commit()
+    session.refresh(role)
+    return role
+
+
+def set_user_roles(*, session: Session, user: User, role_ids: Sequence[int]) -> User:
+    roles = [role for id in role_ids if (role := session.get(Role, id)) is not None]
+    user.roles = roles
+    user.updated_at = datetime.now()
+    session.add(user)
+    session.commit()
+    session.refresh(user)
+    return user
+
+
 def get_roles(
     *,
     session: Session,
@@ -79,18 +74,19 @@ def get_roles(
     order_direction: OrderDirection,
     quick_search: str,
 ) -> RolesPublic:
-    where_clause = handle_search_params(Role, quick_search, ["name"])
+    where_clause = handle_search_params(Role, quick_search, ["name", "code"])
 
     total_statement = select(func.count()).select_from(Role).where(*where_clause)
     total = session.exec(total_statement).one()
 
+    order_column = getattr(Role, order_by)
     statement = (
         select(Role)
         .where(*where_clause)
         .order_by(
-            getattr(Role, order_by).desc()
+            order_column.desc()
             if order_direction == OrderDirection.desc
-            else getattr(Role, order_by).asc()
+            else order_column.asc()
         )
         .offset((pagination.skip - 1) * pagination.limit)
         .limit(pagination.limit)
@@ -103,5 +99,10 @@ def get_roles(
 
 
 def get_role_by_name(*, session: Session, name: str) -> Role | None:
-    statement = select(Role).where(Role.name == name)
+    statement = select(Role).where(col(Role.name) == name)
+    return session.exec(statement).first()
+
+
+def get_role_by_code(*, session: Session, code: str) -> Role | None:
+    statement = select(Role).where(col(Role.code) == code)
     return session.exec(statement).first()

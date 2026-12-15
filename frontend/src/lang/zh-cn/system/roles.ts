@@ -1,4 +1,7 @@
 export default {
+    'Role code': '角色标识',
+    Description: '描述',
+    Sort: '排序',
     'Role name': '角色名称',
     Permissions: '权限',
     Users: '用户',

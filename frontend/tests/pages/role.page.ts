@@ -43,6 +43,7 @@ export class RolePage {
 
         const form = this.dialog.locator('.xa-Add-form')
         await form.locator('.el-form-item').nth(0).locator('input').fill(name)
+        await form.locator('.el-form-item').nth(1).locator('input').fill(`role_${Date.now()}`)
 
         await this.saveButton.click()
     }

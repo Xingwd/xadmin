@@ -13,7 +13,85 @@ export type HTTPValidationError = {
     detail?: Array<ValidationError>;
 };
 
-export type MenuItemType = 'tab' | 'link' | 'iframe';
+export type MenuCreate = {
+    parent_id?: (number | null);
+    /**
+     * 菜单的稳定标识，用于前端路由名与操作日志
+     */
+    code: string;
+    title: string;
+    path?: (string | null);
+    icon?: (string | null);
+    menu_item_type?: (MenuItemType | null);
+    url?: (string | null);
+    component?: (string | null);
+    remark?: (string | null);
+    cache?: boolean;
+    weight?: number;
+    status?: boolean;
+    /**
+     * 可见性门槛。为空时对全部已登录用户可见
+     */
+    visibility_permission_id?: (number | null);
+};
+
+export type MenuItemType = 'tab' | 'iframe' | 'link';
+
+export type MenuOption = {
+    id: number;
+    code: string;
+    title: string;
+    parent_id?: (number | null);
+};
+
+export type MenuTreePublic = {
+    parent_id?: (number | null);
+    /**
+     * 菜单的稳定标识，用于前端路由名与操作日志
+     */
+    code: string;
+    title: string;
+    path?: (string | null);
+    icon?: (string | null);
+    menu_item_type?: (MenuItemType | null);
+    url?: (string | null);
+    component?: (string | null);
+    remark?: (string | null);
+    cache?: boolean;
+    weight?: number;
+    status?: boolean;
+    /**
+     * 可见性门槛。为空时对全部已登录用户可见
+     */
+    visibility_permission_id?: (number | null);
+    id: number;
+    created_at: string;
+    updated_at: string;
+    children?: (Array<MenuTreePublic> | null);
+};
+
+export type MenuTreesPublic = {
+    data: Array<MenuTreePublic>;
+};
+
+export type MenuUpdate = {
+    parent_id?: (number | null);
+    code?: (string | null);
+    title?: (string | null);
+    path?: (string | null);
+    icon?: (string | null);
+    menu_item_type?: (MenuItemType | null);
+    url?: (string | null);
+    component?: (string | null);
+    remark?: (string | null);
+    cache?: boolean;
+    weight?: number;
+    status?: boolean;
+    /**
+     * 可见性门槛。为空时对全部已登录用户可见
+     */
+    visibility_permission_id?: (number | null);
+};
 
 export type Message = {
     message: string;
@@ -22,7 +100,8 @@ export type Message = {
 export type OperationLogPublic = {
     user_id?: (number | null);
     username?: (string | null);
-    name?: (string | null);
+    permission_code?: (string | null);
+    menu_code?: (string | null);
     title?: (string | null);
     request_method?: (string | null);
     request_path?: (string | null);
@@ -39,31 +118,74 @@ export type OperationLogsPublic = {
 
 export type OrderDirection = 'asc' | 'desc';
 
-export type Permission = {
-    name: string;
-    description: string;
+export type PermissionCreate = {
+    /**
+     * 稳定的三段式权限码，格式为 <domain>:<resource>:<action>
+     */
+    code: string;
+    title: string;
+    description?: (string | null);
+    menu_id?: (number | null);
+};
+
+export type PermissionOrigin = 'system' | 'custom';
+
+export type PermissionPublic = {
+    /**
+     * 稳定的三段式权限码，格式为 <domain>:<resource>:<action>
+     */
+    code: string;
+    title: string;
+    description?: (string | null);
+    menu_id?: (number | null);
+    id: number;
+    origin: PermissionOrigin;
+    is_active: boolean;
+    created_at: string;
+    updated_at: string;
+    menu_title?: (string | null);
+};
+
+export type PermissionsPublic = {
+    data: Array<PermissionPublic>;
+    total: number;
+};
+
+export type PermissionUpdate = {
+    title?: (string | null);
+    description?: (string | null);
+    menu_id?: (number | null);
 };
 
 export type RoleCreate = {
     name: string;
-    permissions?: (Array<(number)> | null);
-    users?: (Array<(number)> | null);
+    code: string;
+    description?: (string | null);
+    status?: RoleStatus;
+    sort?: number;
+};
+
+export type RolePermission = {
+    id: number;
+    code: string;
+    title: string;
+};
+
+export type RolePermissionsUpdate = {
+    permission_ids?: Array<(number)>;
 };
 
 export type RolePublic = {
     name: string;
+    code: string;
+    description?: (string | null);
+    status?: RoleStatus;
+    sort?: number;
     id: number;
     created_at: string;
     updated_at: string;
-    permissions?: (Array<RoleRule> | null);
+    permissions?: (Array<RolePermission> | null);
     users?: (Array<RoleUser> | null);
-};
-
-export type RoleRule = {
-    id: number;
-    name: string;
-    title: string;
-    parent_id: (number | null);
 };
 
 export type RolesPublic = {
@@ -71,79 +193,19 @@ export type RolesPublic = {
     total: number;
 };
 
+export type RoleStatus = 'enabled' | 'disabled';
+
 export type RoleUpdate = {
-    name: string;
-    permissions?: (Array<(number)> | null);
-    users?: (Array<(number)> | null);
+    name?: (string | null);
+    code?: (string | null);
+    description?: (string | null);
+    status?: (RoleStatus | null);
+    sort?: (number | null);
 };
 
 export type RoleUser = {
     id: number;
     username: string;
-};
-
-export type RuleCreate = {
-    parent_id?: (number | null);
-    type: RuleType;
-    title: string;
-    /**
-     * 将注册为前端路由名称，同时用作前后端鉴权。当type=RuleType.permission时，name和对应的后端接口权限名一致。
-     */
-    name: string;
-    path?: (string | null);
-    icon?: (string | null);
-    menu_item_type?: (MenuItemType | null);
-    url?: (string | null);
-    component?: (string | null);
-    remark?: (string | null);
-    cache?: boolean;
-    weight?: number;
-    status?: boolean;
-};
-
-export type RuleTreePublic = {
-    parent_id?: (number | null);
-    type: RuleType;
-    title: string;
-    /**
-     * 将注册为前端路由名称，同时用作前后端鉴权。当type=RuleType.permission时，name和对应的后端接口权限名一致。
-     */
-    name: string;
-    path?: (string | null);
-    icon?: (string | null);
-    menu_item_type?: (MenuItemType | null);
-    url?: (string | null);
-    component?: (string | null);
-    remark?: (string | null);
-    cache?: boolean;
-    weight?: number;
-    status?: boolean;
-    id: number;
-    created_at: string;
-    updated_at: string;
-    children?: (Array<RuleTreePublic> | null);
-};
-
-export type RuleTreesPublic = {
-    data: Array<RuleTreePublic>;
-};
-
-export type RuleType = 'menu_dir' | 'menu_item' | 'permission';
-
-export type RuleUpdate = {
-    parent_id?: (number | null);
-    type?: (RuleType | null);
-    title?: (string | null);
-    name?: (string | null);
-    path?: (string | null);
-    icon?: (string | null);
-    menu_item_type?: (MenuItemType | null);
-    url?: (string | null);
-    component?: (string | null);
-    remark?: (string | null);
-    cache?: boolean;
-    weight?: number;
-    status?: boolean;
 };
 
 export type Token = {
@@ -164,7 +226,6 @@ export type UserCreate = {
     full_name?: (string | null);
     source?: UserSource;
     password: string;
-    roles?: (Array<(number)> | null);
 };
 
 export type UserHome = {
@@ -186,6 +247,30 @@ export type UserMenuCount = {
     count: number;
 };
 
+export type UserMenuTreePublic = {
+    parent_id?: (number | null);
+    /**
+     * 菜单的稳定标识，用于前端路由名与操作日志
+     */
+    code: string;
+    title: string;
+    path?: (string | null);
+    icon?: (string | null);
+    menu_item_type?: (MenuItemType | null);
+    url?: (string | null);
+    component?: (string | null);
+    remark?: (string | null);
+    cache?: boolean;
+    weight?: number;
+    status?: boolean;
+    /**
+     * 可见性门槛。为空时对全部已登录用户可见
+     */
+    visibility_permission_id?: (number | null);
+    id: number;
+    children?: Array<UserMenuTreePublic>;
+};
+
 export type UserMePublic = {
     username: string;
     is_active?: boolean;
@@ -197,7 +282,8 @@ export type UserMePublic = {
     created_at: string;
     updated_at: string;
     roles?: (Array<UserRole> | null);
-    rules?: Array<UserRuleTreePublic>;
+    permissions?: Array<(string)>;
+    menus?: Array<UserMenuTreePublic>;
 };
 
 export type UserPublic = {
@@ -222,25 +308,11 @@ export type UserRegister = {
 export type UserRole = {
     id: number;
     name: string;
+    code: string;
 };
 
-export type UserRuleTreePublic = {
-    parent_id?: (number | null);
-    type: RuleType;
-    title: string;
-    /**
-     * 将注册为前端路由名称，同时用作前后端鉴权。当type=RuleType.permission时，name和对应的后端接口权限名一致。
-     */
-    name: string;
-    path?: (string | null);
-    icon?: (string | null);
-    menu_item_type?: (MenuItemType | null);
-    url?: (string | null);
-    component?: (string | null);
-    remark?: (string | null);
-    cache?: boolean;
-    id: number;
-    children?: (Array<UserRuleTreePublic> | null);
+export type UserRolesUpdate = {
+    role_ids?: Array<(number)>;
 };
 
 export type UserSource = 'system' | 'signup';
@@ -252,12 +324,11 @@ export type UsersPublic = {
 
 export type UserUpdate = {
     username?: (string | null);
-    is_active?: boolean;
-    is_superuser?: boolean;
+    is_active?: (boolean | null);
+    is_superuser?: (boolean | null);
     full_name?: (string | null);
-    source?: UserSource;
+    source?: (UserSource | null);
     password?: (string | null);
-    roles?: (Array<(number)> | null);
 };
 
 export type UserUpdateMe = {
@@ -283,6 +354,42 @@ export type LoginAccessTokenResponse = (Token);
 
 export type LoginTestTokenResponse = (UserPublic);
 
+export type MenusReadMenusData = {
+    /**
+     * Quick search
+     */
+    quickSearch?: (string | null);
+};
+
+export type MenusReadMenusResponse = (MenuTreesPublic);
+
+export type MenusCreateMenuData = {
+    requestBody: MenuCreate;
+};
+
+export type MenusCreateMenuResponse = (Message);
+
+export type MenusReadMenuOptionsResponse = (Array<MenuOption>);
+
+export type MenusReadMenuData = {
+    id: number;
+};
+
+export type MenusReadMenuResponse = (MenuTreePublic);
+
+export type MenusUpdateMenuData = {
+    id: number;
+    requestBody: MenuUpdate;
+};
+
+export type MenusUpdateMenuResponse = (Message);
+
+export type MenusDeleteMenuData = {
+    id: number;
+};
+
+export type MenusDeleteMenuResponse = (Message);
+
 export type OperationLogsReadOperationLogsData = {
     commonSearch?: (string | null);
     limit?: number;
@@ -298,7 +405,7 @@ export type OperationLogsReadOperationLogsData = {
 export type OperationLogsReadOperationLogsResponse = (OperationLogsPublic);
 
 export type OperationLogsSubmitOperationLogData = {
-    ruleName: string;
+    menuCode: string;
 };
 
 export type OperationLogsSubmitOperationLogResponse = (Message);
@@ -314,6 +421,38 @@ export type OperationLogsDeleteOperationLogData = {
 };
 
 export type OperationLogsDeleteOperationLogResponse = (Message);
+
+export type PermissionsReadPermissionsData = {
+    /**
+     * Only return active permissions
+     */
+    activeOnly?: boolean;
+    /**
+     * Filter by origin
+     */
+    origin?: (PermissionOrigin | null);
+};
+
+export type PermissionsReadPermissionsResponse = (PermissionsPublic);
+
+export type PermissionsCreatePermissionData = {
+    requestBody: PermissionCreate;
+};
+
+export type PermissionsCreatePermissionResponse = (Message);
+
+export type PermissionsUpdatePermissionData = {
+    id: number;
+    requestBody: PermissionUpdate;
+};
+
+export type PermissionsUpdatePermissionResponse = (Message);
+
+export type PermissionsDeletePermissionData = {
+    id: number;
+};
+
+export type PermissionsDeletePermissionResponse = (Message);
 
 export type RolesReadRolesData = {
     limit?: number;
@@ -332,7 +471,7 @@ export type RolesCreateRoleData = {
     requestBody: RoleCreate;
 };
 
-export type RolesCreateRoleResponse = (Message);
+export type RolesCreateRoleResponse = (RolePublic);
 
 export type RolesReadRoleData = {
     id: number;
@@ -345,7 +484,7 @@ export type RolesUpdateRoleData = {
     requestBody: RoleUpdate;
 };
 
-export type RolesUpdateRoleResponse = (Message);
+export type RolesUpdateRoleResponse = (RolePublic);
 
 export type RolesDeleteRoleData = {
     id: number;
@@ -353,52 +492,12 @@ export type RolesDeleteRoleData = {
 
 export type RolesDeleteRoleResponse = (Message);
 
-export type RulesReadRulesData = {
-    /**
-     * Only return menus
-     */
-    onlyMenus?: boolean;
-    /**
-     * Quick search
-     */
-    quickSearch?: string;
-};
-
-export type RulesReadRulesResponse = (RuleTreesPublic);
-
-export type RulesCreateRuleData = {
-    requestBody: RuleCreate;
-};
-
-export type RulesCreateRuleResponse = (Message);
-
-export type RulesReadPermissionsData = {
-    /**
-     * Unassigned to rule
-     */
-    unassigned?: boolean;
-};
-
-export type RulesReadPermissionsResponse = (Array<Permission>);
-
-export type RulesReadRuleData = {
+export type RolesReplaceRolePermissionsData = {
     id: number;
+    requestBody: RolePermissionsUpdate;
 };
 
-export type RulesReadRuleResponse = (RuleTreePublic);
-
-export type RulesUpdateRuleData = {
-    id: number;
-    requestBody: RuleUpdate;
-};
-
-export type RulesUpdateRuleResponse = (Message);
-
-export type RulesDeleteRuleData = {
-    id: number;
-};
-
-export type RulesDeleteRuleResponse = (Message);
+export type RolesReplaceRolePermissionsResponse = (Message);
 
 export type UsersReadUsersData = {
     commonSearch?: (string | null);
@@ -418,7 +517,7 @@ export type UsersCreateUserData = {
     requestBody: UserCreate;
 };
 
-export type UsersCreateUserResponse = (Message);
+export type UsersCreateUserResponse = (UserPublic);
 
 export type UsersReadUserHomeResponse = (UserHome);
 
@@ -456,12 +555,19 @@ export type UsersUpdateUserData = {
     requestBody: UserUpdate;
 };
 
-export type UsersUpdateUserResponse = (Message);
+export type UsersUpdateUserResponse = (UserPublic);
 
 export type UsersDeleteUserData = {
     id: number;
 };
 
 export type UsersDeleteUserResponse = (Message);
+
+export type UsersReplaceUserRolesData = {
+    id: number;
+    requestBody: UserRolesUpdate;
+};
+
+export type UsersReplaceUserRolesResponse = (Message);
 
 export type UtilsHealthCheckResponse = (boolean);

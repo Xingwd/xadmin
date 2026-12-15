@@ -49,13 +49,19 @@ watch(currentUser, (newVal) => {
     userInfo.dataFill(newVal)
     siteConfig.setUserInitialize(true)
 
-    if (newVal?.rules) {
-        handleRoute(newVal.rules)
+    if (newVal?.menus) {
+        handleRoute(newVal.menus)
 
         // 预跳转到上次路径
         if (route.params.to) {
             const lastRoute = JSON.parse(route.params.to as string)
             if (lastRoute.path != '/') {
+                const resolved = router.resolve(lastRoute.path)
+                const routeName = resolved.name ? String(resolved.name) : ''
+                if (!routeName || ['mainLoading', 'notFound'].includes(routeName)) {
+                    router.replace({ name: 'notFound' })
+                    return
+                }
                 let query = !isEmpty(lastRoute.query) ? lastRoute.query : {}
                 routePush({ path: lastRoute.path, query: query })
                 return

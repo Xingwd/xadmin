@@ -8,13 +8,16 @@ from fastapi.openapi.docs import (
 )
 from fastapi.routing import APIRoute
 from fastapi.utils import generate_unique_id
+from sqlmodel import Session, select
 from starlette.middleware.cors import CORSMiddleware
 from starlette.responses import HTMLResponse
 
 from app.api.main import api_router
 from app.core.config import settings
+from app.core.db import engine
+from app.core.permissions import get_permission_spec
 from app.crud import operation_log as operation_log_crud
-from app.crud.rule import get_full_title
+from app.models.menu import Menu
 from app.models.operation_log import OperationLogCreate
 
 
@@ -62,6 +65,14 @@ async def swagger_ui_redirect() -> HTMLResponse:
     return get_swagger_ui_oauth2_redirect_html()
 
 
+def _get_menu_title(menu_code: str | None) -> str | None:
+    if menu_code is None:
+        return None
+    with Session(engine) as session:
+        menu = session.exec(select(Menu).where(Menu.code == menu_code)).first()
+        return menu.title if menu is not None else None
+
+
 @app.middleware("http")
 async def save_operation_log(
     request: Request, call_next: Callable[[Request], Awaitable[Response]]
@@ -77,25 +88,25 @@ async def save_operation_log(
         else:
             user_id, username = None, None
 
-        # 获取标题
-        name, title = None, None
-        if path in settings.LOG_STATIC_PATHS.keys():
-            title = settings.LOG_STATIC_PATHS[path]
-            if title == "query_params.rule_name":
-                name = request.query_params.get("rule_name")
-                title = get_full_title(name)
+        permission_code = getattr(request.state, "permission_code", None)
+        spec = get_permission_spec(permission_code) if permission_code else None
+        menu_code = spec.menu_code if spec else None
+        title = spec.title if spec else None
 
-        else:
-            scopes = getattr(request.state, "scopes", [])
-            if scopes:
-                name = scopes[0]
-                title = get_full_title(name)
+        static_title = settings.LOG_STATIC_PATHS.get(path)
+        if static_title is not None:
+            if static_title == "query_params.menu_code":
+                menu_code = request.query_params.get("menu_code")
+                title = _get_menu_title(menu_code)
+            else:
+                title = static_title
 
         operation_log_crud.create_operation_log(
             OperationLogCreate(
                 user_id=user_id,
                 username=username,
-                name=name,
+                permission_code=permission_code,
+                menu_code=menu_code,
                 title=title,
                 request_method=method,
                 request_path=path,

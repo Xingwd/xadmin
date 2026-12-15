@@ -193,12 +193,12 @@ def test_delete_operation_log_not_enough_permissions(
 def test_operation_log_submit(
     client: TestClient, superuser_token_headers: dict[str, str]
 ) -> None:
-    rule_name = random_lower_string()
+    menu_code = random_lower_string()
     r = client.get(
         f"{settings.API_V1_STR}/operation-logs/submit",
-        params={"rule_name": rule_name},
+        params={"menu_code": menu_code},
         headers=superuser_token_headers,
     )
     assert r.status_code == 200
     msg = r.json()
-    assert msg["message"] == f"Operation log for {rule_name} generated successfully"
+    assert msg["message"] == f"Operation log for {menu_code} generated successfully"

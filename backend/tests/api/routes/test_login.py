@@ -19,6 +19,18 @@ def test_get_access_token(client: TestClient) -> None:
     assert tokens["access_token"]
 
 
+def test_access_token_has_no_scopes(client: TestClient) -> None:
+    from app.core.security import decode_token
+
+    login_data = {
+        "username": settings.FIRST_SUPERUSER,
+        "password": settings.FIRST_SUPERUSER_PASSWORD,
+    }
+    r = client.post(f"{settings.API_V1_STR}/login/access-token", data=login_data)
+    payload = decode_token(r.json()["access_token"])
+    assert "scopes" not in payload
+
+
 def test_get_access_token_incorrect_password(client: TestClient) -> None:
     login_data = {
         "username": settings.FIRST_SUPERUSER,
@@ -84,3 +96,35 @@ def test_access_token_with_inactive_user(client: TestClient, db: Session) -> Non
     msg = r.json()
     assert r.status_code == 400
     assert msg["detail"] == "Inactive user"
+
+
+def test_permission_revoked_takes_effect_immediately(
+    client: TestClient, db: Session
+) -> None:
+    """A token issued before a revocation must lose access at once."""
+    from app.crud import role as role_crud
+    from app.crud import user as user_crud
+    from app.models.role import RoleStatus, RoleUpdate
+    from tests.utils.role import create_role_with_codes
+    from tests.utils.user import authentication_token_from_username
+
+    username = random_lower_string()
+    role = create_role_with_codes(db, ["system:user:read"])
+    headers = authentication_token_from_username(
+        client=client, username=username, db=db
+    )
+    user = user_crud.get_user_by_username(session=db, username=username)
+    assert user is not None and role.id is not None
+    role_crud.set_user_roles(session=db, user=user, role_ids=[role.id])
+
+    assert (
+        client.get(f"{settings.API_V1_STR}/users/", headers=headers).status_code == 200
+    )
+
+    role_crud.update_role(
+        session=db, db_role=role, role_update=RoleUpdate(status=RoleStatus.disabled)
+    )
+
+    r = client.get(f"{settings.API_V1_STR}/users/", headers=headers)
+    assert r.status_code == 403
+    assert r.json()["detail"] == "Not enough permissions"

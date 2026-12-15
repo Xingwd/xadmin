@@ -45,11 +45,17 @@ const xaTable = new XaTableClass(
     {
         queryKey: 'users',
         index: UsersService.readUsers,
-        add: UsersService.createUser,
-        edit: UsersService.updateUser,
+        add: saveUser,
+        edit: saveUser,
         del: UsersService.deleteUser,
     },
     {
+        permissions: {
+            index: 'system:user:read',
+            add: 'system:user:create',
+            edit: 'system:user:update',
+            del: 'system:user:delete',
+        },
         column: [
             { type: 'selection', align: 'center', operator: false },
             {
@@ -143,14 +149,45 @@ const xaTable = new XaTableClass(
         onTableDblclick: (): boolean => {
             return xaTable.auth('edit')
         },
+        onSubmit: () => {
+            xaTable.form.extend!.roleIds = xaTable.form.items!.role_ids ?? []
+            const items = xaTable.form.items!
+            items.is_active = items.is_active === true || items.is_active === 'true'
+            items.is_superuser = items.is_superuser === true || items.is_superuser === 'true'
+            return true
+        },
     },
     {
         requestEdit: () => {
             xaTable.form.items!.existingRoles = cloneDeep(xaTable.form.items!.roles)
-            xaTable.form.items!.roles = xaTable.form.items!.roles.map((item: any) => item.id)
+            xaTable.form.items!.role_ids = xaTable.form.items!.roles.map((item: any) => item.id)
         },
     }
 )
+
+/**
+ * 保存用户属性，再单独替换角色集合
+ */
+async function saveUser(payload: anyObj) {
+    const items = payload.requestBody ?? payload
+    const roleIds: number[] = (xaTable.form.extend!.roleIds ?? []).map((id: any) => Number(id))
+    const userData: anyObj = {
+        username: items.username,
+        password: items.password,
+        full_name: items.full_name,
+        is_active: items.is_active,
+        is_superuser: items.is_superuser,
+    }
+    if (!userData.password) {
+        delete userData.password
+    }
+    const user =
+        xaTable.form.operate == 'Add'
+            ? await UsersService.createUser({ requestBody: userData as any })
+            : await UsersService.updateUser({ id: items.id, requestBody: userData as any })
+    await UsersService.replaceUserRoles({ id: user.id, requestBody: { role_ids: roleIds } })
+    return { message: 'User saved successfully' }
+}
 
 provide('xaTable', xaTable)
 

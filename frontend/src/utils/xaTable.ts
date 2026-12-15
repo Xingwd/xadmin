@@ -3,7 +3,7 @@ import { dayjs } from 'element-plus'
 import { cloneDeep, isEmpty } from 'lodash-es'
 import { computed, ComputedRef, reactive } from 'vue'
 import { useRoute } from 'vue-router'
-import { auth, getArrayKey } from '/@/utils/common'
+import { getArrayKey, hasPermission } from '/@/utils/common'
 import { httpStatusHandle } from '/@/utils/request'
 import type { UseMutationReturn, UseQueryReturn } from '@pinia/colada'
 import { useMutation, useQuery, useQueryCache } from '@pinia/colada'
@@ -28,6 +28,7 @@ export default class XaTable {
         pk: 'id',
         remark: null,
         selection: [],
+        pagination: true,
         column: [],
         query: {},
         acceptQuery: true,
@@ -78,11 +79,11 @@ export default class XaTable {
 
     /**
      * 表格内部鉴权方法
-     * 此方法在表头或表行组件内部自动调用，传递权限节点名，如：add、edit
-     * 若需自定义表格内部鉴权，重写此方法即可
+     * 传递 UI 动作名（add/edit/del），由页面通过 table.permissions 映射到稳定权限码
      */
     auth(node: string) {
-        return auth(node)
+        const code = this.table.permissions?.[node]
+        return code ? hasPermission(code) : true
     }
 
     /**
@@ -115,7 +116,7 @@ export default class XaTable {
         if (this.runBefore('index') === false) return
         this.indexQueryReturn = useQuery({
             key: this.queryKey,
-            query: () => this.api.index(this.table.query),
+            query: () => (this.table.pagination === false ? this.api.index(this.normalizeTreeQuery()) : this.api.index(this.table.query)),
             placeholderData: (previousData) => previousData,
         })
         this.runAfter('index')
@@ -144,6 +145,17 @@ export default class XaTable {
             this.delMutationReturn.mutate()
         })
     }
+    /**
+     * 树形表格（菜单/权限树）只支持 quickSearch，不发送分页和排序参数
+     */
+    normalizeTreeQuery = () => {
+        const query: anyObj = {}
+        if (this.table.query?.quickSearch) {
+            query.quickSearch = this.table.query.quickSearch
+        }
+        return query
+    }
+
     // 请求编辑
     requestEdit = (row: TableRow) => {
         if (this.runBefore('requestEdit', { row }) === false) return

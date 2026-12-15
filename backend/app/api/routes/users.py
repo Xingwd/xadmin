@@ -1,15 +1,19 @@
 from collections.abc import Sequence
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Security
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.api.common import check_order_params
 from app.api.deps import (
+    CurrentUser,
     SessionDep,
     build_common_search_params,
-    get_current_user,
+    require_permission,
 )
 from app.core.config import settings
-from app.core.security import ApiPermissions
+from app.core.permissions import PermissionCode
+from app.crud import menu as menu_crud
+from app.crud import permission as permission_crud
+from app.crud import role as role_crud
 from app.crud import user as crud
 from app.models import Message
 from app.models.operation_log import OperationLogsPublic
@@ -21,6 +25,7 @@ from app.models.user import (
     UserMePublic,
     UserPublic,
     UserRegister,
+    UserRolesUpdate,
     UserSource,
     UsersPublic,
     UserUpdate,
@@ -32,9 +37,7 @@ router = APIRouter()
 
 @router.get(
     "/",
-    dependencies=[
-        Security(get_current_user, scopes=[ApiPermissions.V1_USERS.value.read.name])
-    ],
+    dependencies=[Depends(require_permission(PermissionCode.SYSTEM_USER_READ.value))],
     response_model=UsersPublic,
 )
 def read_users(
@@ -49,7 +52,7 @@ def read_users(
     """
     check_order_params(User, order)
 
-    users = crud.get_users(
+    return crud.get_users(
         session=session,
         pagination=pagination,
         order_by=order.order_by or "id",
@@ -58,60 +61,47 @@ def read_users(
         common_search=common_search,
     )
 
-    return users
-
 
 @router.get("/home", response_model=UserHome)
-def read_user_home(
-    session: SessionDep,
-    current_user: User = Security(
-        get_current_user, scopes=[ApiPermissions.V1_USERS_HOME.value.read.name]
-    ),
-) -> UserHome:
+def read_user_home(session: SessionDep, current_user: CurrentUser) -> UserHome:
     """
-    Read current user home data.
+    Read current user home data. Authentication only.
     """
-    user_home = crud.get_user_home(session=session, user=current_user)
-    return user_home
+    return crud.get_user_home(session=session, user=current_user)
 
 
 @router.get("/operation-logs", response_model=OperationLogsPublic)
 def read_user_operation_logs(
     session: SessionDep,
-    current_user: User = Security(
-        get_current_user, scopes=[ApiPermissions.V1_USERS_ME.value.read.name]
-    ),
+    current_user: CurrentUser,
     pagination: PaginationParams = Depends(),
 ) -> OperationLogsPublic:
     """
-    Read current user operation logs.
+    Read current user operation logs. Authentication only.
     """
     if current_user.id is None:
         raise HTTPException(status_code=400, detail="Current user id is missing")
-
-    operation_logs = crud.get_user_logs(
+    return crud.get_user_logs(
         session=session,
         pagination=pagination,
         user_id=current_user.id,
     )
-    return operation_logs
 
 
 @router.get("/me", response_model=UserMePublic)
-def read_user_me(
-    session: SessionDep,
-    current_user: User = Security(
-        get_current_user, scopes=[ApiPermissions.V1_USERS_ME.value.read.name]
-    ),
-) -> UserMePublic:
+def read_user_me(session: SessionDep, current_user: CurrentUser) -> UserMePublic:
     """
-    Read current user.
+    Read the current user with its effective permissions and menu tree.
+    Authentication only: this is the bootstrap endpoint the frontend needs
+    before it can render anything.
     """
-    user_me = UserMePublic(
+    return UserMePublic(
         **current_user.model_dump(),
-        rules=crud.get_user_rules(session=session, user=current_user),
+        permissions=permission_crud.get_user_permissions(
+            session=session, user=current_user
+        ),
+        menus=menu_crud.get_user_menus(session=session, user=current_user),
     )
-    return user_me
 
 
 @router.patch("/me", response_model=Message)
@@ -119,39 +109,27 @@ def update_user_me(
     *,
     session: SessionDep,
     user_in: UserUpdateMe,
-    current_user: User = Security(
-        get_current_user, scopes=[ApiPermissions.V1_USERS_ME.value.update.name]
-    ),
+    current_user: CurrentUser,
 ) -> Message:
     """
-    Update own user.
+    Update own user. Authentication only.
     """
     db_user = session.get(User, current_user.id)
     if db_user is None:
         raise HTTPException(status_code=404, detail="User not found")
-    crud.update_user_me(
-        session=session,
-        db_user=db_user,
-        user_update_me=user_in,
-    )
+    crud.update_user_me(session=session, db_user=db_user, user_update_me=user_in)
     return Message(message="User updated successfully")
 
 
 @router.delete("/me", response_model=Message)
-def delete_user_me(
-    session: SessionDep,
-    current_user: User = Security(
-        get_current_user, scopes=[ApiPermissions.V1_USERS_ME.value.delete.name]
-    ),
-) -> Message:
+def delete_user_me(session: SessionDep, current_user: CurrentUser) -> Message:
     """
-    Delete own user.
+    Delete own user. Authentication only.
     """
     if current_user.is_superuser:
         raise HTTPException(
             status_code=403, detail="Super users are not allowed to delete themselves"
         )
-
     user = session.get(User, current_user.id)
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
@@ -176,15 +154,13 @@ def register_user(session: SessionDep, user_in: UserRegister) -> Message:
     user_create = UserCreate.model_validate(
         user_in, update={"source": UserSource.signup}
     )
-    user = crud.create_user(session=session, user_create=user_create)
+    crud.create_user(session=session, user_create=user_create)
     return Message(message="User registered successfully")
 
 
 @router.get(
     "/{id}",
-    dependencies=[
-        Security(get_current_user, scopes=[ApiPermissions.V1_USERS.value.read.name])
-    ],
+    dependencies=[Depends(require_permission(PermissionCode.SYSTEM_USER_READ.value))],
     response_model=UserPublic,
 )
 def read_user_by_id(id: int, session: SessionDep) -> UserPublic:
@@ -199,13 +175,11 @@ def read_user_by_id(id: int, session: SessionDep) -> UserPublic:
 
 @router.post(
     "/",
-    dependencies=[
-        Security(get_current_user, scopes=[ApiPermissions.V1_USERS.value.create.name])
-    ],
-    response_model=Message,
+    dependencies=[Depends(require_permission(PermissionCode.SYSTEM_USER_CREATE.value))],
+    response_model=UserPublic,
     status_code=201,
 )
-def create_user(*, session: SessionDep, user_in: UserCreate) -> Message:
+def create_user(*, session: SessionDep, user_in: UserCreate) -> UserPublic:
     """
     Create new user.
     """
@@ -215,29 +189,19 @@ def create_user(*, session: SessionDep, user_in: UserCreate) -> Message:
             status_code=409,
             detail="The user with this username already exists in the system.",
         )
-
     user = crud.create_user(session=session, user_create=user_in)
-
-    return Message(message="User created successfully")
+    return UserPublic.model_validate(user)
 
 
 @router.put(
     "/{id}",
-    dependencies=[
-        Security(get_current_user, scopes=[ApiPermissions.V1_USERS.value.update.name])
-    ],
-    response_model=Message,
+    dependencies=[Depends(require_permission(PermissionCode.SYSTEM_USER_UPDATE.value))],
+    response_model=UserPublic,
 )
-def update_user(
-    *,
-    session: SessionDep,
-    id: int,
-    user_in: UserUpdate,
-) -> Message:
+def update_user(*, session: SessionDep, id: int, user_in: UserUpdate) -> UserPublic:
     """
-    Update a user.
+    Update user attributes. Role membership is managed through /{id}/roles.
     """
-
     db_user = session.get(User, id)
     if not db_user:
         raise HTTPException(
@@ -252,22 +216,16 @@ def update_user(
             raise HTTPException(
                 status_code=409, detail="User with this username already exists"
             )
-
     db_user = crud.update_user(session=session, db_user=db_user, user_update=user_in)
-    return Message(message="User updated successfully")
+    return UserPublic.model_validate(db_user)
 
 
 @router.delete(
     "/{id}",
+    dependencies=[Depends(require_permission(PermissionCode.SYSTEM_USER_DELETE.value))],
     response_model=Message,
 )
-def delete_user(
-    session: SessionDep,
-    id: int,
-    current_user: User = Security(
-        get_current_user, scopes=[ApiPermissions.V1_USERS.value.delete.name]
-    ),
-) -> Message:
+def delete_user(session: SessionDep, id: int, current_user: CurrentUser) -> Message:
     """
     Delete a user.
     """
@@ -280,3 +238,21 @@ def delete_user(
         )
     crud.delete_user(session=session, user=user)
     return Message(message="User deleted successfully")
+
+
+@router.put(
+    "/{id}/roles",
+    dependencies=[Depends(require_permission(PermissionCode.SYSTEM_USER_UPDATE.value))],
+    response_model=Message,
+)
+def replace_user_roles(
+    *, session: SessionDep, id: int, body: UserRolesUpdate
+) -> Message:
+    """
+    Replace the role membership of a user.
+    """
+    user = session.get(User, id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    role_crud.set_user_roles(session=session, user=user, role_ids=body.role_ids)
+    return Message(message="User roles updated successfully")

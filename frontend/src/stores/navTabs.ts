@@ -16,7 +16,6 @@ export const useNavTabs = defineStore(
             tabsView: [],
             tabFullScreen: false,
             tabsViewRoutes: [],
-            authNode: new Map(),
         })
 
         /**
@@ -134,20 +133,6 @@ export const useNavTabs = defineStore(
         }
 
         /**
-         * 以key设置权限节点
-         */
-        const setAuthNode = (key: string, data: string[]) => {
-            state.authNode.set(key, data)
-        }
-
-        /**
-         * 覆盖设置权限节点
-         */
-        const fillAuthNode = (data: Map<string, string[]>) => {
-            state.authNode = data
-        }
-
-        /**
          * 设置当前 tab 是否全屏
          * @param status 全屏状态
          */
@@ -207,8 +192,6 @@ export const useNavTabs = defineStore(
             closeTabByPath,
             updateTabTitle,
             setTabsViewRoutes,
-            setAuthNode,
-            fillAuthNode,
             setFullScreen,
             getTabsViewDataByPath,
             getTabsViewDataByRoute,

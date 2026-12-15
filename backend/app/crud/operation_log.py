@@ -41,7 +41,10 @@ def get_operation_logs(
     common_search: Sequence[CommonSearchParam],
 ) -> OperationLogsPublic:
     where_clause = handle_search_params(
-        OperationLog, quick_search, ["title"], common_search
+        OperationLog,
+        quick_search,
+        ["title", "permission_code", "menu_code"],
+        common_search,
     )
 
     total_statement = (

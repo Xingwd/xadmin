@@ -4,10 +4,10 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from app.core.config import settings
+from app.crud import role as role_crud
 from app.crud import user as crud
-from app.crud.rule import get_rule_by_name
 from app.models.user import User, UserCreate, UserUpdate
-from tests.utils.role import create_random_role
+from tests.utils.role import create_role_with_codes
 from tests.utils.utils import random_lower_string
 
 
@@ -27,6 +27,7 @@ def create_random_user(
     db: Session,
     password: str | None = None,
     is_active: bool = True,
+    is_superuser: bool = False,
 ) -> User:
     username = random_lower_string()
     password = password or random_lower_string()
@@ -34,6 +35,7 @@ def create_random_user(
         username=username,
         password=password,
         is_active=is_active,
+        is_superuser=is_superuser,
     )
     user = crud.create_user(session=db, user_create=user_in)
     return user
@@ -44,36 +46,36 @@ def authentication_token_from_username(
     client: TestClient,
     username: str,
     db: Session,
-    permissions: Sequence[str] | None = None,
+    permission_codes: Sequence[str] | None = None,
 ) -> dict[str, str]:
-    """
-    Return a valid token for the user with given email.
+    """Return a valid token for the user with the given username.
 
-    If the user doesn't exist it is created first.
+    The user is created if missing and attached to a role holding the requested
+    permission codes.
     """
-    if permissions is None:
-        permissions = []
-    rules = [
-        rule
-        for permission in permissions
-        if (rule := get_rule_by_name(session=db, name=permission)) is not None
-    ]
-    role = create_random_role(db, rules)
+    if permission_codes is None:
+        permission_codes = []
+    role = create_role_with_codes(db, permission_codes)
     if role.id is None:
         raise Exception("Role id not set")
 
     password = random_lower_string()
     user = crud.get_user_by_username(session=db, username=username)
     if not user:
-        user_in_create = UserCreate(
-            username=username, password=password, roles=[role.id]
+        user = crud.create_user(
+            session=db,
+            user_create=UserCreate(
+                username=username, password=password, is_superuser=False
+            ),
         )
-        user = crud.create_user(session=db, user_create=user_in_create)
     else:
-        user_in_update = UserUpdate(password=password, roles=[role.id])
-        if not user.id:
-            raise Exception("User id not set")
-        user = crud.update_user(session=db, db_user=user, user_update=user_in_update)
+        user = crud.update_user(
+            session=db, db_user=user, user_update=UserUpdate(password=password)
+        )
+
+    if user.id is None:
+        raise Exception("User id not set")
+    role_crud.set_user_roles(session=db, user=user, role_ids=[role.id])
 
     return user_authentication_headers(
         client=client, username=username, password=password

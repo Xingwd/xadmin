@@ -71,8 +71,6 @@ export interface NavTabs {
     tabFullScreen: boolean
     // 从后台加载到的菜单路由列表
     tabsViewRoutes: RouteRecordRaw[]
-    // 权限节点
-    authNode: Map<string, string[]>
 }
 
 export interface SiteConfig {

@@ -1,15 +1,16 @@
 import uuid
 from collections.abc import Sequence
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Security
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.api.common import check_order_params
 from app.api.deps import (
+    CurrentUser,
     SessionDep,
     build_common_search_params,
-    get_current_user,
+    require_permission,
 )
-from app.core.security import ApiPermissions
+from app.core.permissions import PermissionCode
 from app.crud import operation_log as crud
 from app.models import Message
 from app.models.operation_log import (
@@ -25,9 +26,7 @@ router = APIRouter()
 @router.get(
     "/",
     dependencies=[
-        Security(
-            get_current_user, scopes=[ApiPermissions.V1_OPERATION_LOGS.value.read.name]
-        )
+        Depends(require_permission(PermissionCode.SYSTEM_OPERATION_LOG_READ.value))
     ],
     response_model=OperationLogsPublic,
 )
@@ -43,7 +42,7 @@ def read_operation_logs(
     """
     check_order_params(OperationLog, order)
 
-    logs = crud.get_operation_logs(
+    return crud.get_operation_logs(
         session=session,
         pagination=pagination,
         order_by=order.order_by or "created_at",
@@ -52,23 +51,22 @@ def read_operation_logs(
         common_search=common_search,
     )
 
-    return logs
 
+@router.get("/submit")
+async def submit_operation_log(menu_code: str, _current_user: CurrentUser) -> Message:
+    """
+    Proactively submit an operation log. Authentication only.
 
-@router.get("/submit", dependencies=[Depends(get_current_user)])
-async def submit_operation_log(rule_name: str) -> Message:
+    The middleware records the request; this endpoint exists so iframe/link
+    menus can be counted as used features.
     """
-    Proactively submit operation log. eg: Trigger the API to record operational logs upon accessing links or iframe menus in the frontend.
-    """
-    return Message(message=f"Operation log for {rule_name} generated successfully")
+    return Message(message=f"Operation log for {menu_code} generated successfully")
 
 
 @router.get(
     "/{id}",
     dependencies=[
-        Security(
-            get_current_user, scopes=[ApiPermissions.V1_OPERATION_LOGS.value.read.name]
-        )
+        Depends(require_permission(PermissionCode.SYSTEM_OPERATION_LOG_READ.value))
     ],
     response_model=OperationLogPublic,
 )
@@ -85,10 +83,7 @@ def read_operation_log_by_id(id: uuid.UUID, session: SessionDep) -> OperationLog
 @router.delete(
     "/{id}",
     dependencies=[
-        Security(
-            get_current_user,
-            scopes=[ApiPermissions.V1_OPERATION_LOGS.value.delete.name],
-        )
+        Depends(require_permission(PermissionCode.SYSTEM_OPERATION_LOG_DELETE.value))
     ],
     response_model=Message,
 )

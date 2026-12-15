@@ -80,7 +80,7 @@ export const onClickMenu = (menu: RouteRecordRaw) => {
     }
 
     if (['link', 'iframe'].includes(menu.meta?.menu_item_type as string)) {
-        OperationLogsService.submitOperationLog({ ruleName: menu.name as string })
+        OperationLogsService.submitOperationLog({ menuCode: menu.name as string })
     }
 
     const config = useConfig()
@@ -94,14 +94,13 @@ export const onClickMenu = (menu: RouteRecordRaw) => {
 /**
  * 处理路由
  */
-export const handleRoute = (routes: any) => {
+export const handleRoute = (menus: any) => {
     const viewsComponent = import.meta.glob('/src/views/**/*.vue')
-    addRouteAll(viewsComponent, routes, '/')
+    addRouteAll(viewsComponent, menus, '/')
 
     // 更新stores中的路由菜单数据
     const navTabs = useNavTabs()
-    navTabs.setTabsViewRoutes(handleMenuRule(routes))
-    navTabs.fillAuthNode(handleAuthNode(routes))
+    navTabs.setTabsViewRoutes(buildMenuRoutes(menus))
 }
 
 /**
@@ -119,84 +118,45 @@ export const getMenuPaths = (menus: RouteRecordRaw[]): string[] => {
 }
 
 /**
- * 菜单处理
+ * 服务端已按权限过滤菜单，这里只负责把菜单转成前端路由结构
  */
-const handleMenuRule = (routes: any, pathPrefix = '/', type = ['menu_item', 'menu_dir']) => {
-    const menuRule: RouteRecordRaw[] = []
-    for (const key in routes) {
-        if (!type.includes(routes[key].type)) {
+const buildMenuRoutes = (menus: any, pathPrefix = '/'): RouteRecordRaw[] => {
+    const routes: RouteRecordRaw[] = []
+    for (const key in menus) {
+        const menu = menus[key]
+        const isExternal = ['link', 'iframe'].includes(menu.menu_item_type)
+        if (menu.menu_item_type == 'tab' && !menu.component) {
             continue
         }
-        if (routes[key].type == 'menu_dir' && routes[key].children && !routes[key].children.length) {
+        if (isExternal && !menu.url) {
             continue
         }
-        if (
-            ['menu_item'].includes(routes[key].type) &&
-            ((routes[key].menu_item_type == 'tab' && !routes[key].component) ||
-                (['link', 'iframe'].includes(routes[key].menu_item_type) && !routes[key].url))
-        ) {
+        const currentPath = isExternal ? menu.url : pathPrefix + menu.path
+        const children = menu.children && menu.children.length ? buildMenuRoutes(menu.children, pathPrefix) : []
+        const isTab = menu.menu_item_type == 'tab'
+        const isMenuDir = !isTab && !isExternal
+        // 目录节点没有子菜单时跳过
+        if (isMenuDir && !children.length) {
             continue
         }
-        const currentPath = ['link', 'iframe'].includes(routes[key].menu_item_type) ? routes[key].url : pathPrefix + routes[key].path
-        let children: RouteRecordRaw[] = []
-        if (routes[key].children && routes[key].children.length > 0) {
-            children = handleMenuRule(routes[key].children, pathPrefix, type)
-        }
-        menuRule.push({
+        routes.push({
             path: currentPath,
-            name: routes[key].name,
-            component: routes[key].component,
+            name: menu.code,
+            component: menu.component,
             meta: {
-                id: routes[key].id,
-                title: routes[key].title,
-                icon: routes[key].icon,
-                cache: routes[key].cache,
-                menu_item_type: routes[key].menu_item_type,
-                type: routes[key].type,
+                id: menu.id,
+                title: menu.title,
+                icon: menu.icon,
+                cache: menu.cache,
+                menu_item_type: menu.menu_item_type,
+                type: isMenuDir ? 'menu_dir' : 'menu_item',
+                url: menu.url,
+                remark: menu.remark,
             },
             children: children,
-        })
+        } as RouteRecordRaw)
     }
-    return menuRule
-}
-
-/**
- * 处理权限节点
- * @param routes 路由数据
- * @param parentName 父节点名称
- * @returns 组装好的权限节点
- */
-const handleAuthNode = (routes: any, parentName = '/') => {
-    const authNode: Map<string, string[]> = new Map([])
-    assembleAuthNode(routes, authNode, parentName)
-    return authNode
-}
-const assembleAuthNode = (routes: any, authNode: Map<string, string[]>, parentName = '/') => {
-    const authNodeTemp = []
-    for (const key in routes) {
-        if (routes[key].type == 'permission') {
-            switch (routes[key].name.replace(parentName + ':', '')) {
-                case 'create':
-                    authNodeTemp.push('add')
-                    break
-                case 'read':
-                    authNodeTemp.push('index')
-                    break
-                case 'update':
-                    authNodeTemp.push('edit')
-                    break
-                case 'delete':
-                    authNodeTemp.push('del')
-                    break
-            }
-        }
-        if (routes[key].children && routes[key].children.length > 0) {
-            assembleAuthNode(routes[key].children, authNode, routes[key].name)
-        }
-    }
-    if (authNodeTemp && authNodeTemp.length > 0) {
-        authNode.set(parentName, authNodeTemp)
-    }
+    return routes
 }
 
 /**
@@ -237,7 +197,7 @@ export const addRouteItem = (viewsComponent: Record<string, any>, route: any, pa
     }
 
     if (route.menu_item_type == 'tab' && analyticRelation) {
-        const parentNames = getParentNames(route.name)
+        const parentNames = getParentNames(route.code ?? route.name)
         if (parentNames.length) {
             for (const key in parentNames) {
                 if (router.hasRoute(parentNames[key])) {
@@ -250,14 +210,14 @@ export const addRouteItem = (viewsComponent: Record<string, any>, route: any, pa
 
     const routeBaseInfo: RouteRecordRaw = {
         path: path,
-        name: route.name,
+        name: route.code ?? route.name,
         component: component,
         meta: {
             title: route.title,
             icon: route.icon,
             cache: route.cache,
             menu_item_type: route.menu_item_type,
-            type: route.type,
+            type: route.menu_item_type == undefined ? 'menu_dir' : 'menu_item',
             url: route.url,
             addtab: true,
             remark: route.remark,

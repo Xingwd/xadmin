@@ -71,10 +71,464 @@ export const HTTPValidationErrorSchema = {
     title: 'HTTPValidationError'
 } as const;
 
+export const MenuCreateSchema = {
+    properties: {
+        parent_id: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Parent Id'
+        },
+        code: {
+            type: 'string',
+            maxLength: 100,
+            minLength: 1,
+            title: 'Code',
+            description: '菜单的稳定标识，用于前端路由名与操作日志'
+        },
+        title: {
+            type: 'string',
+            maxLength: 100,
+            minLength: 1,
+            title: 'Title'
+        },
+        path: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Path'
+        },
+        icon: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Icon'
+        },
+        menu_item_type: {
+            anyOf: [
+                {
+                    '$ref': '#/components/schemas/MenuItemType'
+                },
+                {
+                    type: 'null'
+                }
+            ]
+        },
+        url: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Url'
+        },
+        component: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Component'
+        },
+        remark: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Remark'
+        },
+        cache: {
+            type: 'boolean',
+            title: 'Cache',
+            default: false
+        },
+        weight: {
+            type: 'integer',
+            title: 'Weight',
+            default: 0
+        },
+        status: {
+            type: 'boolean',
+            title: 'Status',
+            default: true
+        },
+        visibility_permission_id: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Visibility Permission Id',
+            description: '可见性门槛。为空时对全部已登录用户可见'
+        }
+    },
+    type: 'object',
+    required: ['code', 'title'],
+    title: 'MenuCreate'
+} as const;
+
 export const MenuItemTypeSchema = {
     type: 'string',
-    enum: ['tab', 'link', 'iframe'],
+    enum: ['tab', 'iframe', 'link'],
     title: 'MenuItemType'
+} as const;
+
+export const MenuOptionSchema = {
+    properties: {
+        id: {
+            type: 'integer',
+            title: 'Id'
+        },
+        code: {
+            type: 'string',
+            title: 'Code'
+        },
+        title: {
+            type: 'string',
+            title: 'Title'
+        },
+        parent_id: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Parent Id'
+        }
+    },
+    type: 'object',
+    required: ['id', 'code', 'title'],
+    title: 'MenuOption'
+} as const;
+
+export const MenuTreePublicSchema = {
+    properties: {
+        parent_id: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Parent Id'
+        },
+        code: {
+            type: 'string',
+            maxLength: 100,
+            minLength: 1,
+            title: 'Code',
+            description: '菜单的稳定标识，用于前端路由名与操作日志'
+        },
+        title: {
+            type: 'string',
+            maxLength: 100,
+            minLength: 1,
+            title: 'Title'
+        },
+        path: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Path'
+        },
+        icon: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Icon'
+        },
+        menu_item_type: {
+            anyOf: [
+                {
+                    '$ref': '#/components/schemas/MenuItemType'
+                },
+                {
+                    type: 'null'
+                }
+            ]
+        },
+        url: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Url'
+        },
+        component: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Component'
+        },
+        remark: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Remark'
+        },
+        cache: {
+            type: 'boolean',
+            title: 'Cache',
+            default: false
+        },
+        weight: {
+            type: 'integer',
+            title: 'Weight',
+            default: 0
+        },
+        status: {
+            type: 'boolean',
+            title: 'Status',
+            default: true
+        },
+        visibility_permission_id: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Visibility Permission Id',
+            description: '可见性门槛。为空时对全部已登录用户可见'
+        },
+        id: {
+            type: 'integer',
+            title: 'Id'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At'
+        },
+        updated_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Updated At'
+        },
+        children: {
+            anyOf: [
+                {
+                    items: {
+                        '$ref': '#/components/schemas/MenuTreePublic'
+                    },
+                    type: 'array'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Children'
+        }
+    },
+    type: 'object',
+    required: ['code', 'title', 'id', 'created_at', 'updated_at'],
+    title: 'MenuTreePublic'
+} as const;
+
+export const MenuTreesPublicSchema = {
+    properties: {
+        data: {
+            items: {
+                '$ref': '#/components/schemas/MenuTreePublic'
+            },
+            type: 'array',
+            title: 'Data'
+        }
+    },
+    type: 'object',
+    required: ['data'],
+    title: 'MenuTreesPublic'
+} as const;
+
+export const MenuUpdateSchema = {
+    properties: {
+        parent_id: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Parent Id'
+        },
+        code: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Code'
+        },
+        title: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Title'
+        },
+        path: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Path'
+        },
+        icon: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Icon'
+        },
+        menu_item_type: {
+            anyOf: [
+                {
+                    '$ref': '#/components/schemas/MenuItemType'
+                },
+                {
+                    type: 'null'
+                }
+            ]
+        },
+        url: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Url'
+        },
+        component: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Component'
+        },
+        remark: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Remark'
+        },
+        cache: {
+            type: 'boolean',
+            title: 'Cache',
+            default: false
+        },
+        weight: {
+            type: 'integer',
+            title: 'Weight',
+            default: 0
+        },
+        status: {
+            type: 'boolean',
+            title: 'Status',
+            default: true
+        },
+        visibility_permission_id: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Visibility Permission Id',
+            description: '可见性门槛。为空时对全部已登录用户可见'
+        }
+    },
+    type: 'object',
+    title: 'MenuUpdate'
 } as const;
 
 export const MessageSchema = {
@@ -113,7 +567,7 @@ export const OperationLogPublicSchema = {
             ],
             title: 'Username'
         },
-        name: {
+        permission_code: {
             anyOf: [
                 {
                     type: 'string'
@@ -122,7 +576,18 @@ export const OperationLogPublicSchema = {
                     type: 'null'
                 }
             ],
-            title: 'Name'
+            title: 'Permission Code'
+        },
+        menu_code: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Menu Code'
         },
         title: {
             anyOf: [
@@ -220,20 +685,189 @@ export const OrderDirectionSchema = {
     title: 'OrderDirection'
 } as const;
 
-export const PermissionSchema = {
+export const PermissionCreateSchema = {
     properties: {
-        name: {
+        code: {
             type: 'string',
-            title: 'Name'
+            maxLength: 100,
+            minLength: 3,
+            title: 'Code',
+            description: '稳定的三段式权限码，格式为 <domain>:<resource>:<action>'
+        },
+        title: {
+            type: 'string',
+            maxLength: 100,
+            minLength: 1,
+            title: 'Title'
         },
         description: {
-            type: 'string',
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
             title: 'Description'
+        },
+        menu_id: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Menu Id'
         }
     },
     type: 'object',
-    required: ['name', 'description'],
-    title: 'Permission'
+    required: ['code', 'title'],
+    title: 'PermissionCreate'
+} as const;
+
+export const PermissionOriginSchema = {
+    type: 'string',
+    enum: ['system', 'custom'],
+    title: 'PermissionOrigin'
+} as const;
+
+export const PermissionPublicSchema = {
+    properties: {
+        code: {
+            type: 'string',
+            maxLength: 100,
+            minLength: 3,
+            title: 'Code',
+            description: '稳定的三段式权限码，格式为 <domain>:<resource>:<action>'
+        },
+        title: {
+            type: 'string',
+            maxLength: 100,
+            minLength: 1,
+            title: 'Title'
+        },
+        description: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Description'
+        },
+        menu_id: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Menu Id'
+        },
+        id: {
+            type: 'integer',
+            title: 'Id'
+        },
+        origin: {
+            '$ref': '#/components/schemas/PermissionOrigin'
+        },
+        is_active: {
+            type: 'boolean',
+            title: 'Is Active'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At'
+        },
+        updated_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Updated At'
+        },
+        menu_title: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Menu Title'
+        }
+    },
+    type: 'object',
+    required: ['code', 'title', 'id', 'origin', 'is_active', 'created_at', 'updated_at'],
+    title: 'PermissionPublic'
+} as const;
+
+export const PermissionUpdateSchema = {
+    properties: {
+        title: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 100,
+                    minLength: 1
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Title'
+        },
+        description: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Description'
+        },
+        menu_id: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Menu Id'
+        }
+    },
+    type: 'object',
+    title: 'PermissionUpdate'
+} as const;
+
+export const PermissionsPublicSchema = {
+    properties: {
+        data: {
+            items: {
+                '$ref': '#/components/schemas/PermissionPublic'
+            },
+            type: 'array',
+            title: 'Data'
+        },
+        total: {
+            type: 'integer',
+            title: 'Total'
+        }
+    },
+    type: 'object',
+    required: ['data', 'total'],
+    title: 'PermissionsPublic'
 } as const;
 
 export const RoleCreateSchema = {
@@ -244,38 +878,71 @@ export const RoleCreateSchema = {
             minLength: 1,
             title: 'Name'
         },
-        permissions: {
-            anyOf: [
-                {
-                    items: {
-                        type: 'integer'
-                    },
-                    type: 'array'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Permissions'
+        code: {
+            type: 'string',
+            maxLength: 100,
+            minLength: 1,
+            title: 'Code'
         },
-        users: {
+        description: {
             anyOf: [
                 {
-                    items: {
-                        type: 'integer'
-                    },
-                    type: 'array'
+                    type: 'string'
                 },
                 {
                     type: 'null'
                 }
             ],
-            title: 'Users'
+            title: 'Description'
+        },
+        status: {
+            '$ref': '#/components/schemas/RoleStatus',
+            default: 'enabled'
+        },
+        sort: {
+            type: 'integer',
+            title: 'Sort',
+            default: 0
         }
     },
     type: 'object',
-    required: ['name'],
+    required: ['name', 'code'],
     title: 'RoleCreate'
+} as const;
+
+export const RolePermissionSchema = {
+    properties: {
+        id: {
+            type: 'integer',
+            title: 'Id'
+        },
+        code: {
+            type: 'string',
+            title: 'Code'
+        },
+        title: {
+            type: 'string',
+            title: 'Title'
+        }
+    },
+    type: 'object',
+    required: ['id', 'code', 'title'],
+    title: 'RolePermission'
+} as const;
+
+export const RolePermissionsUpdateSchema = {
+    properties: {
+        permission_ids: {
+            items: {
+                type: 'integer'
+            },
+            type: 'array',
+            title: 'Permission Ids',
+            default: []
+        }
+    },
+    type: 'object',
+    title: 'RolePermissionsUpdate'
 } as const;
 
 export const RolePublicSchema = {
@@ -285,6 +952,32 @@ export const RolePublicSchema = {
             maxLength: 100,
             minLength: 1,
             title: 'Name'
+        },
+        code: {
+            type: 'string',
+            maxLength: 100,
+            minLength: 1,
+            title: 'Code'
+        },
+        description: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Description'
+        },
+        status: {
+            '$ref': '#/components/schemas/RoleStatus',
+            default: 'enabled'
+        },
+        sort: {
+            type: 'integer',
+            title: 'Sort',
+            default: 0
         },
         id: {
             type: 'integer',
@@ -304,7 +997,7 @@ export const RolePublicSchema = {
             anyOf: [
                 {
                     items: {
-                        '$ref': '#/components/schemas/RoleRule'
+                        '$ref': '#/components/schemas/RolePermission'
                     },
                     type: 'array'
                 },
@@ -330,25 +1023,66 @@ export const RolePublicSchema = {
         }
     },
     type: 'object',
-    required: ['name', 'id', 'created_at', 'updated_at'],
+    required: ['name', 'code', 'id', 'created_at', 'updated_at'],
     title: 'RolePublic'
 } as const;
 
-export const RoleRuleSchema = {
+export const RoleStatusSchema = {
+    type: 'string',
+    enum: ['enabled', 'disabled'],
+    title: 'RoleStatus'
+} as const;
+
+export const RoleUpdateSchema = {
     properties: {
-        id: {
-            type: 'integer',
-            title: 'Id'
-        },
         name: {
-            type: 'string',
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 100,
+                    minLength: 1
+                },
+                {
+                    type: 'null'
+                }
+            ],
             title: 'Name'
         },
-        title: {
-            type: 'string',
-            title: 'Title'
+        code: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 100,
+                    minLength: 1
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Code'
         },
-        parent_id: {
+        description: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Description'
+        },
+        status: {
+            anyOf: [
+                {
+                    '$ref': '#/components/schemas/RoleStatus'
+                },
+                {
+                    type: 'null'
+                }
+            ]
+        },
+        sort: {
             anyOf: [
                 {
                     type: 'integer'
@@ -357,53 +1091,10 @@ export const RoleRuleSchema = {
                     type: 'null'
                 }
             ],
-            title: 'Parent Id'
+            title: 'Sort'
         }
     },
     type: 'object',
-    required: ['id', 'name', 'title', 'parent_id'],
-    title: 'RoleRule'
-} as const;
-
-export const RoleUpdateSchema = {
-    properties: {
-        name: {
-            type: 'string',
-            maxLength: 100,
-            minLength: 1,
-            title: 'Name'
-        },
-        permissions: {
-            anyOf: [
-                {
-                    items: {
-                        type: 'integer'
-                    },
-                    type: 'array'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Permissions'
-        },
-        users: {
-            anyOf: [
-                {
-                    items: {
-                        type: 'integer'
-                    },
-                    type: 'array'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Users'
-        }
-    },
-    type: 'object',
-    required: ['name'],
     title: 'RoleUpdate'
 } as const;
 
@@ -440,407 +1131,6 @@ export const RolesPublicSchema = {
     type: 'object',
     required: ['data', 'total'],
     title: 'RolesPublic'
-} as const;
-
-export const RuleCreateSchema = {
-    properties: {
-        parent_id: {
-            anyOf: [
-                {
-                    type: 'integer'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Parent Id'
-        },
-        type: {
-            '$ref': '#/components/schemas/RuleType'
-        },
-        title: {
-            type: 'string',
-            title: 'Title'
-        },
-        name: {
-            type: 'string',
-            title: 'Name',
-            description: '将注册为前端路由名称，同时用作前后端鉴权。当type=RuleType.permission时，name和对应的后端接口权限名一致。'
-        },
-        path: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Path'
-        },
-        icon: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Icon'
-        },
-        menu_item_type: {
-            anyOf: [
-                {
-                    '$ref': '#/components/schemas/MenuItemType'
-                },
-                {
-                    type: 'null'
-                }
-            ]
-        },
-        url: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Url'
-        },
-        component: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Component'
-        },
-        remark: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Remark'
-        },
-        cache: {
-            type: 'boolean',
-            title: 'Cache',
-            default: false
-        },
-        weight: {
-            type: 'integer',
-            title: 'Weight',
-            default: 0
-        },
-        status: {
-            type: 'boolean',
-            title: 'Status',
-            default: true
-        }
-    },
-    type: 'object',
-    required: ['type', 'title', 'name'],
-    title: 'RuleCreate'
-} as const;
-
-export const RuleTreePublicSchema = {
-    properties: {
-        parent_id: {
-            anyOf: [
-                {
-                    type: 'integer'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Parent Id'
-        },
-        type: {
-            '$ref': '#/components/schemas/RuleType'
-        },
-        title: {
-            type: 'string',
-            title: 'Title'
-        },
-        name: {
-            type: 'string',
-            title: 'Name',
-            description: '将注册为前端路由名称，同时用作前后端鉴权。当type=RuleType.permission时，name和对应的后端接口权限名一致。'
-        },
-        path: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Path'
-        },
-        icon: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Icon'
-        },
-        menu_item_type: {
-            anyOf: [
-                {
-                    '$ref': '#/components/schemas/MenuItemType'
-                },
-                {
-                    type: 'null'
-                }
-            ]
-        },
-        url: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Url'
-        },
-        component: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Component'
-        },
-        remark: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Remark'
-        },
-        cache: {
-            type: 'boolean',
-            title: 'Cache',
-            default: false
-        },
-        weight: {
-            type: 'integer',
-            title: 'Weight',
-            default: 0
-        },
-        status: {
-            type: 'boolean',
-            title: 'Status',
-            default: true
-        },
-        id: {
-            type: 'integer',
-            title: 'Id'
-        },
-        created_at: {
-            type: 'string',
-            format: 'date-time',
-            title: 'Created At'
-        },
-        updated_at: {
-            type: 'string',
-            format: 'date-time',
-            title: 'Updated At'
-        },
-        children: {
-            anyOf: [
-                {
-                    items: {
-                        '$ref': '#/components/schemas/RuleTreePublic'
-                    },
-                    type: 'array'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Children'
-        }
-    },
-    type: 'object',
-    required: ['type', 'title', 'name', 'id', 'created_at', 'updated_at'],
-    title: 'RuleTreePublic'
-} as const;
-
-export const RuleTreesPublicSchema = {
-    properties: {
-        data: {
-            items: {
-                '$ref': '#/components/schemas/RuleTreePublic'
-            },
-            type: 'array',
-            title: 'Data'
-        }
-    },
-    type: 'object',
-    required: ['data'],
-    title: 'RuleTreesPublic'
-} as const;
-
-export const RuleTypeSchema = {
-    type: 'string',
-    enum: ['menu_dir', 'menu_item', 'permission'],
-    title: 'RuleType'
-} as const;
-
-export const RuleUpdateSchema = {
-    properties: {
-        parent_id: {
-            anyOf: [
-                {
-                    type: 'integer'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Parent Id'
-        },
-        type: {
-            anyOf: [
-                {
-                    '$ref': '#/components/schemas/RuleType'
-                },
-                {
-                    type: 'null'
-                }
-            ]
-        },
-        title: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Title'
-        },
-        name: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Name'
-        },
-        path: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Path'
-        },
-        icon: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Icon'
-        },
-        menu_item_type: {
-            anyOf: [
-                {
-                    '$ref': '#/components/schemas/MenuItemType'
-                },
-                {
-                    type: 'null'
-                }
-            ]
-        },
-        url: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Url'
-        },
-        component: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Component'
-        },
-        remark: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Remark'
-        },
-        cache: {
-            type: 'boolean',
-            title: 'Cache',
-            default: false
-        },
-        weight: {
-            type: 'integer',
-            title: 'Weight',
-            default: 0
-        },
-        status: {
-            type: 'boolean',
-            title: 'Status',
-            default: true
-        }
-    },
-    type: 'object',
-    title: 'RuleUpdate'
 } as const;
 
 export const TokenSchema = {
@@ -920,20 +1210,6 @@ export const UserCreateSchema = {
             maxLength: 40,
             minLength: 8,
             title: 'Password'
-        },
-        roles: {
-            anyOf: [
-                {
-                    items: {
-                        type: 'integer'
-                    },
-                    type: 'array'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Roles'
         }
     },
     type: 'object',
@@ -1104,12 +1380,20 @@ export const UserMePublicSchema = {
             ],
             title: 'Roles'
         },
-        rules: {
+        permissions: {
             items: {
-                '$ref': '#/components/schemas/UserRuleTreePublic'
+                type: 'string'
             },
             type: 'array',
-            title: 'Rules',
+            title: 'Permissions',
+            default: []
+        },
+        menus: {
+            items: {
+                '$ref': '#/components/schemas/UserMenuTreePublic'
+            },
+            type: 'array',
+            title: 'Menus',
             default: []
         }
     },
@@ -1132,6 +1416,142 @@ export const UserMenuCountSchema = {
     type: 'object',
     required: ['menu', 'count'],
     title: 'UserMenuCount'
+} as const;
+
+export const UserMenuTreePublicSchema = {
+    properties: {
+        parent_id: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Parent Id'
+        },
+        code: {
+            type: 'string',
+            maxLength: 100,
+            minLength: 1,
+            title: 'Code',
+            description: '菜单的稳定标识，用于前端路由名与操作日志'
+        },
+        title: {
+            type: 'string',
+            maxLength: 100,
+            minLength: 1,
+            title: 'Title'
+        },
+        path: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Path'
+        },
+        icon: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Icon'
+        },
+        menu_item_type: {
+            anyOf: [
+                {
+                    '$ref': '#/components/schemas/MenuItemType'
+                },
+                {
+                    type: 'null'
+                }
+            ]
+        },
+        url: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Url'
+        },
+        component: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Component'
+        },
+        remark: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Remark'
+        },
+        cache: {
+            type: 'boolean',
+            title: 'Cache',
+            default: false
+        },
+        weight: {
+            type: 'integer',
+            title: 'Weight',
+            default: 0
+        },
+        status: {
+            type: 'boolean',
+            title: 'Status',
+            default: true
+        },
+        visibility_permission_id: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Visibility Permission Id',
+            description: '可见性门槛。为空时对全部已登录用户可见'
+        },
+        id: {
+            type: 'integer',
+            title: 'Id'
+        },
+        children: {
+            items: {
+                '$ref': '#/components/schemas/UserMenuTreePublic'
+            },
+            type: 'array',
+            title: 'Children',
+            default: []
+        }
+    },
+    type: 'object',
+    required: ['code', 'title', 'id'],
+    title: 'UserMenuTreePublic'
 } as const;
 
 export const UserPublicSchema = {
@@ -1255,130 +1675,30 @@ export const UserRoleSchema = {
         name: {
             type: 'string',
             title: 'Name'
+        },
+        code: {
+            type: 'string',
+            title: 'Code'
         }
     },
     type: 'object',
-    required: ['id', 'name'],
+    required: ['id', 'name', 'code'],
     title: 'UserRole'
 } as const;
 
-export const UserRuleTreePublicSchema = {
+export const UserRolesUpdateSchema = {
     properties: {
-        parent_id: {
-            anyOf: [
-                {
-                    type: 'integer'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Parent Id'
-        },
-        type: {
-            '$ref': '#/components/schemas/RuleType'
-        },
-        title: {
-            type: 'string',
-            title: 'Title'
-        },
-        name: {
-            type: 'string',
-            title: 'Name',
-            description: '将注册为前端路由名称，同时用作前后端鉴权。当type=RuleType.permission时，name和对应的后端接口权限名一致。'
-        },
-        path: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Path'
-        },
-        icon: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Icon'
-        },
-        menu_item_type: {
-            anyOf: [
-                {
-                    '$ref': '#/components/schemas/MenuItemType'
-                },
-                {
-                    type: 'null'
-                }
-            ]
-        },
-        url: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Url'
-        },
-        component: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Component'
-        },
-        remark: {
-            anyOf: [
-                {
-                    type: 'string'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Remark'
-        },
-        cache: {
-            type: 'boolean',
-            title: 'Cache',
-            default: false
-        },
-        id: {
-            type: 'integer',
-            title: 'Id'
-        },
-        children: {
-            anyOf: [
-                {
-                    items: {
-                        '$ref': '#/components/schemas/UserRuleTreePublic'
-                    },
-                    type: 'array'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Children'
+        role_ids: {
+            items: {
+                type: 'integer'
+            },
+            type: 'array',
+            title: 'Role Ids',
+            default: []
         }
     },
     type: 'object',
-    required: ['type', 'title', 'name', 'id'],
-    title: 'UserRuleTreePublic'
+    title: 'UserRolesUpdate'
 } as const;
 
 export const UserSourceSchema = {
@@ -1403,14 +1723,26 @@ export const UserUpdateSchema = {
             title: 'Username'
         },
         is_active: {
-            type: 'boolean',
-            title: 'Is Active',
-            default: true
+            anyOf: [
+                {
+                    type: 'boolean'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Is Active'
         },
         is_superuser: {
-            type: 'boolean',
-            title: 'Is Superuser',
-            default: false
+            anyOf: [
+                {
+                    type: 'boolean'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Is Superuser'
         },
         full_name: {
             anyOf: [
@@ -1425,8 +1757,14 @@ export const UserUpdateSchema = {
             title: 'Full Name'
         },
         source: {
-            '$ref': '#/components/schemas/UserSource',
-            default: 'system'
+            anyOf: [
+                {
+                    '$ref': '#/components/schemas/UserSource'
+                },
+                {
+                    type: 'null'
+                }
+            ]
         },
         password: {
             anyOf: [
@@ -1440,20 +1778,6 @@ export const UserUpdateSchema = {
                 }
             ],
             title: 'Password'
-        },
-        roles: {
-            anyOf: [
-                {
-                    items: {
-                        type: 'integer'
-                    },
-                    type: 'array'
-                },
-                {
-                    type: 'null'
-                }
-            ],
-            title: 'Roles'
         }
     },
     type: 'object',

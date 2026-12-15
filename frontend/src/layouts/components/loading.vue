@@ -29,9 +29,26 @@ const refresh = () => {
     router.go(0)
 }
 
-if (navTabs.state.tabsViewRoutes) {
-    let firstRoute = getFirstRoute(navTabs.state.tabsViewRoutes)
-    if (firstRoute) routePush(firstRoute.path)
+if (navTabs.state.tabsViewRoutes?.length) {
+    const to = router.currentRoute.value.params.to
+    let redirected = false
+    if (typeof to === 'string' && to) {
+        const target = JSON.parse(to)
+        const resolved = router.resolve(target.path)
+        const routeName = resolved.name ? String(resolved.name) : ''
+        if (!routeName || ['mainLoading', 'notFound'].includes(routeName)) {
+            router.replace({ name: 'notFound' })
+            redirected = true
+        } else if (target.path != '/') {
+            routePush({ path: target.path, query: target.query ?? {} })
+            redirected = true
+        }
+    }
+
+    if (!redirected) {
+        let firstRoute = getFirstRoute(navTabs.state.tabsViewRoutes)
+        if (firstRoute) routePush(firstRoute.path)
+    }
 }
 
 timer = window.setTimeout(() => {

@@ -24,7 +24,6 @@ import { defaultOptButtons } from '/@/components/table'
 import TableHeader from '/@/components/table/header/index.vue'
 import Table from '/@/components/table/index.vue'
 import XaTableClass from '/@/utils/xaTable'
-import { uuid } from '/@/utils/random'
 import { RolesService } from '/@/client'
 
 defineOptions({
@@ -54,8 +53,8 @@ const xaTable = new XaTableClass(
     {
         queryKey: 'roles',
         index: RolesService.readRoles,
-        add: RolesService.createRole,
-        edit: RolesService.updateRole,
+        add: saveRole,
+        edit: saveRole,
         del: RolesService.deleteRole,
     },
     {
@@ -82,6 +81,12 @@ const xaTable = new XaTableClass(
             { label: t('Create time'), prop: 'created_at', align: 'center', width: '160', render: 'datetime' },
             { label: t('Operate'), align: 'center', width: '130', render: 'buttons', buttons: optButtons },
         ],
+        permissions: {
+            index: 'system:role:read',
+            add: 'system:role:create',
+            edit: 'system:role:update',
+            del: 'system:role:delete',
+        },
     },
     {},
     {
@@ -91,7 +96,9 @@ const xaTable = new XaTableClass(
         },
         // 提交前
         onSubmit: () => {
-            xaTable.form.items!.permissions = formRef.value.getCheckeds()
+            xaTable.form.extend!.permissionIds = formRef.value.getCheckedPermissionIds()
+            const items = xaTable.form.items!
+            items.sort = items.sort === '' || items.sort == null ? 0 : Number(items.sort)
             return true
         },
     },
@@ -99,14 +106,13 @@ const xaTable = new XaTableClass(
         // 切换表单后
         toggleForm({ operate }) {
             if (operate == 'Add') {
-                ruleTreeUpdate()
+                xaTable.form.items!.permissions = []
             }
+            formRef.value?.resetTree()
         },
         // 编辑请求完成后
         requestEdit: () => {
-            ruleTreeUpdate()
-            xaTable.form.items!.existingUsers = cloneDeep(xaTable.form.items!.users)
-            xaTable.form.items!.users = xaTable.form.items!.users.map((item: any) => item.id)
+            formRef.value?.resetTree()
         },
     }
 )
@@ -120,25 +126,25 @@ const infoButtonClick = (row: TableRow) => {
     xaTable.form.operate = 'Info'
 }
 
-const ruleTreeUpdate = () => {
-    if (xaTable.form.items!.permissions && xaTable.form.items!.permissions.length) {
-        xaTable.form.extend!.defaultCheckedKeys = processDefaultCheckedKeys(xaTable.form.items!.permissions)
-    } else {
-        xaTable.form.extend!.defaultCheckedKeys = []
+/**
+ * 保存角色属性，再单独替换权限集合
+ */
+async function saveRole(payload: anyObj) {
+    const items = payload.requestBody ?? payload
+    const permissionIds: number[] = xaTable.form.extend!.permissionIds ?? []
+    const roleData = {
+        name: items.name,
+        code: items.code,
+        description: items.description,
+        status: items.status,
+        sort: items.sort,
     }
-    xaTable.form.extend!.treeKey = uuid()
-}
-
-const processDefaultCheckedKeys = (permissions: anyObj[]) => {
-    const parentIds = new Set<number>()
-
-    permissions.forEach((item) => {
-        if (item.parent_id) {
-            parentIds.add(item.parent_id)
-        }
-    })
-
-    return permissions.filter((item: any) => !parentIds.has(item.id)).map((item: any) => item.id)
+    const role =
+        xaTable.form.operate == 'Add'
+            ? await RolesService.createRole({ requestBody: roleData as any })
+            : await RolesService.updateRole({ id: requestBody.id, requestBody: roleData as any })
+    await RolesService.replaceRolePermissions({ id: role.id, requestBody: { permission_ids: permissionIds } })
+    return { message: 'Role saved successfully' }
 }
 
 provide('xaTable', xaTable)
