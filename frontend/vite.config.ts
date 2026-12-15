@@ -1,3 +1,4 @@
+import { realpathSync } from 'node:fs'
 import { resolve } from 'node:path'
 import vue from '@vitejs/plugin-vue'
 import type { ConfigEnv, UserConfig } from 'vite'
@@ -8,6 +9,20 @@ import { customHotUpdate, isProd } from './src/utils/vite'
 const pathResolve = (dir: string): any => {
     return resolve(__dirname, '.', dir)
 }
+
+// 当 node_modules 是软链（如 git worktree 复用主仓依赖）时，
+// 字体等资源位于软链目标目录，需要加入 Vite 的 fs 访问白名单
+const fsAllow = (() => {
+    const allowed = new Set<string>([pathResolve('./')])
+    for (const dir of ['./node_modules', '../node_modules']) {
+        try {
+            allowed.add(realpathSync(pathResolve(dir)))
+        } catch {
+            // 依赖目录不存在时忽略
+        }
+    }
+    return Array.from(allowed)
+})()
 
 // https://vitejs.cn/config/
 const viteConfig = ({ mode }: ConfigEnv): UserConfig => {
@@ -24,6 +39,11 @@ const viteConfig = ({ mode }: ConfigEnv): UserConfig => {
         root: process.cwd(),
         resolve: { alias },
         base: VITE_BASE_PATH,
+        server: {
+            fs: {
+                allow: fsAllow,
+            },
+        },
         build: {
             cssCodeSplit: false,
             sourcemap: false,
