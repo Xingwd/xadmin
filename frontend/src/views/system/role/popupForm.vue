@@ -69,27 +69,6 @@
             </div>
         </template>
     </el-dialog>
-    <!-- 查看详情 -->
-    <el-dialog class="xa-operate-dialog" :model-value="xaTable.form.operate === 'Info'" @close="xaTable.toggleForm" :destroy-on-close="true">
-        <template #header>
-            <div class="title" v-drag="['.xa-operate-dialog', '.el-dialog__header']" v-zoom="'.xa-operate-dialog'">{{ t('Info') }}</div>
-        </template>
-        <el-scrollbar class="xa-table-form-scrollbar">
-            <div class="xa-operate-form">
-                <el-descriptions :title="t('Basic information')" :column="2" border>
-                    <el-descriptions-item :label="t('Id')">{{ xaTable.form.extend!.info.id }}</el-descriptions-item>
-                    <el-descriptions-item :label="t('system.roles.Role name')">{{ xaTable.form.extend!.info.name }}</el-descriptions-item>
-                    <el-descriptions-item :label="t('system.roles.Role code')">{{ xaTable.form.extend!.info.code }}</el-descriptions-item>
-                    <el-descriptions-item :label="t('State')">{{ xaTable.form.extend!.info.status }}</el-descriptions-item>
-                </el-descriptions>
-                <el-descriptions :title="t('system.roles.Permission list')" :column="2" border style="margin-top: 20px" />
-                <el-table :data="xaTable.form.extend!.info.permissions" style="width: 100%">
-                    <el-table-column prop="code" :label="t('system.permissions.Code')" />
-                    <el-table-column prop="title" :label="t('system.permissions.Title')" />
-                </el-table>
-            </div>
-        </el-scrollbar>
-    </el-dialog>
 </template>
 
 <script setup lang="ts">

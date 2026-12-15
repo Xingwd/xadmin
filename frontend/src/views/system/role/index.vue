@@ -16,7 +16,6 @@
 </template>
 
 <script setup lang="ts">
-import { cloneDeep } from 'lodash-es'
 import { provide, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PopupForm from './popupForm.vue'
@@ -32,22 +31,7 @@ defineOptions({
 
 const formRef = ref()
 const { t } = useI18n()
-let optButtons: OptButton[] = [
-    {
-        render: 'tipButton',
-        name: 'info',
-        title: 'Info',
-        text: '',
-        type: 'info',
-        icon: 'fa fa-search-plus',
-        class: 'table-row-info',
-        disabledTip: false,
-        click: (row: TableRow) => {
-            infoButtonClick(row)
-        },
-    },
-]
-optButtons = optButtons.concat(defaultOptButtons(['edit', 'delete']))
+const optButtons = defaultOptButtons(['edit', 'delete'])
 
 const xaTable = new XaTableClass(
     {
@@ -105,10 +89,6 @@ const xaTable = new XaTableClass(
         },
     },
     {
-        onTableDblclick: ({ row }) => {
-            infoButtonClick(row)
-            return false
-        },
         // 提交前
         onSubmit: () => {
             const items = xaTable.form.items!
@@ -132,15 +112,6 @@ const xaTable = new XaTableClass(
         },
     }
 )
-
-/** 点击查看详情按钮响应 */
-const infoButtonClick = (row: TableRow) => {
-    if (!row) return
-    // 数据来自表格数据,未重新请求api,深克隆,不然可能会影响表格
-    let rowClone = cloneDeep(row)
-    xaTable.form.extend!.info = rowClone
-    xaTable.form.operate = 'Info'
-}
 
 /**
  * 保存角色属性，再单独替换权限集合

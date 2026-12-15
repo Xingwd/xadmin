@@ -54,8 +54,6 @@
 
 [![System Role](img/system-role.png)](https://github.com/Xingwd/xadmin)
 
-[![System Role Info](img/system-role-info.png)](https://github.com/Xingwd/xadmin)
-
 [![System Role Create](img/system-role-create.png)](https://github.com/Xingwd/xadmin)
 
 [![System Role Edit](img/system-role-edit.png)](https://github.com/Xingwd/xadmin)

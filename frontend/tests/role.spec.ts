@@ -44,6 +44,10 @@ test.describe('Role Management', () => {
         await expect(page.locator('.xa-data-table')).toContainText(newName)
     })
 
+    test('should not show view details action', async ({ page }) => {
+        await expect(page.locator('.table-row-info')).toHaveCount(0)
+    })
+
     test('should search roles', async ({ page }) => {
         const rolePage = new RolePage(page)
 

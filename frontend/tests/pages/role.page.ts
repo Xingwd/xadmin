@@ -13,7 +13,6 @@ export class RolePage {
     readonly cancelButton: Locator
     readonly table: Locator
     readonly tableRows: Locator
-    readonly infoButton: Locator
 
     constructor(page: Page) {
         this.page = page
@@ -28,7 +27,6 @@ export class RolePage {
         this.cancelButton = page.locator('.xa-operate-dialog .el-dialog__footer .el-button:not(.el-button--primary)')
         this.table = page.locator('.xa-data-table')
         this.tableRows = page.locator('.xa-data-table .el-table__row')
-        this.infoButton = page.locator('.table-row-info')
     }
 
     async goto() {
@@ -65,12 +63,6 @@ export class RolePage {
         await this.tableRows.first().click()
         await this.deleteButton.click()
         await this.page.locator('.el-popconfirm__action .el-button--danger').click()
-    }
-
-    async viewInfo() {
-        await this.tableRows.first().locator('.table-row-info').click()
-        await expect(this.dialog).toBeVisible()
-        await expect(this.dialogTitle).toContainText('查看详情')
     }
 
     async search(query: string) {
