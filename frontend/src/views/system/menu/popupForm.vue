@@ -55,6 +55,7 @@
                         :input-attr="{
                             border: true,
                             content: {
+                                dir: t('system.menus.type dir'),
                                 tab: t('system.menus.type tab'),
                                 iframe: t('system.menus.type iframe'),
                                 link: t('system.menus.type link'),
@@ -67,7 +68,7 @@
                     <el-form-item v-if="xaTable.form.items!.menu_item_type == 'tab'" :label="t('system.menus.Component')">
                         <el-input v-model="xaTable.form.items!.component" :placeholder="t('system.menus.Component placeholder')"></el-input>
                     </el-form-item>
-                    <el-form-item v-if="xaTable.form.items!.menu_item_type != 'tab'" prop="url" :label="t('system.menus.Url')">
+                    <el-form-item v-if="['iframe', 'link'].includes(xaTable.form.items!.menu_item_type)" prop="url" :label="t('system.menus.Url')">
                         <el-input v-model="xaTable.form.items!.url" :placeholder="t('system.menus.Url placeholder')"></el-input>
                     </el-form-item>
                     <FormItem

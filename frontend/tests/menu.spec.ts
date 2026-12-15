@@ -27,6 +27,17 @@ test.describe('Menu Management', () => {
         await expect(page.locator('.xa-data-table')).toContainText(code)
     })
 
+    test('should offer directory as a menu type', async ({ page }) => {
+        const menuPage = new MenuPage(page)
+        await menuPage.addButton.click()
+        await expect(menuPage.dialog).toBeVisible()
+
+        // 目录类型可选，且默认选中目录时不显示链接地址
+        await expect(menuPage.dialog.getByText('目录', { exact: true })).toBeVisible()
+        await expect(menuPage.dialog.getByText('选项卡', { exact: true })).toBeVisible()
+        await expect(menuPage.dialog).not.toContainText('链接地址')
+    })
+
     test('should refresh menu table', async ({ page }) => {
         const menuPage = new MenuPage(page)
 
