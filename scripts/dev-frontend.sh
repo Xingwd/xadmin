@@ -5,4 +5,4 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 mkdir -p "$ROOT/.dev-logs"
 cd "$ROOT/frontend"
-bun run dev -- --host "${VITE_HOST:-::}" 2>&1 | tee "$ROOT/.dev-logs/frontend.log"
+bun run dev 2>&1 | tee "$ROOT/.dev-logs/frontend.log"
