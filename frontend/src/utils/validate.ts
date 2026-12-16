@@ -1,11 +1,10 @@
-import type { RuleType } from 'async-validator'
 import type { FormItemRule } from 'element-plus'
 import { i18n } from '/@/lang'
 
 /**
  * 手机号码验证
  */
-export function validatorMobile(rule: any, mobile: string | number, callback: Function) {
+export function validatorMobile(_rule: any, mobile: string | number, callback: Function) {
     // 允许空值，若需必填请添加多验证规则
     if (!mobile) {
         return callback()
@@ -19,7 +18,7 @@ export function validatorMobile(rule: any, mobile: string | number, callback: Fu
 /**
  * 身份证号验证
  */
-export function validatorIdNumber(rule: any, idNumber: string | number, callback: Function) {
+export function validatorIdNumber(_rule: any, idNumber: string | number, callback: Function) {
     if (!idNumber) {
         return callback()
     }
@@ -32,7 +31,7 @@ export function validatorIdNumber(rule: any, idNumber: string | number, callback
 /**
  * 账户名验证
  */
-export function validatorAccount(rule: any, val: string, callback: Function) {
+export function validatorAccount(_rule: any, val: string, callback: Function) {
     if (!val) {
         return callback()
     }
@@ -48,7 +47,7 @@ export function validatorAccount(rule: any, val: string, callback: Function) {
 export function regularPassword(val: string) {
     return /^(?!.*[&<>"'\n\r]).{8,40}$/.test(val)
 }
-export function validatorPassword(rule: any, val: string, callback: Function) {
+export function validatorPassword(_rule: any, val: string, callback: Function) {
     if (!val) {
         return callback()
     }
@@ -64,7 +63,7 @@ export function validatorPassword(rule: any, val: string, callback: Function) {
 export function regularVarName(val: string) {
     return /^([^\x00-\xff]|[a-zA-Z_$])([^\x00-\xff]|[a-zA-Z0-9_$])*$/.test(val)
 }
-export function validatorVarName(rule: any, val: string, callback: Function) {
+export function validatorVarName(_rule: any, val: string, callback: Function) {
     if (!val) {
         return callback()
     }
@@ -74,7 +73,7 @@ export function validatorVarName(rule: any, val: string, callback: Function) {
     return callback()
 }
 
-export function validatorEditorRequired(rule: any, val: string, callback: Function) {
+export function validatorEditorRequired(_rule: any, val: string, callback: Function) {
     if (!val || val == '<p><br></p>') {
         return callback(new Error(i18n.global.t('validate.Content cannot be empty')))
     }
@@ -142,7 +141,7 @@ export function buildValidatorData({ name, message, title, trigger = 'blur' }: b
     const validatorType = ['number', 'integer', 'float', 'date', 'url', 'email']
     if (validatorType.includes(name)) {
         return {
-            type: name as RuleType,
+            type: name as FormItemRule['type'],
             message: message ? message : i18n.global.t('Please enter the correct field', { field: title }),
             trigger: trigger,
         }

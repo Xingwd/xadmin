@@ -13,7 +13,7 @@ const router = createRouter({
     routes: staticRoutes,
 })
 
-router.beforeEach((to, from, next) => {
+router.beforeEach((to, _from, next) => {
     NProgress.configure({ showSpinner: false })
     NProgress.start()
     if (!window.existLoading) {

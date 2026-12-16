@@ -192,8 +192,8 @@ export default class XaTable {
      * @param row 行数据
      * @param column 列上下文数据
      */
-    onTableDblclick = (row: TableRow, column: TableColumnCtx<TableRow>) => {
-        if (!this.table.dblClickNotEditColumn!.includes('all') && !this.table.dblClickNotEditColumn!.includes(column.property)) {
+    onTableDblclick = (row: TableRow, column: TableColumnCtx<TableRow> | null) => {
+        if (!this.table.dblClickNotEditColumn!.includes('all') && !this.table.dblClickNotEditColumn!.includes(column?.property)) {
             if (this.runBefore('onTableDblclick', { row, column }) === false) return
             this.toggleForm('Edit', [row])
             this.runAfter('onTableDblclick', { row, column })

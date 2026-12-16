@@ -6,10 +6,10 @@
     "scripts": {
         "dev": "vite",
         "dev-in-container": "vite --host 0.0.0.0",
-        "build": "tsc -p tsconfig.build.json && vite build",
+        "build": "bun run typecheck && vite build",
         "lint": "eslint --fix .",
         "format": "bunx prettier --write .",
-        "typecheck": "vue-tsc --noEmit",
+        "typecheck": "vue-tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit",
         "preview": "vite preview",
         "generate-client": "openapi-ts",
         "test": "bunx playwright test",

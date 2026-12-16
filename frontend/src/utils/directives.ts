@@ -65,7 +65,7 @@ function blurDirective(app: App) {
  */
 function zoomDirective(app: App) {
     app.directive('zoom', {
-        mounted(el, binding) {
+        mounted(_el, binding) {
             if (!binding.value) return false
             const zoomDomBindData = isString(binding.value) ? [binding.value, '.el-dialog__body', false, true] : binding.value
             zoomDomBindData[1] = zoomDomBindData[1] ? zoomDomBindData[1] : '.el-dialog__body'
@@ -126,7 +126,7 @@ interface downReturn {
 }
 function dragDirective(app: App) {
     app.directive('drag', {
-        mounted(el, binding) {
+        mounted(_el, binding) {
             if (!binding.value) return false
 
             const dragDom = document.querySelector(binding.value[0]) as HTMLElement
