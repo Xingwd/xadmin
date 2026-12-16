@@ -12,11 +12,9 @@ repos:
       - id: end-of-file-fixer
         exclude: |
             (?x)^(
-                frontend/src/client/.*|
                 backend/app/email-templates/.*
             )$
       - id: trailing-whitespace
-        exclude: ^frontend/src/client/.*
   - repo: https://github.com/crate-ci/typos
     rev: 276087d9a4f06398b3e04825487805e2d7375888 # frozen: v1.52.2
     hooks:
@@ -24,9 +22,9 @@ repos:
         args: [--force-exclude]
   - repo: local
     hooks:
-      - id: local-biome-check
-        name: biome check
-        entry: npm run lint
+      - id: local-eslint-check
+        name: eslint check
+        entry: bun run lint
         pass_filenames: false
         language: system
         types: [text]
@@ -58,20 +56,6 @@ repos:
         entry: uv run ty check backend/app
         require_serial: true
         language: unsupported
-        pass_filenames: false
-
-      - id: generate-frontend-sdk
-        name: Generate Frontend SDK
-        entry: bash ./scripts/generate-client.sh
-        pass_filenames: false
-        language: unsupported
-        files: ^backend/app/.*\.py$|^backend/pyproject\.toml$|^uv\.lock$|^frontend/openapi-ts\.config\.ts$|^scripts/generate-client\.sh$
-
-      - id: add-release-date
-        language: unsupported
-        name: add date to latest release header
-        entry: uv run python scripts/add_latest_release_date.py
-        files: ^release-notes\.md$
         pass_filenames: false
 
       - id: zizmor

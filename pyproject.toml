@@ -16,8 +16,9 @@ extend-exclude = [
     "backend/coverage/",
     "backend/htmlcov/",
     "backend/app/frontend/",
-    "frontend/dist/",
-    "frontend/public/assets/images/",
+    "frontend/.nuxt/",
+    "frontend/.output/",
+    "frontend/public/",
 ]
 
 [tool.typos.default]

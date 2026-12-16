@@ -1,71 +1,48 @@
-# Full Stack FastAPI Template
+# XAdmin
 
-[![Test Docker Compose](../../actions/workflows/test-docker-compose.yml/badge.svg)](../../actions/workflows/test-docker-compose.yml)
-[![Test Backend](../../actions/workflows/test-backend.yml/badge.svg)](../../actions/workflows/test-backend.yml)
+XAdmin is a full-stack admin app. The backend is FastAPI + SQLModel + PostgreSQL; the frontend is a Nuxt 4 single-page app (`ssr: false`) served same-origin by the backend.
 
-## Technology Stack and Features
+This repository is a rebuild on top of [`fastapi/full-stack-fastapi-template`](https://github.com/fastapi/full-stack-fastapi-template) pinned at `a79cf1c`. The upstream baseline and every intentional divergence are recorded in [UPSTREAM.md](./UPSTREAM.md).
+
+## Technology Stack
 
 - ⚡ [**FastAPI**](https://fastapi.tiangolo.com) for the Python backend API.
-  - 🧰 [SQLModel](https://sqlmodel.tiangolo.com) for the Python SQL database interactions (ORM).
-  - 🔍 [Pydantic](https://docs.pydantic.dev), used by FastAPI, for the data validation and settings management.
+  - 🧰 [SQLModel](https://sqlmodel.tiangolo.com) for the ORM.
+  - 🔍 [Pydantic](https://docs.pydantic.dev) for data validation and settings.
   - 💾 [PostgreSQL](https://www.postgresql.org) as the SQL database.
-- 🚀 [React](https://react.dev) for the frontend.
-  - 🧩 Built into the backend application and served by FastAPI on the same domain as the API.
-  - 💃 Using TypeScript, hooks, [Vite](https://vitejs.dev), and other parts of a modern frontend stack.
-  - 🎨 [Tailwind CSS](https://tailwindcss.com) and [shadcn/ui](https://ui.shadcn.com) for the frontend components.
-  - 🤖 An automatically generated frontend client.
-  - 🧪 [Playwright](https://playwright.dev) for end-to-end testing.
-  - 🦇 Dark mode support.
-- ☁️ [FastAPI Cloud](https://fastapicloud.com) for deployment.
+- 🚀 [Nuxt 4](https://nuxt.com) + [Nuxt UI 4](https://ui.nuxt.com) for the frontend.
+  - 🧩 Built as a static SPA and served by FastAPI on the same origin as the API.
+  - 🌐 `@nuxtjs/i18n` with `zh-cn` + `en`.
+  - 🎨 [Tailwind CSS](https://tailwindcss.com), TypeScript, Zod.
 - 🐋 [Docker Compose](https://www.docker.com) for local services and self-hosted deployment.
   - 📞 [Traefik](https://traefik.io) as a reverse proxy with automatic HTTPS.
-- 🔒 Secure password hashing by default.
-- 🔑 JWT (JSON Web Token) authentication.
-- 📫 Email-based password recovery.
-- ✉️ [React Email](https://react.email) for email templates.
+- 🔒 Secure password hashing, JWT authentication, email-based password recovery.
 - 📬 [Mailpit](https://mailpit.axllent.org) for local email testing during development.
 - ✅ Tests with [Pytest](https://pytest.org).
-- 🏭 CI (continuous integration) and CD (continuous deployment) based on GitHub Actions.
 
-### Dashboard Login
+> **Current state:** the backend is the upstream baseline with the demo Items CRUD removed; RBAC and the six system modules are still to be rebuilt. The frontend is an empty Nuxt skeleton with no business pages yet. See the rebuild spec for the remaining work.
 
-![Dashboard login screenshot](img/login.png)
+## Development
 
-### Dashboard - Admin
+Start the database, then run the backend and frontend dev servers:
 
-![Admin dashboard screenshot](img/dashboard.png)
+```bash
+docker compose up -d db
+bun run dev:backend   # http://localhost:8000
+bun run dev:frontend  # http://localhost:3000
+```
 
-### Dashboard - Items
+Or run the whole stack in Docker Compose:
 
-![Items dashboard screenshot](img/dashboard-items.png)
+```bash
+docker compose watch
+```
 
-### Dashboard - Dark Mode
-
-![Dark mode dashboard screenshot](img/dashboard-dark.png)
-
-### React Email Templates
-
-![Email templates screenshot](img/react-email.png)
-
-### Mailpit - Local Email Testing
-
-![Mailpit screenshot](img/mailpit.png)
-
-### Interactive API Documentation
-
-![API docs](img/docs.png)
-
-## How to Use It
-
-Click the **Use this template** button at the top of this page to create a new repository.
+General development docs: [development.md](./development.md).
 
 ## Backend Development
 
 Backend docs: [backend/README.md](./backend/README.md).
-
-## Frontend Development
-
-Frontend docs: [frontend/README.md](./frontend/README.md).
 
 ## Deployment
 
@@ -73,16 +50,6 @@ FastAPI Cloud deployment: [deployment.md](./deployment.md).
 
 Self-hosted deployment with Docker Compose: [deployment-docker-compose.md](./deployment-docker-compose.md).
 
-## Development
-
-General development docs: [development.md](./development.md).
-
-This includes the local FastAPI and Vite workflow, Docker Compose services, `.env` configuration, and more.
-
-## Release Notes
-
-Check the file [release-notes.md](./release-notes.md).
-
 ## License
 
-The Full Stack FastAPI Template is licensed under the terms of the MIT license.
+MIT. The upstream template is licensed under the terms of the MIT license.

@@ -1,6 +1,9 @@
 .vscode/*
 !.vscode/extensions.json
 node_modules/
+frontend/.nuxt/
+frontend/.output/
+frontend/.data/
 backend/app/frontend/
 /test-results/
 /playwright-report/

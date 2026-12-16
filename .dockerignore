@@ -2,9 +2,9 @@
 **/__pycache__
 **/.venv
 backend/htmlcov
-frontend/blob-report
-frontend/dist
+frontend/.nuxt
+frontend/.output
+frontend/.data
 frontend/node_modules
-frontend/playwright-report
 frontend/test-results
 node_modules
