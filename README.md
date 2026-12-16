@@ -1,123 +1,88 @@
-# XAdmin
+# Full Stack FastAPI Template
 
-项目框架及后端基于 [Full Stack FastAPI Template](https://github.com/fastapi/full-stack-fastapi-template) 二次开发。
+[![Test Docker Compose](../../actions/workflows/test-docker-compose.yml/badge.svg)](../../actions/workflows/test-docker-compose.yml)
+[![Test Backend](../../actions/workflows/test-backend.yml/badge.svg)](../../actions/workflows/test-backend.yml)
 
-前端基于 [BuildAdmin](https://github.com/build-admin/buildadmin) 二次开发。
+## Technology Stack and Features
 
-## 技术栈和特性
+- ⚡ [**FastAPI**](https://fastapi.tiangolo.com) for the Python backend API.
+  - 🧰 [SQLModel](https://sqlmodel.tiangolo.com) for the Python SQL database interactions (ORM).
+  - 🔍 [Pydantic](https://docs.pydantic.dev), used by FastAPI, for the data validation and settings management.
+  - 💾 [PostgreSQL](https://www.postgresql.org) as the SQL database.
+- 🚀 [React](https://react.dev) for the frontend.
+  - 🧩 Built into the backend application and served by FastAPI on the same domain as the API.
+  - 💃 Using TypeScript, hooks, [Vite](https://vitejs.dev), and other parts of a modern frontend stack.
+  - 🎨 [Tailwind CSS](https://tailwindcss.com) and [shadcn/ui](https://ui.shadcn.com) for the frontend components.
+  - 🤖 An automatically generated frontend client.
+  - 🧪 [Playwright](https://playwright.dev) for end-to-end testing.
+  - 🦇 Dark mode support.
+- ☁️ [FastAPI Cloud](https://fastapicloud.com) for deployment.
+- 🐋 [Docker Compose](https://www.docker.com) for local services and self-hosted deployment.
+  - 📞 [Traefik](https://traefik.io) as a reverse proxy with automatic HTTPS.
+- 🔒 Secure password hashing by default.
+- 🔑 JWT (JSON Web Token) authentication.
+- 📫 Email-based password recovery.
+- ✉️ [React Email](https://react.email) for email templates.
+- 📬 [Mailpit](https://mailpit.axllent.org) for local email testing during development.
+- ✅ Tests with [Pytest](https://pytest.org).
+- 🏭 CI (continuous integration) and CD (continuous deployment) based on GitHub Actions.
 
-- ⚡ [**FastAPI**](https://fastapi.tiangolo.com) 用于Python后端API。
-  - 🧰 [SQLModel](https://sqlmodel.tiangolo.com) 用于Python和SQL数据库的集成（ORM）。
-  - 🔍 [Pydantic](https://docs.pydantic.dev) FastAPI的依赖项之一，用于数据验证和配置管理。
-  - 💾 [PostgreSQL](https://www.postgresql.org) 作为SQL数据库。
-- 🚀 [Vue](https://vuejs.org) 用于前端。
-  - 💃 使用了TypeScript、Vite和其他一些现代化的前端技术栈。
-  - 🎨 [Element Plus](https://element-plus.org) 用于前端组件。
-  - 📊 [AntV](https://antv.antgroup.com) 用于可视化组件。
-  - 🤖 一个自动化生成的前端客户端。
-  - 🧪 [Playwright](https://playwright.dev) 端到端测试。
-  - 🦇 支持暗黑主题（Dark mode）。
-- 🐋 [Docker Compose](https://www.docker.com) 用于开发环境和生产环境。
-- 🔒 默认使用密码哈希来保证安全。
-- 🔑 JWT (JSON Web Token) 令牌和 Oauth2 用于权限验证。
-- ✅ 单元测试用了 [Pytest](https://pytest.org)。
-- 📞 [Traefik](https://traefik.io) 用于反向代理和负载均衡。
-- 🚢 基于 Docker Compose 的部署说明，包含前端 Traefik 反向代理的配置方法，通过该代理实现 HTTPS 证书自动申领与管理。
+### Dashboard Login
 
-### 登录页
+![Dashboard login screenshot](img/login.png)
 
-[![Login Page](img/login.png)](https://github.com/Xingwd/xadmin)
+### Dashboard - Admin
 
-### 主页
+![Admin dashboard screenshot](img/dashboard.png)
 
-[![Home Page](img/home.png)](https://github.com/Xingwd/xadmin)
+### Dashboard - Items
 
-[![Home Page Dark](img/home-dark.png)](https://github.com/Xingwd/xadmin)
+![Items dashboard screenshot](img/dashboard-items.png)
 
-### 布局配置
+### Dashboard - Dark Mode
 
-[![Layout Setting](img/layout-setting.png)](https://github.com/Xingwd/xadmin)
+![Dark mode dashboard screenshot](img/dashboard-dark.png)
 
-### 常规管理 - 个人信息
+### React Email Templates
 
-[![Routine UserInfo Page](img/routine-userInfo.png)](https://github.com/Xingwd/xadmin)
+![Email templates screenshot](img/react-email.png)
 
-### 系统管理 - 菜单与权限管理
+### Mailpit - Local Email Testing
 
-[![System Menu](img/system-menu.png)](https://github.com/Xingwd/xadmin)
+![Mailpit screenshot](img/mailpit.png)
 
-[![System Menu Create](img/system-menu-create.png)](https://github.com/Xingwd/xadmin)
+### Interactive API Documentation
 
-[![System Permission](img/system-permission.png)](https://github.com/Xingwd/xadmin)
+![API docs](img/docs.png)
 
-### 系统管理 - 角色管理
+## How to Use It
 
-[![System Role](img/system-role.png)](https://github.com/Xingwd/xadmin)
+Click the **Use this template** button at the top of this page to create a new repository.
 
-[![System Role Create](img/system-role-create.png)](https://github.com/Xingwd/xadmin)
+## Backend Development
 
-[![System Role Edit](img/system-role-edit.png)](https://github.com/Xingwd/xadmin)
+Backend docs: [backend/README.md](./backend/README.md).
 
-### 系统管理 - 用户管理
+## Frontend Development
 
-[![System User](img/system-user.png)](https://github.com/Xingwd/xadmin)
+Frontend docs: [frontend/README.md](./frontend/README.md).
 
-[![System User Create](img/system-user-create.png)](https://github.com/Xingwd/xadmin)
+## Deployment
 
-[![System User Edit](img/system-user-edit.png)](https://github.com/Xingwd/xadmin)
+FastAPI Cloud deployment: [deployment.md](./deployment.md).
 
-### 系统管理 - 操作日志
+Self-hosted deployment with Docker Compose: [deployment-docker-compose.md](./deployment-docker-compose.md).
 
-[![System Operation Log](img/system-operation-log.png)](https://github.com/Xingwd/xadmin)
+## Development
 
-### 交互式 API 文档
+General development docs: [development.md](./development.md).
 
-[![API docs](img/api-docs.png)](https://github.com/Xingwd/xadmin)
+This includes the local FastAPI and Vite workflow, Docker Compose services, `.env` configuration, and more.
 
-### 配置
+## Release Notes
 
-你可以更新 `.env` 文件中的配置，以自定义你的配置。
-
-在部署之前，请确保至少更改以下值：
-
-- `SECRET_KEY`
-- `FIRST_SUPERUSER_PASSWORD`
-- `POSTGRES_PASSWORD`
-
-你可以（并且应该）以环境变量的形式传递这些机密内容。
-
-阅读 [deployment.md](./deployment.md) 文档以了解更多详细信息。
-
-### 生成 Secret Keys
-
-`.env` 文件中的一些环境变量的默认值为 `changethis`。
-
-你必须用一个密钥来更改它们，要生成密钥，你可以运行以下命令：
-
-```bash
-python -c "import secrets; print(secrets.token_urlsafe(32))"
-```
-
-复制内容并将其用作密码/密钥。然后再次运行以生成另一个安全密钥。
-
-## 后端开发
-
-后端文档：[backend/README.md](./backend/README.md).
-
-## 前端开发
-
-前端文档：[frontend/README.md](./frontend/README.md).
-
-## 通用开发
-
-通用开发文档：[development.md](./development.md).
-
-这包括使用 Docker Compose、自定义本地域、`.env` 配置等。
-
-## 部署
-
-部署文档：[deployment.md](./deployment.md).
+Check the file [release-notes.md](./release-notes.md).
 
 ## License
 
-XAdmin 依据 MIT license 获得授权。
+The Full Stack FastAPI Template is licensed under the terms of the MIT license.

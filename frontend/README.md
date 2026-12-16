@@ -1,154 +1,123 @@
-# 前端
+# FastAPI Project - Frontend
 
-前端使用 [Vite](https://vitejs.dev/)、[Vue](https://vuejs.org)、[Vue Router](https://router.vuejs.org/)、[TypeScript](https://www.typescriptlang.org/)、[Pinia](https://pinia.vuejs.org/)、[Pinia Colada](https://pinia-colada.esm.dev/) 和 [Element Plus](https://element-plus.org) 构建。
+The frontend is built with [Vite](https://vitejs.dev/), [React](https://react.dev/), [TypeScript](https://www.typescriptlang.org/), [TanStack Query](https://tanstack.com/query), [TanStack Router](https://tanstack.com/router), [Tailwind CSS](https://tailwindcss.com/), and [shadcn/ui](https://ui.shadcn.com/).
 
-## 开发前提
+## Requirements
 
-- [Bun](https://bun.sh/) (推荐) 或 [Node.js](https://nodejs.org/)
+- [Bun](https://bun.sh/)
 
-## 快速开始
+## Quick Start
 
-进入frontend目录，执行：
+From the project root, install the dependencies and start the frontend development server:
 
 ```bash
 bun install
 bun run dev
 ```
 
-- 然后在浏览器打开 <http://localhost:5173/>。
+Then open <http://localhost:5173/> in your browser.
 
-请注意，此实时服务器并非在 Docker 中运行，它用于本地环境开发，这是推荐的工作流程。一旦你对前端满意，可以构建前端 Docker 镜像并启动它，以便在类似生产环境中进行测试。但是，每次更改都构建镜像不如使用具有实时重新加载功能的本地开发服务器高效。
+Run `uv run bash scripts/prestart.sh` and `uv run fastapi dev` from the `backend` directory, with PostgreSQL running in Docker Compose. See [../development.md](../development.md) for the complete setup.
 
-检查文件 `package.json` 以查看其他可用选项。
+To serve the frontend with FastAPI, run `bun run build` from the `frontend` directory and open `http://localhost:8000`.
 
-### 使用容器环境开发
+Check `frontend/package.json` to see the other available commands.
 
-使用 Docker Compose 启动本地堆栈：
+## Removing the Frontend
 
-```bash
-docker compose watch
-```
+If you are developing an API-only app and want to remove the frontend, you can do it easily:
 
-请注意，此模式通过`vite --host 0.0.0.0`启动前端开发环境，请确保你知晓风险。
+- Remove the `./frontend` directory.
 
-### 国际化语言包
+- In the `backend/app/main.py` file, remove the `app.frontend()` call.
 
-支持按需加载语言包，配置方式有两种：
+- In the `backend/Dockerfile` file, remove the frontend build stage and the `COPY --from=frontend-build` instruction.
 
-- 在 `./frontend/src/lang/zh-cn/` 和 `./frontend/src/lang/en/` 等语言包目录下按照路由path或name创建对应的语言包文件。例如：路由path是 `/system/rules`，则需要创建 `./frontend/src/lang/zh-cn/system/rules.ts` 和 `./frontend/src/lang/en/system/rules.ts` 等语言包。
+- In the `compose.override.yml` file, remove the `playwright` service.
 
-- 在 `./frontend/src/lang/autoload.ts` 文件中配置路由path和语言包列表的映射关系：
+- In the `.github/workflows/deploy.yml` file, remove the **Set up Bun**, **Install frontend dependencies**, and **Build frontend** steps.
 
-```typescript
-{
-    '/system/operation-logs': ['./${lang}/system/operationLogs.ts'],
-    '/routine/user-info': ['./${lang}/routine/userInfo.ts', './${lang}/system/users.ts'],
-}
-```
+- In the `.fastapicloudignore` file, remove the `!backend/app/frontend/` entry.
 
-### 移除前端
+Done, you now have an API-only app. 🤓
 
-如果你正在开发一个仅提供 API 的应用程序并且想要移除前端，你可以很容易地做到：
+## Generate Client
 
-- 删除 `./frontend` 目录。
+### Automatically
 
-- 在 `compose.yml` 文件，删除整个 `frontend` 服务/部分。
-
-- 在 `compose.override.yml` 文件，删除整个 `frontend` 服务/部分。
-
-完成后，你拥有了一个没有前端（仅 API）的应用程序。🤓
-
----
-
-如果你愿意，你也可以从以下位置删除 `FRONTEND` 环境变量：
-
-- `.env`
-- `./scripts/*.sh`
-
-但这只是为了清理它们，留下它们也不会有任何影响。
-
-## 生成客户端
-
-### 自动
-
-- 激活后端虚拟环境。
-- 从项目顶级目录运行以下脚本：
+- From the project root, run the script:
 
 ```bash
 bash ./scripts/generate-client.sh
 ```
 
-- 提交更改。
+- Commit the changes.
 
-### 手动
+### Manually
 
-- 启动 Docker Compose 堆栈。
+- Make sure the backend is running.
 
-- 从 `http://localhost/api/v1/openapi.json` 下载 OpenAPI JSON 文件，并将其复制到 `frontend` 目录下的新文件 `openapi.json` 中。
+- Download the OpenAPI JSON file from `http://localhost:8000/api/v1/openapi.json` and copy it to a new file `openapi.json` at the root of the `frontend` directory.
 
-- 生成前端客户端，请运行：
+- To generate the frontend client, run:
 
 ```bash
 bun run generate-client
 ```
 
-- 提交更改。
+- Commit the changes.
 
-请注意，每次后端发生更改（更改 OpenAPI schema）时，你都应该再次执行这些步骤以更新前端客户端。
+Regenerate the client whenever backend changes affect the OpenAPI schema.
 
-## 使用远程 API
+## Using a Remote API
 
-如果您想使用远程 API，可以将环境变量 `VITE_API_URL` 设置为远程 API 的 URL。例如，您可以在 `frontend/.env` 文件中进行设置：
+By default, the built frontend uses the same origin as the FastAPI app. If you want to use a remote API while running the Vite development server, you can set the environment variable `VITE_API_URL` to the URL of the remote API. For example, you can set it in the `frontend/.env` file:
 
 ```env
-VITE_API_URL=https://api.my-domain.example.com
+VITE_API_URL=https://my-domain.example.com
 ```
 
-然后，当你运行前端时，它将把那个 URL 作为 API 的基础 URL。
+Then, when you run the frontend, it will use that URL as the base URL for the API.
 
-## 代码结构
+## Code Structure
 
-前端代码结构如下：
+The frontend code is structured as follows:
 
-- `frontend/src` - 主要的前端代码。
-- `frontend/src/assets` - 静态资源。
-- `frontend/src/client` - 生成的 OpenAPI 客户端。
-- `frontend/src/components` - 前端的各种组件。
-- `frontend/src/lang` - 国际化语言包。
-- `frontend/src/layouts` - 布局及相关组件。
-- `frontend/src/router` - 路由。
-- `frontend/src/stores` - 状态存储。
-- `frontend/src/styles` - 样式风格。
-- `frontend/src/utils` - 工具。
-- `frontend/src/views` - 页面视图。
-- `frontend/types` - 全局类型。
+- `frontend/src` - The main frontend code.
+- `frontend/public` - Static assets.
+- `frontend/src/client` - The generated OpenAPI client.
+- `frontend/src/components` - The components of the frontend, including the shadcn/ui components in `frontend/src/components/ui`.
+- `frontend/src/hooks` - Custom hooks.
+- `frontend/src/lib` - Shared frontend utilities.
+- `frontend/src/routes` - The frontend routes and pages.
 
-## 使用Playwright进行端到端测试
+## End-to-End Testing with Playwright
 
-前端项目内置了基于 Playwright 编写的初步端到端测试。执行测试前，需先启动 Docker Compose 整套服务环境，使用下述命令启动服务集群：
+The frontend includes initial end-to-end tests using Playwright. To run the tests, you need to have the Docker Compose stack running. Start the stack with the following command:
 
 ```bash
+docker compose run --rm backend bash scripts/prestart.sh
 docker compose up -d --wait backend
 ```
 
-之后，你可以在项目根目录，通过下面的命令执行测试：
+Then, you can run the tests with the following command:
 
 ```bash
-bun run test
+bunx playwright test
 ```
 
-你也可以通过 UI 可视化模式运行测试，实时查看浏览器运行画面并与其交互。
+You can also run your tests in UI mode to see the browser and interact with it running:
 
 ```bash
-bun run test:ui
+bunx playwright test --ui
 ```
 
-如需停止并移除 Docker Compose 服务集群并清理测试过程中生成的数据，执行以下命令：
+To stop and remove the Docker Compose stack and clean the data created in tests, use the following command:
 
 ```bash
 docker compose down -v
 ```
 
-如需更新测试用例，进入测试目录，按需修改现有测试文件或新增测试文件。
+To update the tests, navigate to the tests directory and modify the existing test files or add new ones as needed.
 
-如需了解更多编写与运行 Playwright 测试的相关内容，请查阅官方文档：[Playwright documentation](https://playwright.dev/docs/intro)。
+For more information on writing and running Playwright tests, refer to the official [Playwright documentation](https://playwright.dev/docs/intro).

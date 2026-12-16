@@ -1,21 +1,13 @@
-import { test as setup } from '@playwright/test'
-import { firstSuperuser, firstSuperuserPassword } from './config.ts'
-import { LoginPage } from './pages/login.page'
-import { HomePage } from './pages/home.page'
+import { test as setup } from "@playwright/test"
+import { firstSuperuser, firstSuperuserPassword } from "./config.ts"
 
-const authFile = 'playwright/.auth/user.json'
+const authFile = "playwright/.auth/user.json"
 
-setup('authenticate', async ({ page }) => {
-    const loginPage = new LoginPage(page)
-    await loginPage.goto()
-
-    // Fill credentials
-    await loginPage.login(firstSuperuser, firstSuperuserPassword)
-
-    // Wait for redirect to home page
-    const homePage = new HomePage(page)
-    await homePage.expectLoaded()
-
-    // Save auth state
-    await page.context().storageState({ path: authFile })
+setup("authenticate", async ({ page }) => {
+  await page.goto("/login")
+  await page.getByTestId("email-input").fill(firstSuperuser)
+  await page.getByTestId("password-input").fill(firstSuperuserPassword)
+  await page.getByRole("button", { name: "Log In" }).click()
+  await page.waitForURL("/")
+  await page.context().storageState({ path: authFile })
 })

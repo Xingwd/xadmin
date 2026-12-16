@@ -1,263 +1,232 @@
-from collections.abc import Sequence
+import uuid
+from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException
+from sqlmodel import col, delete, func, select
 
-from app.api.common import check_order_params
+from app import crud
 from app.api.deps import (
     CurrentUser,
     SessionDep,
-    build_common_search_params,
-    require_permission,
+    get_current_active_superuser,
 )
-from app.core.audit import audit
-from app.core.authorization import get_user_permissions
 from app.core.config import settings
-from app.core.permissions import PermissionCode
-from app.crud import menu as menu_crud
-from app.crud import role as role_crud
-from app.crud import user as crud
-from app.models import Message
-from app.models.operation_log import OperationLogsPublic
-from app.models.query import CommonSearchParam, OrderParams, PaginationParams
-from app.models.user import (
+from app.core.security import get_password_hash, verify_password
+from app.models import (
+    Item,
+    Message,
+    UpdatePassword,
     User,
     UserCreate,
-    UserHome,
-    UserMePublic,
     UserPublic,
     UserRegister,
-    UserRolesUpdate,
-    UserSource,
     UsersPublic,
     UserUpdate,
     UserUpdateMe,
 )
+from app.utils import generate_new_account_email, send_email
 
-router = APIRouter()
+router = APIRouter(prefix="/users", tags=["users"])
 
 
 @router.get(
     "/",
-    dependencies=[Depends(require_permission(PermissionCode.SYSTEM_USER_READ.value))],
+    dependencies=[Depends(get_current_active_superuser)],
     response_model=UsersPublic,
 )
-def read_users(
-    session: SessionDep,
-    pagination: PaginationParams = Depends(),
-    order: OrderParams = Depends(),
-    quick_search: str = Query(None, description="Quick search"),
-    common_search: Sequence[CommonSearchParam] = Depends(build_common_search_params),
-) -> UsersPublic:
+def read_users(session: SessionDep, skip: int = 0, limit: int = 100) -> Any:
     """
-    Read users
+    Retrieve users.
     """
-    check_order_params(User, order)
 
-    return crud.get_users(
-        session=session,
-        pagination=pagination,
-        order_by=order.order_by or "id",
-        order_direction=order.order_direction,
-        quick_search=quick_search,
-        common_search=common_search,
+    count_statement = select(func.count()).select_from(User)
+    count = session.exec(count_statement).one()
+
+    statement = (
+        select(User).order_by(col(User.created_at).desc()).offset(skip).limit(limit)
     )
+    users = session.exec(statement).all()
+
+    users_public = [UserPublic.model_validate(user) for user in users]
+    return UsersPublic(data=users_public, count=count)
 
 
-@router.get("/home", response_model=UserHome)
-@audit("首页")
-def read_user_home(session: SessionDep, current_user: CurrentUser) -> UserHome:
+@router.post(
+    "/", dependencies=[Depends(get_current_active_superuser)], response_model=UserPublic
+)
+def create_user(*, session: SessionDep, user_in: UserCreate) -> Any:
     """
-    Read current user home data. Authentication only.
+    Create new user.
     """
-    return crud.get_user_home(session=session, user=current_user)
+    user = crud.get_user_by_email(session=session, email=user_in.email)
+    if user:
+        raise HTTPException(
+            status_code=400,
+            detail="The user with this email already exists in the system.",
+        )
+
+    user = crud.create_user(session=session, user_create=user_in)
+    if settings.emails_enabled and user_in.email:
+        email_data = generate_new_account_email(
+            email_to=user_in.email, username=user_in.email, password=user_in.password
+        )
+        send_email(
+            email_to=user_in.email,
+            subject=email_data.subject,
+            html_content=email_data.html_content,
+        )
+    return user
 
 
-@router.get("/operation-logs", response_model=OperationLogsPublic)
-@audit("个人操作日志")
-def read_user_operation_logs(
-    session: SessionDep,
-    current_user: CurrentUser,
-    pagination: PaginationParams = Depends(),
-) -> OperationLogsPublic:
-    """
-    Read current user operation logs. Authentication only.
-    """
-    if current_user.id is None:
-        raise HTTPException(status_code=400, detail="Current user id is missing")
-    return crud.get_user_logs(
-        session=session,
-        pagination=pagination,
-        user_id=current_user.id,
-    )
-
-
-@router.get("/me", response_model=UserMePublic)
-@audit("查看个人信息")
-def read_user_me(session: SessionDep, current_user: CurrentUser) -> UserMePublic:
-    """
-    Read the current user with its effective permissions and menu tree.
-    Authentication only: this is the bootstrap endpoint the frontend needs
-    before it can render anything.
-    """
-    return UserMePublic(
-        **current_user.model_dump(),
-        permissions=get_user_permissions(session=session, user=current_user),
-        menus=menu_crud.get_user_menus(session=session, user=current_user),
-    )
-
-
-@router.patch("/me", response_model=Message)
-@audit("修改个人信息")
+@router.patch("/me", response_model=UserPublic)
 def update_user_me(
-    *,
-    session: SessionDep,
-    user_in: UserUpdateMe,
-    current_user: CurrentUser,
-) -> Message:
+    *, session: SessionDep, user_in: UserUpdateMe, current_user: CurrentUser
+) -> Any:
     """
-    Update own user. Authentication only.
+    Update own user.
     """
-    db_user = session.get(User, current_user.id)
-    if db_user is None:
-        raise HTTPException(status_code=404, detail="User not found")
-    crud.update_user_me(session=session, db_user=db_user, user_update_me=user_in)
-    return Message(message="User updated successfully")
+
+    if user_in.email:
+        existing_user = crud.get_user_by_email(session=session, email=user_in.email)
+        if existing_user and existing_user.id != current_user.id:
+            raise HTTPException(
+                status_code=409, detail="User with this email already exists"
+            )
+    user_data = user_in.model_dump(exclude_unset=True)
+    current_user.sqlmodel_update(user_data)
+    session.add(current_user)
+    session.commit()
+    session.refresh(current_user)
+    return current_user
+
+
+@router.patch("/me/password", response_model=Message)
+def update_password_me(
+    *, session: SessionDep, body: UpdatePassword, current_user: CurrentUser
+) -> Any:
+    """
+    Update own password.
+    """
+    verified, _ = verify_password(body.current_password, current_user.hashed_password)
+    if not verified:
+        raise HTTPException(status_code=400, detail="Incorrect password")
+    if body.current_password == body.new_password:
+        raise HTTPException(
+            status_code=400, detail="New password cannot be the same as the current one"
+        )
+    hashed_password = get_password_hash(body.new_password)
+    current_user.hashed_password = hashed_password
+    session.add(current_user)
+    session.commit()
+    return Message(message="Password updated successfully")
+
+
+@router.get("/me", response_model=UserPublic)
+def read_user_me(current_user: CurrentUser) -> Any:
+    """
+    Get current user.
+    """
+    return current_user
 
 
 @router.delete("/me", response_model=Message)
-@audit("删除个人信息")
-def delete_user_me(session: SessionDep, current_user: CurrentUser) -> Message:
+def delete_user_me(session: SessionDep, current_user: CurrentUser) -> Any:
     """
-    Delete own user. Authentication only.
+    Delete own user.
     """
     if current_user.is_superuser:
         raise HTTPException(
             status_code=403, detail="Super users are not allowed to delete themselves"
         )
-    user = session.get(User, current_user.id)
-    if user is None:
-        raise HTTPException(status_code=404, detail="User not found")
-    crud.delete_user(session=session, user=user)
+    session.delete(current_user)
+    session.commit()
     return Message(message="User deleted successfully")
 
 
-@router.post("/signup", response_model=Message, status_code=201)
-@audit("注册")
-def register_user(session: SessionDep, user_in: UserRegister) -> Message:
+@router.post("/signup", response_model=UserPublic)
+def register_user(session: SessionDep, user_in: UserRegister) -> Any:
     """
     Create new user without the need to be logged in.
     """
-    if not settings.OPEN_REGISTRATION:
-        raise HTTPException(status_code=403, detail="Registration is closed")
-
-    user = crud.get_user_by_username(session=session, username=user_in.username)
+    user = crud.get_user_by_email(session=session, email=user_in.email)
     if user:
         raise HTTPException(
             status_code=400,
-            detail="The user with this username already exists in the system",
+            detail="The user with this email already exists in the system",
         )
-    user_create = UserCreate.model_validate(
-        user_in, update={"source": UserSource.signup}
-    )
-    crud.create_user(session=session, user_create=user_create)
-    return Message(message="User registered successfully")
+    user_create = UserCreate.model_validate(user_in)
+    user = crud.create_user(session=session, user_create=user_create)
+    return user
 
 
-@router.get(
-    "/{id}",
-    dependencies=[Depends(require_permission(PermissionCode.SYSTEM_USER_READ.value))],
-    response_model=UserPublic,
-)
-def read_user_by_id(id: int, session: SessionDep) -> UserPublic:
+@router.get("/{user_id}", response_model=UserPublic)
+def read_user_by_id(
+    user_id: uuid.UUID, session: SessionDep, current_user: CurrentUser
+) -> Any:
     """
-    Read a specific user by id.
+    Get a specific user by id.
     """
-    user = session.get(User, id)
+    user = session.get(User, user_id)
+    if user == current_user:
+        return user
+    if not current_user.is_superuser:
+        raise HTTPException(
+            status_code=403,
+            detail="The user doesn't have enough privileges",
+        )
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
-    return UserPublic.model_validate(user)
+    return user
 
 
-@router.post(
-    "/",
-    dependencies=[Depends(require_permission(PermissionCode.SYSTEM_USER_CREATE.value))],
-    response_model=UserPublic,
-    status_code=201,
-)
-def create_user(*, session: SessionDep, user_in: UserCreate) -> UserPublic:
-    """
-    Create new user.
-    """
-    user = crud.get_user_by_username(session=session, username=user_in.username)
-    if user:
-        raise HTTPException(
-            status_code=409,
-            detail="The user with this username already exists in the system.",
-        )
-    user = crud.create_user(session=session, user_create=user_in)
-    return UserPublic.model_validate(user)
-
-
-@router.put(
-    "/{id}",
-    dependencies=[Depends(require_permission(PermissionCode.SYSTEM_USER_UPDATE.value))],
+@router.patch(
+    "/{user_id}",
+    dependencies=[Depends(get_current_active_superuser)],
     response_model=UserPublic,
 )
-def update_user(*, session: SessionDep, id: int, user_in: UserUpdate) -> UserPublic:
+def update_user(
+    *,
+    session: SessionDep,
+    user_id: uuid.UUID,
+    user_in: UserUpdate,
+) -> Any:
     """
-    Update user attributes. Role membership is managed through /{id}/roles.
+    Update a user.
     """
-    db_user = session.get(User, id)
+
+    db_user = session.get(User, user_id)
     if not db_user:
         raise HTTPException(
             status_code=404,
             detail="The user with this id does not exist in the system",
         )
-    if user_in.username:
-        existing_user = crud.get_user_by_username(
-            session=session, username=user_in.username
-        )
-        if existing_user and existing_user.id != id:
+    if user_in.email:
+        existing_user = crud.get_user_by_email(session=session, email=user_in.email)
+        if existing_user and existing_user.id != user_id:
             raise HTTPException(
-                status_code=409, detail="User with this username already exists"
+                status_code=409, detail="User with this email already exists"
             )
-    db_user = crud.update_user(session=session, db_user=db_user, user_update=user_in)
-    return UserPublic.model_validate(db_user)
+
+    db_user = crud.update_user(session=session, db_user=db_user, user_in=user_in)
+    return db_user
 
 
-@router.delete(
-    "/{id}",
-    dependencies=[Depends(require_permission(PermissionCode.SYSTEM_USER_DELETE.value))],
-    response_model=Message,
-)
-def delete_user(session: SessionDep, id: int, current_user: CurrentUser) -> Message:
+@router.delete("/{user_id}", dependencies=[Depends(get_current_active_superuser)])
+def delete_user(
+    session: SessionDep, current_user: CurrentUser, user_id: uuid.UUID
+) -> Message:
     """
     Delete a user.
     """
-    user = session.get(User, id)
+    user = session.get(User, user_id)
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     if user == current_user:
         raise HTTPException(
-            status_code=403, detail="Users are not allowed to delete themselves"
+            status_code=403, detail="Super users are not allowed to delete themselves"
         )
-    crud.delete_user(session=session, user=user)
+    statement = delete(Item).where(col(Item.owner_id) == user_id)
+    session.exec(statement)
+    session.delete(user)
+    session.commit()
     return Message(message="User deleted successfully")
-
-
-@router.put(
-    "/{id}/roles",
-    dependencies=[Depends(require_permission(PermissionCode.SYSTEM_USER_UPDATE.value))],
-    response_model=Message,
-)
-def replace_user_roles(
-    *, session: SessionDep, id: int, body: UserRolesUpdate
-) -> Message:
-    """
-    Replace the role membership of a user.
-    """
-    user = session.get(User, id)
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
-    role_crud.set_user_roles(session=session, user=user, role_ids=body.role_ids)
-    return Message(message="User roles updated successfully")

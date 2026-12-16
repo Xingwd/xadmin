@@ -1,50 +1,117 @@
-import { test, expect } from '@playwright/test'
-import { LoginPage } from './pages/login.page'
-import { firstSuperuser, firstSuperuserPassword } from './config.ts'
-import { HomePage } from './pages/home.page'
+import { expect, type Page, test } from "@playwright/test"
+import { firstSuperuser, firstSuperuserPassword } from "./config.ts"
+import { randomPassword } from "./utils/random.ts"
 
-test.describe('Login Page', () => {
-    // Login tests should run without auth state
-    test.use({ storageState: { cookies: [], origins: [] } })
-    test('should display login form', async ({ page }) => {
-        const loginPage = new LoginPage(page)
-        await loginPage.goto()
+test.use({ storageState: { cookies: [], origins: [] } })
 
-        await expect(loginPage.usernameInput).toBeVisible()
-        await expect(loginPage.passwordInput).toBeVisible()
-        await expect(loginPage.submitButton).toBeVisible()
-        await expect(loginPage.submitButton).toContainText('登录')
-    })
+const fillForm = async (page: Page, email: string, password: string) => {
+  await page.getByTestId("email-input").fill(email)
+  await page.getByTestId("password-input").fill(password)
+}
 
-    test('should login successfully with valid credentials', async ({ page }) => {
-        const loginPage = new LoginPage(page)
-        await loginPage.goto()
-        await loginPage.login(firstSuperuser, firstSuperuserPassword)
+const verifyInput = async (page: Page, testId: string) => {
+  const input = page.getByTestId(testId)
+  await expect(input).toBeVisible()
+  await expect(input).toHaveText("")
+  await expect(input).toBeEditable()
+}
 
-        // Should redirect to home page
-        const homePage = new HomePage(page)
-        await expect(homePage.welcomeTitle).toBeVisible({ timeout: 10000 })
-        await expect(page).toHaveURL(/#/)
-    })
+test("Inputs are visible, empty and editable", async ({ page }) => {
+  await page.goto("/login")
 
-    test('should show error with invalid credentials', async ({ page }) => {
-        const loginPage = new LoginPage(page)
-        await loginPage.goto()
-        await loginPage.login('admin', 'wrongpassword')
+  await verifyInput(page, "email-input")
+  await verifyInput(page, "password-input")
+})
 
-        // Should show error message
-        await expect(loginPage.errorMessage).toBeVisible({ timeout: 5000 })
-    })
+test("Log In button is visible", async ({ page }) => {
+  await page.goto("/login")
 
-    test('should validate required fields', async ({ page }) => {
-        const loginPage = new LoginPage(page)
-        await loginPage.goto()
+  await expect(page.getByRole("button", { name: "Log In" })).toBeVisible()
+})
 
-        // Click submit without filling anything
-        await loginPage.submitButton.click()
+test("Forgot Password link is visible", async ({ page }) => {
+  await page.goto("/login")
 
-        // Should show validation error on username
-        const usernameFormItem = page.locator('.login .el-form-item').first()
-        await expect(usernameFormItem.locator('.el-form-item__error')).toBeVisible()
-    })
+  await expect(
+    page.getByRole("link", { name: "Forgot your password?" }),
+  ).toBeVisible()
+})
+
+test("Log in with valid email and password ", async ({ page }) => {
+  await page.goto("/login")
+
+  await fillForm(page, firstSuperuser, firstSuperuserPassword)
+  await page.getByRole("button", { name: "Log In" }).click()
+
+  await page.waitForURL("/")
+
+  await expect(
+    page.getByText("Welcome back, nice to see you again!"),
+  ).toBeVisible()
+})
+
+test("Log in with invalid email", async ({ page }) => {
+  await page.goto("/login")
+
+  await fillForm(page, "invalidemail", firstSuperuserPassword)
+  await page.getByRole("button", { name: "Log In" }).click()
+
+  await expect(page.getByText("Invalid email address")).toBeVisible()
+})
+
+test("Log in with invalid password", async ({ page }) => {
+  const password = randomPassword()
+
+  await page.goto("/login")
+  await fillForm(page, firstSuperuser, password)
+  await page.getByRole("button", { name: "Log In" }).click()
+
+  await expect(page.getByText("Incorrect email or password")).toBeVisible()
+})
+
+test("Successful log out", async ({ page }) => {
+  await page.goto("/login")
+
+  await fillForm(page, firstSuperuser, firstSuperuserPassword)
+  await page.getByRole("button", { name: "Log In" }).click()
+
+  await page.waitForURL("/")
+
+  await expect(
+    page.getByText("Welcome back, nice to see you again!"),
+  ).toBeVisible()
+
+  await page.getByTestId("user-menu").click()
+  await page.getByRole("menuitem", { name: "Log out" }).click()
+  await page.waitForURL("/login")
+})
+
+test("Logged-out user cannot access protected routes", async ({ page }) => {
+  await page.goto("/login")
+
+  await fillForm(page, firstSuperuser, firstSuperuserPassword)
+  await page.getByRole("button", { name: "Log In" }).click()
+
+  await page.waitForURL("/")
+
+  await expect(
+    page.getByText("Welcome back, nice to see you again!"),
+  ).toBeVisible()
+
+  await page.getByTestId("user-menu").click()
+  await page.getByRole("menuitem", { name: "Log out" }).click()
+  await page.waitForURL("/login")
+
+  await page.goto("/settings")
+  await page.waitForURL("/login")
+})
+
+test("Redirects to /login when token is wrong", async ({ page }) => {
+  await page.goto("/settings")
+  await page.evaluate(() => {
+    localStorage.setItem("access_token", "invalid_token")
+  })
+  await page.goto("/settings")
+  await page.waitForURL("/login")
+  await expect(page).toHaveURL("/login")
 })
