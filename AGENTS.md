@@ -4,20 +4,19 @@
 
 XAdmin is a full-stack admin app. Backend code lives in `backend/app`: FastAPI routes in `api/routes`, SQLModel models in `models`, CRUD helpers in `crud`, configuration in `core`, and Alembic migrations in `alembic`. Backend tests mirror these areas under `backend/tests`.
 
-Frontend code lives in `frontend/src`: pages in `views`, UI in `components`, routing in `router`, stores in `stores`, styles in `styles`, and generated API client files in `client`. Static screenshots are in `img`; Compose files and root scripts support local and CI workflows.
+Frontend code lives in `frontend/app`: pages in `pages`, UI in `components`, stores in `stores`, styles in `assets/css`, and generated API client files in `client`. Translations live in `frontend/i18n/locales` (one file per language). Static screenshots are in `img`; Compose files and root scripts support local and CI workflows.
 
-Authorization: system permission codes are declared in `backend/app/core/permissions.py`; permission resolution and the superuser bypass live in `backend/app/core/authorization.py`; frontend gating uses `v-permission`. Domain terms and decisions are in `GLOSSARY.md` and `docs/adr/`.
+Authorization: system permission codes are declared in `backend/app/core/permissions.py`; permission resolution and the superuser bypass live in `backend/app/core/authorization.py`; frontend gating reads the permission set from `/users/me`. Domain terms and decisions are in `GLOSSARY.md` and `docs/adr/`.
 
 ## Build, Test, and Development Commands
 
 ### Frontend
 
-- `bun run dev`: start the Vite frontend.
+- `bun run dev`: start the Nuxt dev server.
 - `bun run build`: build for production.
+- `bun run generate`: build the static SPA (`ssr: false`); the deployable artifact is `.output/public`.
 - `bun run preview`: preview the production build.
-- `bun run lint`, `bun run format`, `bun run typecheck`: run ESLint, Prettier, and Vue checks.
-- `bun run test` or `bun run test:ui`: run Playwright headlessly or with the UI.
-- `bun run generate-client`: regenerate frontend API client from OpenAPI schema.
+- `bun run lint`, `bun run typecheck`: run ESLint and Nuxt type checks.
 
 ### Backend
 
@@ -32,15 +31,15 @@ Authorization: system permission codes are declared in `backend/app/core/permiss
 
 - `docker compose up -d db`: start the database service.
 - `bun run dev:backend`: start FastAPI with auto-reload (logs in `.dev-logs/backend.log`).
-- `bun run dev:frontend`: start Vite (logs in `.dev-logs/frontend.log`).
+- `bun run dev:frontend`: start Nuxt (logs in `.dev-logs/frontend.log`).
 
 ### Full Stack (Docker Compose)
 
 - `docker compose watch`: start the full local stack in watch mode (preferred for development).
 - `docker compose up -d`: start the full local stack in detached mode.
-- `docker compose logs <service>`: view logs for a specific service (e.g., `backend`, `frontend`, `db`).
-- `bash scripts/test.sh`: build containers, run backend and Playwright tests, then tear down.
-- `bash scripts/generate-client.sh`: regenerate `frontend/src/client` after backend API changes.
+- `docker compose logs <service>`: view logs for a specific service (e.g., `backend`, `db`).
+- `bash scripts/test.sh`: build containers, run backend tests, then tear down.
+- `bash scripts/generate-client.sh`: regenerate the frontend API client after backend API changes.
 
 ### Pre-commit Hooks
 
@@ -87,24 +86,24 @@ In a fresh git worktree, run `bash scripts/setup-worktree.sh` first: it ensures 
 
 When running locally:
 
-- Frontend: http://localhost:5173
+- Frontend (Nuxt dev server): http://localhost:3000
 - Backend API: http://localhost:8000
 - API docs (Swagger UI): http://localhost:8000/docs
 - Traefik UI (Docker Compose): http://localhost:8090
 
 ## Coding Style & Naming Conventions
 
-Python targets 3.10 and uses Ruff plus strict mypy. Keep backend modules lowercase with snake_case filenames, classes in PascalCase, and functions, variables, and pytest tests in snake_case.
+Python targets 3.14 and uses Ruff plus strict `mypy` and `ty`. Keep backend modules lowercase with snake_case filenames, classes in PascalCase, and functions, variables, and pytest tests in snake_case.
 
-Frontend uses Nuxt 4, Nuxt UI, TypeScript, and i18n. Prefer PascalCase for Vue components, camelCase for TypeScript symbols, and route/view names that match the feature area.
+Frontend uses Nuxt 4 (`ssr: false`), Nuxt UI 4, TypeScript, and `@nuxtjs/i18n`. Prefer PascalCase for Vue components, camelCase for TypeScript symbols, and route/view names that match the feature area.
 
 Review-time judgement rules live in `CODING_STANDARDS.md`.
 
 ## Testing Guidelines
 
-Backend tests use pytest and coverage. Place tests under `backend/tests/<area>/test_*.py`, matching the module being exercised. Update API route, CRUD, and model tests when backend behavior changes. Locally run `cd backend && POSTGRES_SERVER=localhost uv run pytest tests -q` against the `db` service; teardown restores the seeded baseline.
+Backend tests use pytest and coverage. Place tests under `backend/tests/<area>/test_*.py`, matching the module being exercised. Update API route, CRUD, and model tests when backend behavior changes. Locally run `cd backend && uv run pytest tests -q` against the `db` service; teardown restores the seeded baseline.
 
-Frontend end-to-end tests use Playwright from `frontend/playwright.config.ts`. Keep specs focused on user workflows and run `bun run test` before submitting UI changes.
+Frontend end-to-end tests use Playwright. The suite is being rewritten for Nuxt; keep specs focused on user workflows and add one per module as that module lands.
 
 ## Commit & Pull Request Guidelines
 
@@ -115,12 +114,12 @@ Pull requests should include a short summary, test results, issue links when ava
 ## Gotchas
 
 - The backend lint script runs both `mypy` and `ty` (a newer Python type checker). Both must pass.
-- You can mix local and Docker Compose development: both the local dev servers and Docker Compose use the same ports (frontend 5173, backend 8000). Stop a Docker service and start its local equivalent without changing URLs.
+- You can mix local and Docker Compose development: both the local dev servers and Docker Compose use the same ports (frontend 3000, backend 8000). Stop a Docker service and start its local equivalent without changing URLs.
 - The `docker compose watch` command is the preferred way to run the full stack during development, as it auto-reloads on file changes.
 - Pre-commit hooks use `prek` (not the traditional `pre-commit` package). After installing with `uv run prek install -f`, hooks run automatically on `git commit`.
-- The pre-commit hooks include `generate-client.sh`: modifying backend API code automatically regenerates `frontend/src/client`. If you see unstaged client changes after committing backend code, that's expected — stage them and commit again.
-- Git worktrees do not check out ignored `node_modules`; run `scripts/setup-worktree.sh` so Vite and the pre-commit hooks can find dependencies.
-- `bun run typecheck` checks both `tsconfig.app.json` and `tsconfig.node.json`; keep both real (a solution-style `tsconfig.json` alone checks nothing).
+- The `generate-client` pre-commit hook has been removed: the API client is regenerated manually (`bash scripts/generate-client.sh`) or in CI, never on commit.
+- Git worktrees do not check out ignored `node_modules`; run `scripts/setup-worktree.sh` so Nuxt and the pre-commit hooks can find dependencies.
+- Nuxt 4 puts app code under `frontend/app` and translations under `frontend/i18n`; `frontend/tsconfig.json` extends the generated `.nuxt/tsconfig.json`, which `postinstall` (`nuxt prepare`) produces, so run `bun install` before `bun run typecheck` in a fresh worktree.
 
 ## Security & Configuration Tips
 

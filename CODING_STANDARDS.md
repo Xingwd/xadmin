@@ -1,6 +1,6 @@
 # Coding Standards
 
-Review-time rules that need judgement. Mechanical rules are enforced by Ruff, mypy, ty, ESLint, Prettier, `vue-tsc`, and CI.
+Review-time rules that need judgement. Mechanical rules are enforced by Ruff, mypy, ty, ESLint, `vue-tsc`, and CI.
 
 ## Tests
 
@@ -9,8 +9,8 @@ Review-time rules that need judgement. Mechanical rules are enforced by Ruff, my
 
 ## Frontend
 
-- Form submit wrappers use the generated request/response types instead of `anyObj`, so `bun run typecheck` catches mis-wired fields.
-- Button and menu gating uses exact permission codes through `v-permission` or `hasPermission`; never derive permission semantics from route names or menu labels.
+- Form submit handlers use the generated request/response types instead of ad-hoc shapes, so `bun run typecheck` catches mis-wired fields.
+- Button and menu gating uses exact permission codes read from `/users/me`; never derive permission semantics from route names or menu labels.
 
 ## Documentation
 

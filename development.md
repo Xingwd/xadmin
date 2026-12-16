@@ -2,7 +2,7 @@
 
 ## Local Development
 
-For local development, run PostgreSQL and Mailpit with Docker Compose, and run the FastAPI and Vite development servers locally.
+For local development, run PostgreSQL and Mailpit with Docker Compose, and run the FastAPI and Nuxt development servers locally.
 
 Start the supporting services:
 
@@ -23,7 +23,7 @@ Start the FastAPI development server:
 uv run fastapi dev
 ```
 
-In another terminal, from the project root, install the frontend dependencies and start the Vite development server:
+In another terminal, from the project root, install the frontend dependencies and start the Nuxt development server:
 
 ```bash
 bun install
@@ -32,7 +32,7 @@ bun run dev
 
 Now you can open these URLs:
 
-Frontend development server: <http://localhost:5173>
+Frontend development server: <http://localhost:3000>
 
 Backend API: <http://localhost:8000>
 
@@ -40,17 +40,17 @@ Automatic interactive API documentation with Swagger UI: <http://localhost:8000/
 
 Mailpit: <http://localhost:8025>
 
-The frontend development server uses the backend at `http://localhost:8000`, as configured in `frontend/.env`.
+The frontend development server uses the backend at `http://localhost:8000`, as configured by `runtimeConfig.public.apiBase` in `frontend/nuxt.config.ts`.
 
 ### Frontend Served by FastAPI
 
-Build the frontend from the `frontend` directory:
+Build the static SPA from the `frontend` directory:
 
 ```bash
-bun run build
+bun run generate
 ```
 
-The build is written to `backend/app/frontend` and served by FastAPI at <http://localhost:8000>. Rebuild the frontend after making frontend changes.
+The build is written to `frontend/.output/public` and copied into `backend/app/frontend` by the backend Docker image, which serves it same-origin from FastAPI at <http://localhost:8000>. Rebuild the frontend after making frontend changes.
 
 ## Full Stack with Docker Compose
 

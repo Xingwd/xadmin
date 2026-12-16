@@ -16,9 +16,8 @@ RUN bun install
 
 COPY ./frontend /app/frontend
 
-ARG VITE_API_URL=
-
-RUN bun run build
+# 纯后台 SPA：nuxt generate 产出静态文件到 .output/public，由后端同源托管。
+RUN bun run generate
 
 
 FROM python:3.14
@@ -56,7 +55,7 @@ COPY ./backend/pyproject.toml ./backend/alembic.ini /app/backend/
 
 COPY ./backend/app /app/backend/app
 
-COPY --from=frontend-build /app/backend/app/frontend /app/backend/app/frontend
+COPY --from=frontend-build /app/frontend/.output/public /app/backend/app/frontend
 
 # Sync the project
 # Ref: https://docs.astral.sh/uv/guides/integration/docker/#intermediate-layers
