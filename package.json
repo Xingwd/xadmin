@@ -1,6 +1,9 @@
 {
   "name": "fastapi-full-stack-template",
   "private": true,
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
   "workspaces": [
     "frontend",
     "packages/*"

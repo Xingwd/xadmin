@@ -54,10 +54,13 @@ Run manually on all files:
 
 ## Environment Prerequisites
 
-- [bun](https://bun.sh) for frontend package management and scripts.
+- **Node.js 26** (exact pin `26.12.1` in `.node-version` and `.nvmrc`; `engines.node: ">=26"` in `package.json`). `fnm use` / `nvm use` picks the pin up from either file. Nuxt 4.7.1's own `engines.node` is `^22.22.3 || ^24.15.0 || >=26.0.0`, and `@nuxt/cli` only *warns* when the running version falls outside it — it never aborts — so the baseline is a policy we hold ourselves to, not a hard stop.
+- [bun](https://bun.sh) for frontend package management and scripts. **Use bun ≥ 1.4** (self-reported Node compatibility 26.x, i.e. it satisfies the baseline on its own). On bun 1.3.x the shell reports `process.versions.node` = 24.3.0, below the pin, and `nuxt` prints the "unsupported" warning on every build; `bun install` and `bun run` themselves work either way.
 - [uv](https://docs.astral.sh/uv) for Python environment and dependency management.
 - Docker and Docker Compose for local stack development.
 - PostgreSQL (via Docker Compose) for the database.
+
+Node is only needed for the toolchain and the `nuxt` CLI, never for the app runtime: Nuxt builds with `ssr: false` + `nuxt generate`, so the deployable artifact is static files that the backend serves.
 
 ## Quick Start
 
@@ -93,7 +96,7 @@ When running locally:
 
 Python targets 3.10 and uses Ruff plus strict mypy. Keep backend modules lowercase with snake_case filenames, classes in PascalCase, and functions, variables, and pytest tests in snake_case.
 
-Frontend uses Vue 3, TypeScript, Vite, Element Plus, ESLint, and Prettier. Prefer PascalCase for Vue components, camelCase for TypeScript symbols, and route/view names that match the feature area. Do not hand-edit `frontend/src/client`; regenerate it.
+Frontend uses Nuxt 4, Nuxt UI, TypeScript, and i18n. Prefer PascalCase for Vue components, camelCase for TypeScript symbols, and route/view names that match the feature area.
 
 Review-time judgement rules live in `CODING_STANDARDS.md`.
 

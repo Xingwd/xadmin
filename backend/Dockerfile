@@ -1,4 +1,9 @@
-FROM oven/bun:1 AS frontend-build
+# Pinned, not floating: `oven/bun:1` resolves to whatever bun is newest, and bun's
+# self-reported `process.versions.node` tracks its own release (bun 1.3.x -> Node 24.3.0,
+# bun 1.4.x -> Node 26.3.0). Nuxt's engines check reads that value when the nuxt CLI is run,
+# so an unpinned tag silently decides whether the build runs on a supported Node.
+# 1.4.x reports 26.x, which satisfies the repo baseline (see AGENTS.md).
+FROM oven/bun:1.4 AS frontend-build
 
 WORKDIR /app
 
