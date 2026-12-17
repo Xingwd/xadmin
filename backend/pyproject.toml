@@ -81,5 +81,10 @@ show_contexts = true
 [tool.ty.terminal]
 error-on-warning = true
 
+[tool.pytest.ini_options]
+# 按模块路径导入测试，避免不同测试目录出现同名模块（如 core/test_security.py 与
+# models/test_security.py）时的 import file mismatch。
+addopts = "--import-mode=importlib"
+
 [tool.fastapi]
 entrypoint = "app.main:app"

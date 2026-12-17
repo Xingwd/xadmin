@@ -68,7 +68,10 @@ git diff FETCH_HEAD..HEAD         # = 本项目的全部「有意分叉」
 | `package.json`（根） | workspace 只剩 `frontend`；脚本去掉 `email:*` 与 `test`/`test:ui`（待 e2e 重写后恢复），补 `build`/`generate`。 | `packages/*` 与旧 Playwright 已删。 |
 | `.env` | 改为上游字段形状（`DATABASE_URL` 等），`PROJECT_NAME=XAdmin`，`FIRST_SUPERUSER` 改为邮箱，去掉 `BACKEND_CORS_ORIGINS`、`STACK_NAME`、`POSTGRES_SERVER` 等 xadmin 旧字段。 | 身份模型以 email 为准，CORS 由 `FRONTEND_HOST` 唯一决定（地图已定）。 |
 | `.gitignore` / `.dockerignore` | 由 `frontend/dist` 等改到 Nuxt 的 `.nuxt`/`.output`/`.data`。 | 构建产物目录变了。 |
+| `.gitignore` | `node_modules/` 改为 `node_modules`（无尾斜杠），使 `scripts/setup-worktree.sh` 创建的 `node_modules` 符号链接也被忽略。 | worktree 符号链接此前显示为未跟踪文件。 |
 | `pyproject.toml` | `[tool.typos.files]` 的 `frontend/` 排除项改为 `.nuxt`/`.output`/`public`。 | 目录结构变了。 |
+| `backend/pyproject.toml` | 新增 `[tool.pytest.ini_options] addopts = "--import-mode=importlib"`。 | 不同测试目录含同名模块（`core/test_security.py` 与 `models/test_security.py`）时避免 `import file mismatch`。 |
+| `scripts/setup-worktree.sh` | 新建 worktree 时 `mkdir -p backend/app/frontend`。 | `app.main` 导入时要求该静态目录存在（被 `.gitignore` 忽略，新 worktree 没有构建产物）。 |
 | `backend/pyproject.toml` | 新增 `[tool.coverage.report] fail_under`（按实测覆盖率向下取整，数值与测量记录见该文件注释）。 | 后端覆盖率门禁，见 #36。 |
 
 ## 与上游的关系
