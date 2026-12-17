@@ -80,10 +80,26 @@ def _validate_item_type(
         )
 
 
-def _normalize_create(menu_in: MenuCreate) -> MenuCreate:
+def _default_tab_component(
+    *,
+    menu_item_type: MenuItemType | None,
+    component: str | None,
+    code: str,
+) -> str | None:
     # 逻辑组件名约定等于菜单 code；tab 菜单省略 component 时由服务端补齐
-    if menu_in.menu_item_type == MenuItemType.tab and not menu_in.component:
-        menu_in = menu_in.model_copy(update={"component": menu_in.code})
+    if menu_item_type == MenuItemType.tab and not component:
+        return code
+    return component
+
+
+def _normalize_create(menu_in: MenuCreate) -> MenuCreate:
+    component = _default_tab_component(
+        menu_item_type=menu_in.menu_item_type,
+        component=menu_in.component,
+        code=menu_in.code,
+    )
+    if component != menu_in.component:
+        return menu_in.model_copy(update={"component": component})
     return menu_in
 
 
@@ -197,12 +213,21 @@ def update_menu(*, session: SessionDep, id: UUID, menu_in: MenuUpdate) -> Messag
         session=session, permission_id=menu_in.visibility_permission_id
     )
     data = menu_in.model_dump(exclude_unset=True)
+    effective_code = menu_in.code or menu.code
     effective_type = (
         menu_in.menu_item_type if "menu_item_type" in data else menu.menu_item_type
     )
     effective_component = menu_in.component if "component" in data else menu.component
-    if effective_type == MenuItemType.tab and not effective_component:
-        effective_component = menu_in.code or menu.code
+    # 省略 component 的 tab 菜单，其 component 等于 code；改 code 时同步跟上
+    if "code" in data and effective_component == menu.code:
+        effective_component = effective_code
+        data["component"] = effective_component
+    effective_component = _default_tab_component(
+        menu_item_type=effective_type,
+        component=effective_component,
+        code=effective_code,
+    )
+    if effective_component is not None and effective_component != menu.component:
         data["component"] = effective_component
     _validate_item_type(
         menu_item_type=effective_type,

@@ -3,9 +3,12 @@ from sqlmodel import Session, select
 
 from app.core.config import settings
 from app.crud import menu as menu_crud
-from app.models.menu import Menu
+from app.crud import permission as permission_crud
+from app.models.menu import Menu, MenuItemType
 from app.models.permission import Permission
-from tests.utils.utils import random_lower_string
+from tests.utils.menu import create_random_menu
+from tests.utils.user import authentication_token_from_email
+from tests.utils.utils import random_email, random_lower_string
 
 
 def _menu_payload(code: str, **overrides: object) -> dict[str, object]:
@@ -266,8 +269,6 @@ def test_read_menu_options(
 def test_menu_options_accessible_to_permission_manager(
     client: TestClient, db: Session
 ) -> None:
-    from tests.utils.user import authentication_token_from_email
-    from tests.utils.utils import random_email
 
     headers = authentication_token_from_email(
         client=client,
@@ -283,8 +284,6 @@ def test_menu_options_accessible_to_permission_manager(
 
 
 def test_menu_write_routes_require_permissions(client: TestClient, db: Session) -> None:
-    from tests.utils.user import authentication_token_from_email
-    from tests.utils.utils import random_email
 
     headers = authentication_token_from_email(
         client=client, email=random_email(), db=db
@@ -381,6 +380,32 @@ def test_update_menu_to_tab_autofills_component(
     updated = db.get(Menu, menu.id)
     assert updated is not None
     assert updated.component == code
+
+
+def test_update_menu_code_updates_autofilled_component(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    code = random_lower_string()
+    client.post(
+        f"{settings.API_V1_STR}/menus/",
+        headers=superuser_token_headers,
+        json=_menu_payload(code, menu_item_type="tab", path=code),
+    )
+    menu = menu_crud.get_menu_by_code(session=db, code=code)
+    assert menu is not None
+    new_code = random_lower_string()
+
+    r = client.put(
+        f"{settings.API_V1_STR}/menus/{menu.id}",
+        headers=superuser_token_headers,
+        json={"code": new_code},
+    )
+    assert r.status_code == 200
+    db.expire_all()
+    updated = db.get(Menu, menu.id)
+    assert updated is not None
+    assert updated.code == new_code
+    assert updated.component == new_code
 
 
 def test_update_menu_rejects_self_or_descendant_parent(
@@ -582,8 +607,6 @@ def test_my_menus_requires_authentication(client: TestClient) -> None:
 def test_my_menus_are_authenticated_request_only(
     client: TestClient, db: Session
 ) -> None:
-    from tests.utils.user import authentication_token_from_email
-    from tests.utils.utils import random_email
 
     headers = authentication_token_from_email(
         client=client, email=random_email(), db=db
@@ -596,9 +619,6 @@ def test_my_menus_are_authenticated_request_only(
 def test_my_menus_visible_without_visibility_permission_for_all_logged_in_users(
     client: TestClient, db: Session
 ) -> None:
-    from tests.utils.menu import create_random_menu
-    from tests.utils.user import authentication_token_from_email
-    from tests.utils.utils import random_email
 
     public_code = random_lower_string()
     create_random_menu(db, code=public_code)
@@ -613,9 +633,6 @@ def test_my_menus_visible_without_visibility_permission_for_all_logged_in_users(
 def test_my_menus_filter_by_visibility_permission(
     client: TestClient, db: Session
 ) -> None:
-    from tests.utils.menu import create_random_menu
-    from tests.utils.user import authentication_token_from_email
-    from tests.utils.utils import random_email
 
     permission = _permission(db, "system:user:read")
     public_code = random_lower_string()
@@ -648,9 +665,6 @@ def test_my_menus_filter_by_visibility_permission(
 def test_my_menus_different_identities_see_different_trees(
     client: TestClient, db: Session
 ) -> None:
-    from tests.utils.menu import create_random_menu
-    from tests.utils.user import authentication_token_from_email
-    from tests.utils.utils import random_email
 
     user_menu_code = random_lower_string()
     role_menu_code = random_lower_string()
@@ -693,9 +707,6 @@ def test_my_menus_different_identities_see_different_trees(
 def test_my_menus_tree_keeps_parent_chain_and_drops_empty_directory(
     client: TestClient, db: Session
 ) -> None:
-    from tests.utils.menu import create_random_menu
-    from tests.utils.user import authentication_token_from_email
-    from tests.utils.utils import random_email
 
     permission = _permission(db, "system:user:read")
     parent = create_random_menu(db, title="父目录", menu_item_type=None, weight=10)
@@ -733,10 +744,6 @@ def test_my_menus_tree_keeps_parent_chain_and_drops_empty_directory(
 def test_my_menus_supports_tab_iframe_and_link_item_types(
     client: TestClient, db: Session
 ) -> None:
-    from app.models.menu import MenuItemType
-    from tests.utils.menu import create_random_menu
-    from tests.utils.user import authentication_token_from_email
-    from tests.utils.utils import random_email
 
     tab_code = random_lower_string()
     iframe_code = random_lower_string()
@@ -769,9 +776,6 @@ def test_my_menus_supports_tab_iframe_and_link_item_types(
 
 
 def test_my_menus_hides_disabled_menu(client: TestClient, db: Session) -> None:
-    from tests.utils.menu import create_random_menu
-    from tests.utils.user import authentication_token_from_email
-    from tests.utils.utils import random_email
 
     disabled_code = random_lower_string()
     create_random_menu(db, code=disabled_code, status=False)
@@ -787,9 +791,6 @@ def test_my_menus_hides_disabled_menu(client: TestClient, db: Session) -> None:
 def test_my_menus_orders_siblings_by_weight_desc(
     client: TestClient, db: Session
 ) -> None:
-    from tests.utils.menu import create_random_menu
-    from tests.utils.user import authentication_token_from_email
-    from tests.utils.utils import random_email
 
     low_code = random_lower_string()
     high_code = random_lower_string()
@@ -807,7 +808,6 @@ def test_my_menus_orders_siblings_by_weight_desc(
 def test_my_menus_superuser_sees_all_menus(
     client: TestClient, superuser_token_headers: dict[str, str], db: Session
 ) -> None:
-    from tests.utils.menu import create_random_menu
 
     restricted_code = random_lower_string()
     create_random_menu(
@@ -821,10 +821,6 @@ def test_my_menus_superuser_sees_all_menus(
 
 
 def test_my_menus_uses_ui_only_permission(client: TestClient, db: Session) -> None:
-    from app.crud import permission as permission_crud
-    from tests.utils.menu import create_random_menu
-    from tests.utils.user import authentication_token_from_email
-    from tests.utils.utils import random_email
 
     custom_code = f"ui:{random_lower_string()[:10]}:report"
     custom = permission_crud.create_custom_permission(
@@ -869,9 +865,6 @@ def test_menu_visibility_does_not_grant_or_deny_api_access(
     client: TestClient, db: Session
 ) -> None:
     """Menu visibility only controls navigation; APIs are authorized by Permission."""
-    from tests.utils.menu import create_random_menu
-    from tests.utils.user import authentication_token_from_email
-    from tests.utils.utils import random_email
 
     create_random_menu(
         db,
@@ -897,9 +890,6 @@ def test_menu_visibility_does_not_grant_or_deny_api_access(
 
 
 def test_my_menus_match_users_me_menus(client: TestClient, db: Session) -> None:
-    from tests.utils.menu import create_random_menu
-    from tests.utils.user import authentication_token_from_email
-    from tests.utils.utils import random_email
 
     create_random_menu(
         db,

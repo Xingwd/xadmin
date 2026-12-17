@@ -1,4 +1,4 @@
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from uuid import UUID
 
 from sqlmodel import Session, col, func, select
@@ -16,6 +16,28 @@ from app.models.menu import (
     UserMenuTreePublic,
 )
 from app.models.user import User
+
+
+def _build_tree[NodeT](
+    roots: Sequence[Menu],
+    children_by_parent: dict[UUID | None, list[Menu]],
+    *,
+    to_node: Callable[[Menu, list[NodeT]], NodeT | None],
+) -> list[NodeT]:
+    """Recursively build a tree from grouped menus, guarding against cycles."""
+
+    def build(menu: Menu, ancestors: frozenset[UUID]) -> NodeT | None:
+        if menu.id in ancestors:
+            return None
+        child_ancestors = ancestors | {menu.id}
+        children = [
+            child_node
+            for child in children_by_parent.get(menu.id, [])
+            if (child_node := build(child, child_ancestors)) is not None
+        ]
+        return to_node(menu, children)
+
+    return [node for root in roots if (node := build(root, frozenset())) is not None]
 
 
 def get_menu_by_code(*, session: Session, code: str) -> Menu | None:
@@ -81,18 +103,14 @@ def get_menu_trees(
     for menu in menus:
         children_by_parent.setdefault(menu.parent_id, []).append(menu)
 
-    def build(menu: Menu, ancestors: frozenset[UUID] = frozenset()) -> MenuTreePublic:
-        if menu.id in ancestors:
-            return MenuTreePublic(**menu.model_dump(), children=[])
-        child_ancestors = ancestors | {menu.id}
-        children = [
-            build(child, child_ancestors)
-            for child in children_by_parent.get(menu.id, [])
-        ]
-        return MenuTreePublic(**menu.model_dump(), children=children)
-
     return MenuTreesPublic(
-        data=[build(menu) for menu in menus if menu.parent_id is None]
+        data=_build_tree(
+            [menu for menu in menus if menu.parent_id is None],
+            children_by_parent,
+            to_node=lambda menu, children: MenuTreePublic(
+                **menu.model_dump(exclude={"children"}), children=children
+            ),
+        )
     )
 
 
@@ -155,17 +173,9 @@ def get_user_menus(*, session: Session, user: User) -> list[UserMenuTreePublic]:
         if menu.id in visible:
             children_by_parent.setdefault(menu.parent_id, []).append(menu)
 
-    def build(
-        menu: Menu, ancestors: frozenset[UUID] = frozenset()
+    def to_node(
+        menu: Menu, children: list[UserMenuTreePublic]
     ) -> UserMenuTreePublic | None:
-        if menu.id in ancestors:
-            return None
-        child_ancestors = ancestors | {menu.id}
-        children = [
-            child_node
-            for child in children_by_parent.get(menu.id, [])
-            if (child_node := build(child, child_ancestors)) is not None
-        ]
         # 目录没有可见子项时从结果中移除，避免出现空菜单组
         if menu.menu_item_type is None and not children:
             return None
@@ -173,13 +183,10 @@ def get_user_menus(*, session: Session, user: User) -> list[UserMenuTreePublic]:
         node.children = children
         return node
 
-    roots: list[UserMenuTreePublic] = []
-    for menu in menus:
-        if menu.id not in visible:
-            continue
-        if menu.parent_id is not None and menu.parent_id in visible:
-            continue
-        node = build(menu)
-        if node is not None:
-            roots.append(node)
-    return roots
+    roots = [
+        menu
+        for menu in menus
+        if menu.id in visible
+        and not (menu.parent_id is not None and menu.parent_id in visible)
+    ]
+    return _build_tree(roots, children_by_parent, to_node=to_node)
