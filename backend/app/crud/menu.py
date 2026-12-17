@@ -4,7 +4,17 @@ from uuid import UUID
 from sqlmodel import Session, col, func, select
 
 from app.core.authorization import get_user_permission_ids
-from app.models.menu import Menu, UserMenuTreePublic
+from app.crud import permission as permission_crud
+from app.crud.common import quick_search_clause
+from app.models.menu import (
+    Menu,
+    MenuCreate,
+    MenuOption,
+    MenuTreePublic,
+    MenuTreesPublic,
+    MenuUpdate,
+    UserMenuTreePublic,
+)
 from app.models.user import User
 
 
@@ -17,8 +27,86 @@ def get_menu_by_id(*, session: Session, id: UUID) -> Menu | None:
     return session.get(Menu, id)
 
 
+def create_menu(*, session: Session, menu_in: MenuCreate) -> Menu:
+    menu = Menu.model_validate(menu_in)
+    session.add(menu)
+    session.commit()
+    session.refresh(menu)
+    return menu
+
+
+def update_menu(*, session: Session, menu: Menu, menu_in: MenuUpdate) -> Menu:
+    menu.sqlmodel_update(menu_in.model_dump(exclude_unset=True))
+    session.add(menu)
+    session.commit()
+    session.refresh(menu)
+    return menu
+
+
+def delete_menu(*, session: Session, menu: Menu) -> None:
+    """Delete a menu, lifting its children to the deleted menu's parent."""
+    # 权限的 menu_id 只是展示分组，菜单删除后需要断开引用
+    permission_crud.clear_menu_grouping(session=session, menu_id=menu.id)
+    for child in session.exec(select(Menu).where(col(Menu.parent_id) == menu.id)).all():
+        child.parent_id = menu.parent_id
+        session.add(child)
+    session.delete(menu)
+    session.commit()
+
+
 def get_menus(*, session: Session) -> Sequence[Menu]:
     return session.exec(select(Menu)).all()
+
+
+def get_menu_trees(
+    *, session: Session, quick_search: str | None = None
+) -> MenuTreesPublic:
+    """Return the full menu tree for menu management.
+
+    A quick search returns flat matches so a matching child is never hidden by
+    an absent parent.
+    """
+    statement = select(Menu).order_by(col(Menu.weight).desc(), col(Menu.code))
+    statement = statement.where(
+        *quick_search_clause([col(Menu.title), col(Menu.code)], quick_search)
+    )
+    menus = session.exec(statement).all()
+
+    if quick_search:
+        return MenuTreesPublic(
+            data=[MenuTreePublic(**menu.model_dump()) for menu in menus]
+        )
+
+    children_by_parent: dict[UUID | None, list[Menu]] = {}
+    for menu in menus:
+        children_by_parent.setdefault(menu.parent_id, []).append(menu)
+
+    def build(menu: Menu, ancestors: frozenset[UUID] = frozenset()) -> MenuTreePublic:
+        if menu.id in ancestors:
+            return MenuTreePublic(**menu.model_dump(), children=[])
+        child_ancestors = ancestors | {menu.id}
+        children = [
+            build(child, child_ancestors)
+            for child in children_by_parent.get(menu.id, [])
+        ]
+        return MenuTreePublic(**menu.model_dump(), children=children)
+
+    return MenuTreesPublic(
+        data=[build(menu) for menu in menus if menu.parent_id is None]
+    )
+
+
+def get_menu_options(*, session: Session) -> Sequence[MenuOption]:
+    statement = select(Menu).order_by(col(Menu.weight).desc(), col(Menu.code))
+    return [
+        MenuOption(
+            id=menu.id,
+            code=menu.code,
+            title=menu.title,
+            parent_id=menu.parent_id,
+        )
+        for menu in session.exec(statement).all()
+    ]
 
 
 def count_menus_linked_to_permission(*, session: Session, permission_id: UUID) -> int:

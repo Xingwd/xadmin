@@ -2,7 +2,7 @@ from collections.abc import Sequence
 from uuid import UUID
 
 from sqlalchemy.sql.elements import ColumnElement
-from sqlmodel import Session, col, select
+from sqlmodel import Session, col, select, update
 
 from app.crud.common import paginate_model
 from app.models.permission import Permission, PermissionOrigin
@@ -10,6 +10,15 @@ from app.models.query import OrderDirection, PaginationParams
 
 # Imported lazily in functions that touch Menu/Permission tables to avoid a
 # circular import with app.core.db during startup.
+
+
+def clear_menu_grouping(*, session: Session, menu_id: UUID) -> None:
+    """Detach permissions grouped under a menu that is being deleted."""
+    session.exec(
+        update(Permission)
+        .where(col(Permission.menu_id) == menu_id)
+        .values(menu_id=None)
+    )
 
 
 def get_permission_by_code(*, session: Session, code: str) -> Permission | None:
