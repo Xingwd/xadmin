@@ -101,7 +101,7 @@ Review-time judgement rules live in `CODING_STANDARDS.md`.
 
 ## Testing Guidelines
 
-Backend tests use pytest and coverage. Place tests under `backend/tests/<area>/test_*.py`, matching the module being exercised. Update API route, CRUD, and model tests when backend behavior changes. Locally run `cd backend && uv run pytest tests -q` against the `db` service; teardown restores the seeded baseline.
+Backend tests use pytest and coverage. Place tests under `backend/tests/<area>/test_*.py`, matching the module being exercised. Update API route, CRUD, and model tests when backend behavior changes. Locally run `cd backend && uv run pytest tests -q` against the `db` service; teardown restores the seeded baseline. The coverage gate is `[tool.coverage.report] fail_under` in `backend/pyproject.toml` (baseline value documented in the file), enforced by `backend/scripts/test.sh` (which runs `coverage report`) and therefore in CI.
 
 Frontend end-to-end tests use Playwright. The suite is being rewritten for Nuxt; keep specs focused on user workflows and add one per module as that module lands.
 
@@ -117,7 +117,7 @@ Pull requests should include a short summary, test results, issue links when ava
 - You can mix local and Docker Compose development: both the local dev servers and Docker Compose use the same ports (frontend 3000, backend 8000). Stop a Docker service and start its local equivalent without changing URLs.
 - The `docker compose watch` command is the preferred way to run the full stack during development, as it auto-reloads on file changes.
 - Pre-commit hooks use `prek` (not the traditional `pre-commit` package). After installing with `uv run prek install -f`, hooks run automatically on `git commit`.
-- The `generate-client` pre-commit hook has been removed: the API client is regenerated manually (`bash scripts/generate-client.sh`) or in CI, never on commit.
+- The `generate-client` pre-commit hook has been removed: the API client is regenerated manually (`bash scripts/generate-client.sh`), never on commit. (The script's `generate-client` step lands with T3, #53; until then it is not run in CI either.)
 - Git worktrees do not check out ignored `node_modules`; run `scripts/setup-worktree.sh` so Nuxt and the pre-commit hooks can find dependencies.
 - Nuxt 4 puts app code under `frontend/app` and translations under `frontend/i18n`; `frontend/tsconfig.json` extends the generated `.nuxt/tsconfig.json`, which `postinstall` (`nuxt prepare`) produces, so run `bun install` before `bun run typecheck` in a fresh worktree.
 

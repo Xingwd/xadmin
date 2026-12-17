@@ -71,6 +71,9 @@ dynamic_context = "test_function"
 [tool.coverage.report]
 show_missing = true
 sort = "-Cover"
+# Measured at 91.13% (442/485 statements) on 2026-12-17 when the gate was added;
+# the floor is the observed value rounded down to a whole percent.
+fail_under = 91
 
 [tool.coverage.html]
 show_contexts = true
