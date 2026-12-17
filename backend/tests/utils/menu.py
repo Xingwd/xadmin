@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from sqlmodel import Session, select
 
 from app.models.menu import Menu, MenuItemType
@@ -8,19 +10,21 @@ def create_menus(db: Session) -> list[Menu]:
     """Create the minimal menu tree used when /users/me menus are asserted."""
     root = db.exec(select(Menu).where(Menu.code == "system")).first()
     if root is None:
-        root = Menu(code="system", title="系统管理", weight=1)
+        root = Menu.model_validate({"code": "system", "title": "系统管理", "weight": 1})
         db.add(root)
         db.flush()
     child = db.exec(select(Menu).where(Menu.code == "system.users")).first()
     if child is None:
-        child = Menu(
-            code="system.users",
-            title="用户管理",
-            parent_id=root.id,
-            menu_item_type=MenuItemType.tab,
-            component="system.users",
-            path="system/users",
-            weight=100,
+        child = Menu.model_validate(
+            {
+                "code": "system.users",
+                "title": "用户管理",
+                "parent_id": root.id,
+                "menu_item_type": MenuItemType.tab,
+                "component": "system.users",
+                "path": "system/users",
+                "weight": 100,
+            }
         )
         db.add(child)
     db.commit()
@@ -36,9 +40,9 @@ def create_random_menu(
     title: str = "随机菜单",
     menu_item_type: MenuItemType | None = MenuItemType.tab,
     component: str | None = None,
-    parent_id=None,
+    parent_id: UUID | None = None,
     url: str | None = None,
-    visibility_permission_id=None,
+    visibility_permission_id: UUID | None = None,
     weight: int = 0,
     status: bool = True,
     icon: str | None = None,
@@ -49,18 +53,20 @@ def create_random_menu(
         component = code
     if menu_item_type in (MenuItemType.iframe, MenuItemType.link) and url is None:
         url = "https://example.com"
-    menu = Menu(
-        code=code,
-        title=title,
-        menu_item_type=menu_item_type,
-        component=component,
-        parent_id=parent_id,
-        url=url,
-        path=path if path is not None else code,
-        visibility_permission_id=visibility_permission_id,
-        weight=weight,
-        status=status,
-        icon=icon,
+    menu = Menu.model_validate(
+        {
+            "code": code,
+            "title": title,
+            "menu_item_type": menu_item_type,
+            "component": component,
+            "parent_id": parent_id,
+            "url": url,
+            "path": path if path is not None else code,
+            "visibility_permission_id": visibility_permission_id,
+            "weight": weight,
+            "status": status,
+            "icon": icon,
+        }
     )
     db.add(menu)
     db.commit()

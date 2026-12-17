@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 
-from sqlmodel import Session, select
+from sqlmodel import Session, col, select
 
 from app.crud import role as crud
 from app.models.permission import Permission
@@ -30,7 +30,7 @@ def create_random_role(
 
 def create_role_with_codes(db: Session, codes: Sequence[str]) -> Role:
     permissions = list(
-        db.exec(select(Permission).where(Permission.code.in_(list(codes)))).all()
+        db.exec(select(Permission).where(col(Permission.code).in_(list(codes)))).all()
     )
     assert len(permissions) == len(set(codes)), (
         f"missing permissions for {codes}: found {[p.code for p in permissions]}"

@@ -3,10 +3,10 @@
 set -e
 set -x
 
-mypy app
-ty check app
-ruff check app
-ruff format app --check
+mypy app tests
+ty check app tests
+ruff check app tests
+ruff format app tests --check
 
 # superuser 旁路必须只存在于 core/authorization.py（AGENTS.md / ADR-0001）。
 FORBIDDEN=$(grep -rn --include='*.py' "ALL_PERMISSIONS" app | grep -v '^app/core/authorization.py:' || true)

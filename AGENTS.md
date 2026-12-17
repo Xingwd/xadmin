@@ -10,6 +10,8 @@ Authorization: system permission codes are declared in `backend/app/core/permiss
 
 旧版实现（Vue 3 + Element Plus + 旧后端）位于 `master`（tag `0.3.0`，`b624f8b`）；重建期的票需要对照旧行为时读取该树（如 `git show master:backend/app/core/permissions.py`），不要以 `develop` 为参照——它只是本地遗留分支。参考实现：`git show master:backend/app/api/routes/users.py`、`git show master:backend/app/core/db.py`。
 
+重建期的 spec 是 issue #49。票正文若与更晚的已关闭决议票冲突，以决议票为准；开工前先读 spec #49 的「已定事项」节（`gh issue view 49`），并检查目标票的依赖与评论。
+
 ## Build, Test, and Development Commands
 
 ### Frontend
@@ -73,7 +75,7 @@ cd frontend && bun install
 cd ../backend && uv sync
 
 # 2. Configure environment
-cp .env .env.local  # Edit secrets in .env.local
+# Edit .env directly (the backend reads `.env` via `env_file="../.env"`)
 
 # 3. Start the full stack
 docker compose watch
@@ -121,6 +123,7 @@ Pull requests should include a short summary, test results, issue links when ava
 - Pre-commit hooks use `prek` (not the traditional `pre-commit` package). After installing with `uv run prek install -f`, hooks run automatically on `git commit`.
 - The `generate-client` pre-commit hook has been removed: the API client is regenerated manually (`bash scripts/generate-client.sh`), never on commit. (The script's `generate-client` step lands with T3, #53; until then it is not run in CI either.)
 - Git worktrees do not check out ignored `node_modules`; run `scripts/setup-worktree.sh` so Nuxt and the pre-commit hooks can find dependencies.
+- Each git worktree is its own Docker Compose project (named after the directory). A worktree's `db` container binds host port 5432, so only one worktree can run it at a time; after finishing in a worktree, run `docker compose down -v` from inside it before removing the worktree, otherwise its container, network and `app-db-data` volume linger.
 - Nuxt 4 puts app code under `frontend/app` and translations under `frontend/i18n`; `frontend/tsconfig.json` extends the generated `.nuxt/tsconfig.json`, which `postinstall` (`nuxt prepare`) produces, so run `bun install` before `bun run typecheck` in a fresh worktree.
 
 ## Security & Configuration Tips

@@ -172,7 +172,9 @@ def test_init_db_seeds_empty_database_through_public_api(
             )
 
     system_node = menus["system"]
-    assert {child["code"] for child in system_node["children"]} == {
+    system_children = system_node["children"]
+    assert isinstance(system_children, list)
+    assert {child["code"] for child in system_children} == {
         code for code in EXPECTED_SEED_MENUS if code.startswith("system.")
     }
 

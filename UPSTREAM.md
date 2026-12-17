@@ -73,6 +73,8 @@ git diff FETCH_HEAD..HEAD         # = 本项目的全部「有意分叉」
 | `backend/pyproject.toml` | 新增 `[tool.pytest.ini_options] addopts = "--import-mode=importlib"`。 | 不同测试目录含同名模块（`core/test_security.py` 与 `models/test_security.py`）时避免 `import file mismatch`。 |
 | `scripts/setup-worktree.sh` | 新建 worktree 时 `mkdir -p backend/app/frontend`。 | `app.main` 导入时要求该静态目录存在（被 `.gitignore` 忽略，新 worktree 没有构建产物）。 |
 | `backend/pyproject.toml` | 新增 `[tool.coverage.report] fail_under`（按实测覆盖率向下取整，数值与测量记录见该文件注释）。 | 后端覆盖率门禁，见 #36。 |
+| `backend/scripts/lint.sh` | `mypy` / `ty` / `ruff check` / `ruff format --check` 的检查范围由 `app` 扩到 `app tests`。 | 测试文件此前只在 pre-commit 里被 ruff 检查，本机 prek 不可用、`--no-verify` 提交时完全漏检；见 `/retro` 复盘。 |
+| `.pre-commit-config.yaml` | `local-mypy` / `local-ty` 钩子的检查范围由 `backend/app` 扩到 `backend/app backend/tests`。 | 与 `backend/scripts/lint.sh` 范围保持一致。 |
 
 ## 与上游的关系
 

@@ -11,6 +11,7 @@ Issues and specs for this repo live as GitHub issues in `Xingwd/xadmin`. Use the
 - **Comment on an issue**: `gh issue comment <number> --body "..."`
 - **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
 - **Close**: `gh issue close <number> --comment "..."`
+- **Close after merging a PR**: `Closes #N` in a PR body only auto-closes when the PR merges into the default branch. For PRs merged into a non-default branch (e.g. `rebuild/template-nuxt`), run `gh issue close <number> --comment "..."` after the merge.
 
 Infer the repo from `git remote -v`; `gh` does this automatically when run inside a clone.
 
