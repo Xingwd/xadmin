@@ -126,16 +126,16 @@ def _fetch_menu_tree(
     return _flatten_menus(r.json()["data"])
 
 
-def _permission_ids_by_code(
+def _fetch_permissions(
     client: TestClient, headers: dict[str, str]
-) -> dict[str, str]:
+) -> dict[str, dict[str, object]]:
     r = client.get(
         f"{settings.API_V1_STR}/permissions/",
         params={"limit": 100},
         headers=headers,
     )
     assert r.status_code == 200
-    return {item["code"]: item["id"] for item in r.json()["data"]}
+    return {item["code"]: item for item in r.json()["data"]}
 
 
 def test_init_db_seeds_empty_database_through_public_api(
@@ -153,7 +153,7 @@ def test_init_db_seeds_empty_database_through_public_api(
 
     menus = _fetch_menu_tree(client, headers)
     assert set(menus) == set(EXPECTED_SEED_MENUS)
-    permission_ids = _permission_ids_by_code(client, headers)
+    permissions = _fetch_permissions(client, headers)
     for code, expected in EXPECTED_SEED_MENUS.items():
         node = menus[code]
         assert node["title"] == expected["title"]
@@ -166,25 +166,18 @@ def test_init_db_seeds_empty_database_through_public_api(
         if visibility is None:
             assert node["visibility_permission_id"] is None
         else:
-            assert node["visibility_permission_id"] == permission_ids[str(visibility)]
+            assert (
+                node["visibility_permission_id"] == permissions[str(visibility)]["id"]
+            )
 
     system_node = menus["system"]
     assert {child["code"] for child in system_node["children"]} == {
         code for code in EXPECTED_SEED_MENUS if code.startswith("system.")
     }
 
-    catalog = client.get(
-        f"{settings.API_V1_STR}/permissions/",
-        params={"limit": 100},
-        headers=headers,
-    )
-    assert catalog.status_code == 200
-    catalog_data = catalog.json()
-    assert catalog_data["count"] == len(SYSTEM_PERMISSIONS)
-    assert {item["code"] for item in catalog_data["data"]} == {
-        spec.code.value for spec in SYSTEM_PERMISSIONS
-    }
-    assert all(item["origin"] == "system" for item in catalog_data["data"])
+    assert len(permissions) == len(SYSTEM_PERMISSIONS)
+    assert set(permissions) == {spec.code.value for spec in SYSTEM_PERMISSIONS}
+    assert all(item["origin"] == "system" for item in permissions.values())
 
 
 def test_init_db_is_idempotent(client: TestClient, db: Session) -> None:

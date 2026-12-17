@@ -9,12 +9,14 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
-def init(reset: bool = False) -> None:
+def init() -> None:
     with Session(engine) as session:
-        if reset:
-            reset_db(session)
-        else:
-            init_db(session)
+        init_db(session)
+
+
+def reset() -> None:
+    with Session(engine) as session:
+        reset_db(session)
 
 
 def main() -> None:
@@ -28,7 +30,7 @@ def main() -> None:
 
     if args.reset:
         logger.info("Resetting seed data")
-        init(reset=True)
+        reset()
         logger.info("Seed data restored")
     else:
         logger.info("Creating initial data")
