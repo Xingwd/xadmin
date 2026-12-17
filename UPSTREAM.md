@@ -43,7 +43,7 @@ git diff FETCH_HEAD..HEAD         # = 本项目的全部「有意分叉」
 
 ### 上游自维护 workflow
 
-地图已定「上游 16 个自维护 workflow 一律不搬」，故整目录删除，由本项目自己的单文件 `ci.yml` 取代（由 [任务：摘除客户端生成钩子并立起覆盖率门禁](https://github.com/Xingwd/xadmin/issues/36) 从零新建）。
+地图已定「上游 16 个自维护 workflow 一律不搬」，故整目录删除，由本项目自己的单文件 `ci.yml` 取代（已由 [任务：摘除客户端生成钩子并立起覆盖率门禁](https://github.com/Xingwd/xadmin/issues/36) 从零新建）。
 
 `.github/workflows/` 全量 16 个：`add-to-project.yml`、`bump-pre-commit-hooks.yml`、`coverage-status.yml`、`create-draft-release.yml`、`deploy-docker-compose.yml`、`deploy.yml`、`detect-conflicts.yml`、`guard-dependencies.yml`、`issue-manager.yml`、`playwright.yml`、`pre-commit.yml`、`prepare-release.yml`、`test-backend.yml`、`test-docker-compose.yml`、`zizmor.yml`、`actions.lock`。
 
@@ -64,11 +64,12 @@ git diff FETCH_HEAD..HEAD         # = 本项目的全部「有意分叉」
 | `backend/app/crud.py` | 删除 `create_item`。 | Item 已删。 |
 | `backend/tests/conftest.py` | 收尾清库不再删 Item。 | Item 已删。 |
 | `backend/app/alembic/versions/0e5c9f31a2b7_drop_item_table.py` | 新增迁移，接在 `fe56fa70289e` 之后删除 `item` 表。 | 保留上游五步迁移链完整性（地图已定「以 B 的五步链为新起点」），用一次 drop 迁移收尾；`downgrade` 显式 `NotImplementedError`。 |
-| `.pre-commit-config.yaml` | 摘除 `generate-frontend-sdk` 与 `add-release-date` 钩子；`biome check`（`npm run lint`）换成 `eslint check`（`bun run lint`）；去掉已不存在的 `frontend/src/client` 排除项。 | 旧钩子指向已删除的生成链路与发布脚本；前端 lint 工具由 Biome 换成 ESLint（Nuxt 生态默认）。客户端生成钩子的正式摘除与 CI 门禁见 #36。 |
+| `.pre-commit-config.yaml` | 摘除 `generate-frontend-sdk` 与 `add-release-date` 钩子；`biome check`（`npm run lint`）换成 `eslint check`（`bun run lint`）；去掉已不存在的 `frontend/src/client` 排除项。 | 旧钩子指向已删除的生成链路与发布脚本；前端 lint 工具由 Biome 换成 ESLint（Nuxt 生态默认）。客户端生成钩子的正式摘除见 #36。 |
 | `package.json`（根） | workspace 只剩 `frontend`；脚本去掉 `email:*` 与 `test`/`test:ui`（待 e2e 重写后恢复），补 `build`/`generate`。 | `packages/*` 与旧 Playwright 已删。 |
 | `.env` | 改为上游字段形状（`DATABASE_URL` 等），`PROJECT_NAME=XAdmin`，`FIRST_SUPERUSER` 改为邮箱，去掉 `BACKEND_CORS_ORIGINS`、`STACK_NAME`、`POSTGRES_SERVER` 等 xadmin 旧字段。 | 身份模型以 email 为准，CORS 由 `FRONTEND_HOST` 唯一决定（地图已定）。 |
 | `.gitignore` / `.dockerignore` | 由 `frontend/dist` 等改到 Nuxt 的 `.nuxt`/`.output`/`.data`。 | 构建产物目录变了。 |
 | `pyproject.toml` | `[tool.typos.files]` 的 `frontend/` 排除项改为 `.nuxt`/`.output`/`public`。 | 目录结构变了。 |
+| `backend/pyproject.toml` | 新增 `[tool.coverage.report] fail_under`（按实测覆盖率向下取整，数值与测量记录见该文件注释）。 | 后端覆盖率门禁，见 #36。 |
 
 ## 与上游的关系
 
