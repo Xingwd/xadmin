@@ -32,7 +32,7 @@ def test_primary_keys_are_uuid() -> None:
 
 
 def test_user_is_identified_by_email() -> None:
-    columns = User.__table__.columns
+    columns = SQLModel.metadata.tables[User.__tablename__].columns
     assert "email" in columns
     assert "username" not in columns
     assert columns["email"].unique
@@ -51,7 +51,7 @@ def test_rbac_relationships_use_grants_and_roles() -> None:
 
 
 def test_menu_entity_columns_and_foreign_keys() -> None:
-    columns = Menu.__table__.columns
+    columns = SQLModel.metadata.tables[Menu.__tablename__].columns
     assert {
         "parent_id",
         "code",
