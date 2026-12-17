@@ -48,3 +48,29 @@ def test_rbac_relationships_use_grants_and_roles() -> None:
     assert {"role_id", "permission_id"} <= set(role_permission.columns.keys())
     user_role = SQLModel.metadata.tables["user_role"]
     assert {"user_id", "role_id"} <= set(user_role.columns.keys())
+
+
+def test_menu_entity_columns_and_foreign_keys() -> None:
+    columns = Menu.__table__.columns
+    assert {
+        "parent_id",
+        "code",
+        "title",
+        "path",
+        "icon",
+        "menu_item_type",
+        "url",
+        "component",
+        "weight",
+        "status",
+        "visibility_permission_id",
+    } <= set(columns.keys())
+    assert columns["parent_id"].nullable
+    assert columns["visibility_permission_id"].nullable
+    assert columns["visibility_permission_id"].foreign_keys
+    assert (
+        next(iter(columns["visibility_permission_id"].foreign_keys)).target_fullname
+        == "permission.id"
+    )
+    assert columns["parent_id"].foreign_keys
+    assert next(iter(columns["parent_id"].foreign_keys)).target_fullname == "menu.id"

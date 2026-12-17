@@ -1,6 +1,7 @@
 from sqlmodel import Session, select
 
 from app.models.menu import Menu, MenuItemType
+from tests.utils.utils import random_lower_string
 
 
 def create_menus(db: Session) -> list[Menu]:
@@ -31,17 +32,35 @@ def create_menus(db: Session) -> list[Menu]:
 def create_random_menu(
     db: Session,
     *,
-    code: str,
+    code: str | None = None,
     title: str = "随机菜单",
+    menu_item_type: MenuItemType | None = MenuItemType.tab,
+    component: str | None = None,
+    parent_id=None,
+    url: str | None = None,
     visibility_permission_id=None,
+    weight: int = 0,
+    status: bool = True,
+    icon: str | None = None,
+    path: str | None = None,
 ) -> Menu:
+    code = code or random_lower_string()
+    if menu_item_type == MenuItemType.tab and component is None:
+        component = code
+    if menu_item_type in (MenuItemType.iframe, MenuItemType.link) and url is None:
+        url = "https://example.com"
     menu = Menu(
         code=code,
         title=title,
-        menu_item_type=MenuItemType.tab,
-        component=code,
-        path=code,
+        menu_item_type=menu_item_type,
+        component=component,
+        parent_id=parent_id,
+        url=url,
+        path=path if path is not None else code,
         visibility_permission_id=visibility_permission_id,
+        weight=weight,
+        status=status,
+        icon=icon,
     )
     db.add(menu)
     db.commit()
