@@ -9,7 +9,8 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "lint": "eslint .",
-    "typecheck": "nuxt typecheck"
+    "typecheck": "nuxt typecheck",
+    "prototype": "nuxt dev --port 3200"
   },
   "dependencies": {
     "@nuxt/ui": "^4.13.2",
