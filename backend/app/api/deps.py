@@ -1,7 +1,7 @@
-from collections.abc import Generator
+import uuid
+from collections.abc import Callable, Generator
 from typing import Annotated
 
-import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jwt.exceptions import InvalidTokenError
@@ -9,9 +9,11 @@ from pydantic import ValidationError
 from sqlmodel import Session
 
 from app.core import security
+from app.core.authorization import has_all_permissions, has_any_permission
 from app.core.config import settings
 from app.core.db import engine
-from app.models import TokenPayload, User
+from app.models.security import TokenPayload
+from app.models.user import User
 
 reusable_oauth2 = OAuth2PasswordBearer(
     tokenUrl=f"{settings.API_V1_STR}/login/access-token"
@@ -27,31 +29,73 @@ SessionDep = Annotated[Session, Depends(get_db)]
 TokenDep = Annotated[str, Depends(reusable_oauth2)]
 
 
+def _unauthorized(detail: str) -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail=detail,
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+
+def _forbidden() -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Not enough permissions",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+
 def get_current_user(session: SessionDep, token: TokenDep) -> User:
+    """Authenticate the caller. Authorization is never decided here."""
     try:
-        payload = jwt.decode(
-            token, settings.SECRET_KEY, algorithms=[security.ALGORITHM]
-        )
+        payload = security.decode_token(token)
         token_data = TokenPayload(**payload)
     except InvalidTokenError, ValidationError:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Could not validate credentials",
-        )
-    user = session.get(User, token_data.sub)
+        raise _unauthorized("Could not validate credentials")
+    try:
+        user_id = uuid.UUID(token_data.sub) if token_data.sub else None
+    except ValueError:
+        user_id = None
+    if user_id is None:
+        raise _unauthorized("Could not validate credentials")
+    user = session.get(User, user_id)
     if not user:
-        raise HTTPException(status_code=404, detail="User not found")
+        raise _unauthorized("Could not validate credentials")
     if not user.is_active:
-        raise HTTPException(status_code=400, detail="Inactive user")
+        raise _unauthorized("Inactive user")
     return user
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
-def get_current_active_superuser(current_user: CurrentUser) -> User:
-    if not current_user.is_superuser:
-        raise HTTPException(
-            status_code=403, detail="The user doesn't have enough privileges"
-        )
-    return current_user
+def require_permission(*codes: str) -> Callable[..., User]:
+    """The single authorization entry point.
+
+    Callers must hold every requested permission. Superusers bypass the check
+    here and only here (through ``has_all_permissions``).
+    """
+
+    def dependency(
+        session: SessionDep,
+        current_user: CurrentUser,
+    ) -> User:
+        if not has_all_permissions(session=session, user=current_user, codes=codes):
+            raise _forbidden()
+        return current_user
+
+    return dependency
+
+
+def require_any_permission(*codes: str) -> Callable[..., User]:
+    """Authorize callers holding at least one of the requested permissions."""
+
+    def dependency(
+        session: SessionDep,
+        current_user: CurrentUser,
+    ) -> User:
+        if not has_any_permission(session=session, user=current_user, codes=codes):
+            raise _forbidden()
+        return current_user
+
+    return dependency
