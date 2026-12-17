@@ -1,0 +1,50 @@
+from sqlalchemy import Uuid
+from sqlmodel import SQLModel
+
+from app.models.menu import Menu
+from app.models.permission import Permission
+from app.models.role import Role
+from app.models.user import User
+
+
+def test_all_tables_have_explicit_names() -> None:
+    expected = {
+        "user",
+        "role",
+        "permission",
+        "menu",
+        "role_permission",
+        "user_role",
+    }
+    assert set(SQLModel.metadata.tables) == expected
+    for table in SQLModel.metadata.tables.values():
+        assert table.name
+
+
+def test_primary_keys_are_uuid() -> None:
+    for table in SQLModel.metadata.tables.values():
+        pk_columns = list(table.primary_key.columns)
+        assert pk_columns, f"{table.name} has no primary key"
+        for column in pk_columns:
+            assert isinstance(column.type, Uuid), (
+                f"{table.name}.{column.name} primary key must be UUID"
+            )
+
+
+def test_user_is_identified_by_email() -> None:
+    columns = User.__table__.columns
+    assert "email" in columns
+    assert "username" not in columns
+    assert columns["email"].unique
+
+
+def test_rbac_relationships_use_grants_and_roles() -> None:
+    assert User.__tablename__ == "user"
+    assert Role.__tablename__ == "role"
+    assert Permission.__tablename__ == "permission"
+    assert Menu.__tablename__ == "menu"
+
+    role_permission = SQLModel.metadata.tables["role_permission"]
+    assert {"role_id", "permission_id"} <= set(role_permission.columns.keys())
+    user_role = SQLModel.metadata.tables["user_role"]
+    assert {"user_id", "role_id"} <= set(user_role.columns.keys())

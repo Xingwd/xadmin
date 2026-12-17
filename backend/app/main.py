@@ -3,6 +3,7 @@ from pathlib import Path
 import sentry_sdk
 from fastapi import FastAPI
 from fastapi.routing import APIRoute
+from fastapi.utils import generate_unique_id
 from starlette.middleware.cors import CORSMiddleware
 
 from app.api.main import api_router
@@ -12,7 +13,9 @@ FRONTEND_DIR = Path(__file__).parent / "frontend"
 
 
 def custom_generate_unique_id(route: APIRoute) -> str:
-    return f"{route.tags[0]}-{route.name}"
+    if route.include_in_schema:
+        return f"{route.tags[0]}-{route.name}"
+    return generate_unique_id(route)
 
 
 if settings.SENTRY_DSN and settings.FASTAPI_ENV != "development":
