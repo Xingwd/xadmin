@@ -37,5 +37,8 @@ if [ ! -e "$ROOT/frontend/node_modules" ] && [ -d "$MAIN_ROOT/frontend/node_modu
     echo "linked frontend/node_modules -> $MAIN_ROOT/frontend/node_modules"
 fi
 
+# 重建期前端产物目录尚未生成，但 app.main 在导入时会要求该目录存在（被 .gitignore 忽略）。
+mkdir -p "$ROOT/backend/app/frontend"
+
 (cd "$ROOT/backend" && uv sync)
 echo "worktree ready: $ROOT"

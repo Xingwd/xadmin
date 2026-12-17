@@ -8,6 +8,8 @@ Frontend code lives in `frontend/app`: pages in `pages`, UI in `components`, sto
 
 Authorization: system permission codes are declared in `backend/app/core/permissions.py`; permission resolution and the superuser bypass live in `backend/app/core/authorization.py`; frontend gating reads the permission set from `/users/me`. Domain terms and decisions are in `GLOSSARY.md` and `docs/adr/`.
 
+旧版实现（Vue 3 + Element Plus + 旧后端）位于 `master`（tag `0.3.0`，`b624f8b`）；重建期的票需要对照旧行为时读取该树（如 `git show master:backend/app/core/permissions.py`），不要以 `develop` 为参照——它只是本地遗留分支。参考实现：`git show master:backend/app/api/routes/users.py`、`git show master:backend/app/core/db.py`。
+
 ## Build, Test, and Development Commands
 
 ### Frontend
