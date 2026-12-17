@@ -90,6 +90,18 @@ docker compose exec backend bash scripts/tests-start.sh -x
 
 When the tests run, they generate `htmlcov/index.html`. Open it in your browser to inspect the test coverage.
 
+## Seed Data
+
+`init_db` (run by `scripts/prestart.sh` via `app/initial_data.py`) idempotently seeds the bootstrap superuser, the system permission catalog and the nine system menus. It never overwrites existing rows, so administrator edits to menus or permission display metadata survive restarts.
+
+To restore the seed baseline (clears all domain rows first; use after tests or e2e runs):
+
+```console
+$ uv run python app/initial_data.py --reset
+```
+
+Backend pytest already calls the same reset path on teardown.
+
 ## Migrations
 
 Make sure you create a revision of your models and upgrade the database with that revision every time you change them. From the `backend` directory, use `uv` to run Alembic against the PostgreSQL container:
