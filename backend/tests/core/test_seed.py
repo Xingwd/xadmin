@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
@@ -273,3 +274,56 @@ def test_reset_db_restores_seed_baseline(client: TestClient, db: Session) -> Non
     assert [user.email for user in db.exec(select(User)).all()] == [
         settings.FIRST_SUPERUSER
     ]
+
+
+def test_initial_data_cli_reset_restores_seed(
+    client: TestClient, db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app import initial_data
+
+    reset_db(db)
+    headers = get_superuser_token_headers(client)
+    menus = _fetch_menu_tree(client, headers)
+    assert (
+        client.put(
+            f"{settings.API_V1_STR}/menus/{menus['system.users']['id']}",
+            headers=headers,
+            json={"title": "临时改名"},
+        ).status_code
+        == 200
+    )
+    extra_email = random_email()
+    assert (
+        client.post(
+            f"{settings.API_V1_STR}/private/users/",
+            json={
+                "email": extra_email,
+                "password": random_lower_string(),
+                "full_name": "临时用户",
+            },
+        ).status_code
+        == 200
+    )
+
+    monkeypatch.setattr("sys.argv", ["initial_data.py", "--reset"])
+    initial_data.main()
+
+    restored_headers = get_superuser_token_headers(client)
+    restored_menus = _fetch_menu_tree(client, restored_headers)
+    assert set(restored_menus) == set(EXPECTED_SEED_MENUS)
+    assert restored_menus["system.users"]["title"] == "用户管理"
+    db.expire_all()
+    assert db.exec(select(User).where(User.email == extra_email)).first() is None
+
+
+def test_initial_data_cli_seeds_without_reset(
+    client: TestClient, db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app import initial_data
+
+    reset_db(db)
+    monkeypatch.setattr("sys.argv", ["initial_data.py"])
+    initial_data.main()
+
+    headers = get_superuser_token_headers(client)
+    assert set(_fetch_menu_tree(client, headers)) == set(EXPECTED_SEED_MENUS)
