@@ -1,6 +1,7 @@
 .vscode/*
 !.vscode/extensions.json
 node_modules
+.dev-logs/
 frontend/.nuxt/
 frontend/.output/
 frontend/.data/
