@@ -30,6 +30,14 @@ repos:
         types: [text]
         files: ^frontend/
 
+      - id: local-frontend-typecheck
+        name: frontend typecheck
+        entry: bun run --filter frontend typecheck
+        pass_filenames: false
+        language: system
+        types: [text]
+        files: ^frontend/
+
       - id: local-ruff-check
         name: ruff check
         entry: uv run ruff check --force-exclude --fix --exit-non-zero-on-fix

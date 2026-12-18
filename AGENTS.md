@@ -10,7 +10,7 @@ Authorization: system permission codes are declared in `backend/app/core/permiss
 
 旧版实现（Vue 3 + Element Plus + 旧后端）位于 `master`（tag `0.3.0`，`b624f8b`）；重建期的票需要对照旧行为时读取该树（如 `git show master:backend/app/core/permissions.py`），不要以 `develop` 为参照——它只是本地遗留分支。参考实现：`git show master:backend/app/api/routes/users.py`、`git show master:backend/app/core/db.py`。
 
-重建期的 spec 是 issue #49。票正文若与更晚的已关闭决议票冲突，以决议票为准；开工前先读 spec #49 的「已定事项」节（`gh issue view 49`），并检查目标票的依赖与评论。
+重建期的 spec 是 issue #49。票正文若与更晚的已关闭决议票冲突，以决议票为准；开工前先读 spec #49 的「已定事项」节（`gh issue view 49`），并检查目标票的依赖与评论。已关闭决议票速查见 `docs/decisions/README.md`。
 
 ## Build, Test, and Development Commands
 
@@ -124,9 +124,10 @@ Pull requests should include a short summary, test results, issue links when ava
 - The `docker compose watch` command is the preferred way to run the full stack during development, as it auto-reloads on file changes.
 - Pre-commit hooks use `prek` (not the traditional `pre-commit` package). After installing with `uv run prek install -f`, hooks run automatically on `git commit`.
 - The `generate-client` pre-commit hook has been removed: the API client (`frontend/app/client`, committed to git) is regenerated manually with `bash scripts/generate-client.sh` after backend API changes, and CI's `client-drift` job fails if it is out of date. Never hand-edit `frontend/app/client`.
-- Git worktrees do not check out ignored `node_modules`; run `scripts/setup-worktree.sh` so Nuxt and the pre-commit hooks can find dependencies.
+- Git worktrees do not check out ignored `node_modules`; run `scripts/setup-worktree.sh` so Nuxt and the pre-commit hooks can find dependencies. It only links the main checkout's `node_modules` when `package.json`/`bun.lock` are identical; otherwise it runs `bun install --frozen-lockfile` inside the worktree.
 - Each git worktree is its own Docker Compose project (named after the directory). A worktree's `db` container binds host port 5432, so only one worktree can run it at a time; after finishing in a worktree, run `docker compose down -v` from inside it before removing the worktree, otherwise its container, network and `app-db-data` volume linger.
 - Nuxt 4 puts app code under `frontend/app` and translations under `frontend/i18n`; `frontend/tsconfig.json` extends the generated `.nuxt/tsconfig.json`, which `postinstall` (`nuxt prepare`) produces, so run `bun install` before `bun run typecheck` in a fresh worktree.
+- `local-frontend-typecheck` pre-commit hook runs `bun run --filter frontend typecheck` on frontend changes; if `prek` is not installed locally, run it manually before committing.
 
 ## Security & Configuration Tips
 
