@@ -42,3 +42,9 @@ export function toastViewport(page: Page): Locator {
 export async function expectToast(page: Page, text: string | RegExp): Promise<void> {
   await expect(toastViewport(page).getByText(text)).toBeVisible()
 }
+
+export async function gotoRoles(page: Page): Promise<void> {
+  await setLocaleCookie(page)
+  await page.goto('/system/roles')
+  await expect(page.getByTestId('roles-table')).toBeVisible()
+}
