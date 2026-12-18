@@ -22,18 +22,27 @@ export function isNavigableMenu(menu: UserMenuTreePublic): boolean {
   )
 }
 
-/** 扁平化 `path -> menu` 索引；只收录可由路由命中的 tab / iframe 菜单。 */
-export function flattenMenus(menus: UserMenuTreePublic[]): Map<string, UserMenuTreePublic> {
-  const index = new Map<string, UserMenuTreePublic>()
+/** 按权重顺序 DFS 展平菜单树。 */
+function collectMenus(menus: UserMenuTreePublic[]): UserMenuTreePublic[] {
+  const collected: UserMenuTreePublic[] = []
   const walk = (items: UserMenuTreePublic[]) => {
     for (const menu of items) {
-      if (isNavigableMenu(menu)) {
-        index.set(normalizeMenuPath(menu.path!), menu)
-      }
+      collected.push(menu)
       walk(menu.children ?? [])
     }
   }
   walk(menus)
+  return collected
+}
+
+/** 扁平化 `path -> menu` 索引；只收录可由路由命中的 tab / iframe 菜单。 */
+export function flattenMenus(menus: UserMenuTreePublic[]): Map<string, UserMenuTreePublic> {
+  const index = new Map<string, UserMenuTreePublic>()
+  for (const menu of collectMenus(menus)) {
+    if (isNavigableMenu(menu)) {
+      index.set(normalizeMenuPath(menu.path!), menu)
+    }
+  }
   return index
 }
 
@@ -46,14 +55,7 @@ export function findMenuByPath(
 
 /** 首页菜单路径：优先 `home`，其次第一个可导航菜单，都没有时落到 404。 */
 export function resolveHomePath(menus: UserMenuTreePublic[]): string {
-  const navigable: UserMenuTreePublic[] = []
-  const walk = (items: UserMenuTreePublic[]) => {
-    for (const menu of items) {
-      if (isNavigableMenu(menu)) navigable.push(menu)
-      walk(menu.children ?? [])
-    }
-  }
-  walk(menus)
+  const navigable = collectMenus(menus).filter(isNavigableMenu)
   const home = navigable.find(menu => menu.code === 'home')
   const target = home ?? navigable[0]
   return target?.path ? normalizeMenuPath(target.path) : '/404'

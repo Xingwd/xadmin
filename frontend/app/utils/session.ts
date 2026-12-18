@@ -8,6 +8,11 @@ export function safeRedirect(target: unknown): string | null {
   return target
 }
 
+/** 回登录页时保留来源路径（根路径不带 redirect）。 */
+export function loginRedirectQuery(fullPath: string): Record<string, string> {
+  return fullPath && fullPath !== '/' ? { redirect: fullPath } : {}
+}
+
 /** 从拦截器抛出的错误（通常是解析后的响应体）里取出可读消息。 */
 export function getApiErrorMessage(error: unknown): string {
   if (typeof error === 'string') return error

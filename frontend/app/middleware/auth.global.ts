@@ -1,6 +1,6 @@
 import { clearSession } from '~/utils/auth'
 import { resolveHomePath } from '~/utils/menus'
-import { safeRedirect } from '~/utils/session'
+import { loginRedirectQuery, safeRedirect } from '~/utils/session'
 import { getToken } from '~/utils/token'
 import { useUserStore } from '~/stores/user'
 
@@ -27,8 +27,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   }
 
   if (!hasToken) {
-    const query = to.fullPath && to.fullPath !== '/' ? { redirect: to.fullPath } : {}
-    return navigateTo({ path: '/login', query })
+    return navigateTo({ path: '/login', query: loginRedirectQuery(to.fullPath) })
   }
 
   if (!userStore.loaded) {
@@ -38,8 +37,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
     catch {
       // 令牌失效或用户不可用：清空本地会话后回登录页，保留来源路径。
       clearSession()
-      const query = to.fullPath && to.fullPath !== '/' ? { redirect: to.fullPath } : {}
-      return navigateTo({ path: '/login', query })
+      return navigateTo({ path: '/login', query: loginRedirectQuery(to.fullPath) })
     }
   }
 

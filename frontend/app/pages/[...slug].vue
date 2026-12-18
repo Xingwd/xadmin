@@ -7,11 +7,8 @@ const tabsStore = useTabsStore()
 
 const path = computed(() => normalizeMenuPath(route.path))
 const menu = computed(() => findMenuByPath(userStore.menus, path.value))
-const generation = computed(() =>
-  menu.value ? (tabsStore.generations[menu.value.code] ?? 0) : 0,
-)
 const componentKey = computed(() =>
-  menu.value ? `${menu.value.code}#${generation.value}` : 'missing',
+  menu.value ? tabsStore.tabKey(menu.value.code) : 'missing',
 )
 const loader = computed(() => {
   if (menu.value?.menu_item_type !== 'tab' || !menu.value.component) return null

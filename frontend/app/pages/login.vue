@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { z } from 'zod'
+import type { BodyLoginLoginAccessToken } from '~/client'
 import { LoginService } from '~/client'
 import { ApiError } from '~/utils/api-error'
 import { clearSession } from '~/utils/auth'
@@ -8,11 +9,6 @@ import { setToken } from '~/utils/token'
 
 definePageMeta({ layout: false })
 
-interface LoginForm {
-  email: string
-  password: string
-}
-
 const { t, locale, locales, setLocale } = useI18n()
 const route = useRoute()
 const router = useRouter()
@@ -20,16 +16,16 @@ const toast = useToast()
 const userStore = useUserStore()
 const tabsStore = useTabsStore()
 
-// 访问已登录路由被 401 踢回时携带 redirect；初始值据此回填。
-const form = reactive<LoginForm>({
-  email: '',
+// OAuth2 表单端点的 username 字段承载邮箱；表单状态直接复用生成的请求类型。
+const form = reactive<Pick<BodyLoginLoginAccessToken, 'username' | 'password'>>({
+  username: '',
   password: '',
 })
 const submitting = ref(false)
 const errorMessage = ref('')
 
 const schema = computed(() => z.object({
-  email: z.string().min(1, t('login.emailRequired')).email(t('login.emailInvalid')),
+  username: z.string().min(1, t('login.emailRequired')).email(t('login.emailInvalid')),
   password: z.string().min(1, t('login.passwordRequired')),
 }))
 
@@ -47,12 +43,7 @@ async function onSubmit() {
   submitting.value = true
   errorMessage.value = ''
   try {
-    const token = await LoginService.loginAccessToken({
-      body: {
-        username: form.email,
-        password: form.password,
-      },
-    })
+    const token = await LoginService.loginAccessToken({ body: form })
     clearSession()
     setToken(token.access_token)
     userStore.reset()
@@ -75,8 +66,8 @@ async function onSubmit() {
     <div class="absolute top-4 right-4 flex items-center gap-2">
       <UDropdownMenu
         :items="locales.map(item => ({
-          label: item.name,
-          onSelect: () => setLocale(item.code),
+          label: typeof item === 'string' ? item : (item.name ?? item.code),
+          onSelect: () => setLocale(typeof item === 'string' ? item : item.code),
         }))"
       >
         <UButton
@@ -118,11 +109,11 @@ async function onSubmit() {
 
         <UFormField
           :label="t('login.email')"
-          name="email"
+          name="username"
           required
         >
           <UInput
-            v-model="form.email"
+            v-model="form.username"
             type="email"
             autocomplete="username"
             :placeholder="t('login.emailPlaceholder')"

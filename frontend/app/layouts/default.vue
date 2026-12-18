@@ -68,7 +68,7 @@ const userMenuItems = computed(() => [
 
 const localeItems = computed(() =>
   locales.value.map(item => ({
-    label: typeof item === 'string' ? item : item.name,
+    label: typeof item === 'string' ? item : (item.name ?? item.code),
     onSelect: () => setLocale(typeof item === 'string' ? item : item.code),
   })),
 )

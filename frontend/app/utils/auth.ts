@@ -13,6 +13,5 @@ export function redirectToLogin(currentPath: string): void {
   const router = useRouter()
   const route = router.currentRoute.value
   if (route.path === '/login') return
-  const query = currentPath && currentPath !== '/' ? { redirect: currentPath } : {}
-  void router.push({ path: '/login', query })
+  void router.push({ path: '/login', query: loginRedirectQuery(currentPath) })
 }
