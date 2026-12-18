@@ -702,6 +702,149 @@ def test_removing_user_roles_takes_effect_immediately(
     assert revoked.status_code == 403
 
 
+def test_read_users_requires_permission(
+    client: TestClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    r = client.get(f"{settings.API_V1_STR}/users/", headers=normal_user_token_headers)
+    assert r.status_code == 403
+    assert r.json()["detail"] == "Not enough permissions"
+
+
+def test_update_user_requires_permission(
+    client: TestClient, normal_user_token_headers: dict[str, str], db: Session
+) -> None:
+    user = create_random_user(db)
+    r = client.put(
+        f"{settings.API_V1_STR}/users/{user.id}",
+        headers=normal_user_token_headers,
+        json={"full_name": "Nope"},
+    )
+    assert r.status_code == 403
+    assert r.json()["detail"] == "Not enough permissions"
+
+
+def test_replace_user_roles_requires_permission(
+    client: TestClient, normal_user_token_headers: dict[str, str], db: Session
+) -> None:
+    user = create_random_user(db)
+    role = create_role_with_codes(db, ["system:user:read"])
+    r = client.put(
+        f"{settings.API_V1_STR}/users/{user.id}/roles",
+        headers=normal_user_token_headers,
+        json={"role_ids": [str(role.id)]},
+    )
+    assert r.status_code == 403
+    assert r.json()["detail"] == "Not enough permissions"
+
+
+def test_read_users_response_contract_lists_roles(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    email = random_email()
+    user = crud.create_user(
+        session=db, user_create=UserCreate(email=email, password=random_lower_string())
+    )
+    role = create_role_with_codes(db, ["system:user:read"])
+    role_crud.set_user_roles(session=db, user=user, role_ids=[role.id])
+
+    r = client.get(
+        f"{settings.API_V1_STR}/users/",
+        params={"quick_search": email},
+        headers=superuser_token_headers,
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert set(body) == {"data", "count"}
+    assert body["count"] == 1
+    assert len(body["data"]) == 1
+    row = body["data"][0]
+    assert row["email"] == email
+    assert row["roles"] == [{"id": str(role.id), "name": role.name, "code": role.code}]
+
+
+def test_read_users_supports_sorting_and_offset_pagination(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    prefix = random_lower_string()[:12]
+    emails = sorted(f"{prefix}_{suffix}@example.com" for suffix in ("b", "c", "a"))
+    for email in emails:
+        crud.create_user(
+            session=db,
+            user_create=UserCreate(email=email, password=random_lower_string()),
+        )
+
+    asc = client.get(
+        f"{settings.API_V1_STR}/users/",
+        params={
+            "quick_search": prefix,
+            "order_by": "email",
+            "order_direction": "asc",
+        },
+        headers=superuser_token_headers,
+    )
+    assert asc.status_code == 200
+    assert [item["email"] for item in asc.json()["data"]] == emails
+
+    desc_page = client.get(
+        f"{settings.API_V1_STR}/users/",
+        params={
+            "quick_search": prefix,
+            "order_by": "email",
+            "order_direction": "desc",
+            "skip": 1,
+            "limit": 1,
+        },
+        headers=superuser_token_headers,
+    )
+    assert desc_page.status_code == 200
+    body = desc_page.json()
+    assert body["count"] == 3
+    assert [item["email"] for item in body["data"]] == [emails[1]]
+
+
+def test_search_users_matches_full_name(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    marker = random_lower_string()[:12]
+    email = random_email()
+    crud.create_user(
+        session=db,
+        user_create=UserCreate(
+            email=email, password=random_lower_string(), full_name=f"Name {marker}"
+        ),
+    )
+
+    r = client.get(
+        f"{settings.API_V1_STR}/users/",
+        params={"quick_search": marker},
+        headers=superuser_token_headers,
+    )
+    assert r.status_code == 200
+    assert [item["email"] for item in r.json()["data"]] == [email]
+
+
+def test_update_user_is_active_only_preserves_other_fields(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    user = create_random_user(db)
+    role = create_role_with_codes(db, ["system:user:read"])
+    role_crud.set_user_roles(session=db, user=user, role_ids=[role.id])
+    db.refresh(user)
+    original_name = user.full_name
+
+    r = client.put(
+        f"{settings.API_V1_STR}/users/{user.id}",
+        headers=superuser_token_headers,
+        json={"is_active": False},
+    )
+    assert r.status_code == 200
+    assert r.json()["is_active"] is False
+    db.refresh(user)
+    assert user.is_active is False
+    assert user.full_name == original_name
+    assert [item.id for item in user.roles] == [role.id]
+
+
 def user_headers_with_role(
     *, client: TestClient, db: Session, email: str, role: object
 ) -> dict[str, str]:
