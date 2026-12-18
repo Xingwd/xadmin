@@ -16,6 +16,8 @@
     "dev:db": "docker compose up -d db",
     "dev:backend": "bash scripts/dev-backend.sh",
     "dev:frontend": "bash scripts/dev-frontend.sh",
-    "setup:worktree": "bash scripts/setup-worktree.sh"
+    "setup:worktree": "bash scripts/setup-worktree.sh",
+    "test": "bun run --filter frontend test",
+    "test:ui": "bun run --filter frontend test:ui"
   }
 }

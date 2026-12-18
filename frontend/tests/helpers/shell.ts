@@ -1,0 +1,44 @@
+import { expect, type Locator, type Page } from '@playwright/test'
+import { FIRST_SUPERUSER, FIRST_SUPERUSER_PASSWORD } from './api'
+
+const BASE_URL = process.env.E2E_BASE_URL ?? 'http://localhost:8000'
+
+/** 显式保证 i18n cookie 为 zh-cn，不依赖浏览器语言检测。 */
+export async function setLocaleCookie(page: Page, locale = 'zh-cn'): Promise<void> {
+  await page.context().addCookies([{
+    name: 'xadmin_i18n_locale',
+    value: locale,
+    url: BASE_URL,
+  }])
+}
+
+export async function login(
+  page: Page,
+  email: string = FIRST_SUPERUSER,
+  password: string = FIRST_SUPERUSER_PASSWORD,
+): Promise<void> {
+  if (!new URL(page.url()).pathname.startsWith('/login')) {
+    await page.goto('/login')
+  }
+  await setLocaleCookie(page)
+  await page.reload()
+  await page.getByTestId('login-email').fill(email)
+  await page.getByTestId('login-password').fill(password)
+  await page.getByTestId('login-submit').click()
+  await expect(page).not.toHaveURL(/\/login/)
+}
+
+export async function gotoUsers(page: Page): Promise<void> {
+  await setLocaleCookie(page)
+  await page.goto('/system/users')
+  await expect(page.getByTestId('users-table')).toBeVisible()
+}
+
+export function toastViewport(page: Page): Locator {
+  // USelectMenu 的 listbox 也带 data-slot="viewport"；用量标 ol 区分 toast 视口。
+  return page.locator('ol[data-slot="viewport"]')
+}
+
+export async function expectToast(page: Page, text: string | RegExp): Promise<void> {
+  await expect(toastViewport(page).getByText(text)).toBeVisible()
+}

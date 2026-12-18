@@ -107,7 +107,7 @@ Review-time judgement rules live in `CODING_STANDARDS.md`.
 
 Backend tests use pytest and coverage. Place tests under `backend/tests/<area>/test_*.py`, matching the module being exercised. Update API route, CRUD, and model tests when backend behavior changes. Locally run `cd backend && uv run pytest tests -q` against the `db` service; teardown restores the seeded baseline. The coverage gate is `[tool.coverage.report] fail_under` in `backend/pyproject.toml` (baseline value documented in the file), enforced by `backend/scripts/test.sh` (which runs `coverage report`) and therefore in CI.
 
-Frontend end-to-end tests use Playwright. The suite is being rewritten for Nuxt; keep specs focused on user workflows and add one per module as that module lands.
+Frontend end-to-end tests use Playwright. The suite is being rewritten for Nuxt; keep specs focused on user workflows and add one per module as that module lands. The users module (`frontend/tests/users.spec.ts`) is the first; the scaffold (config, `tests/helpers/{api,shell}.ts`, auth setup) and the `e2e` CI job landed with it (see #46). Run `bun run test` from the repo root; selectors prefer accessible names and only composite controls without stable ARIA roles/names carry `data-testid` in the `<page>-<target>` form (table, row/select checkboxes, `USelectMenu`, `USelect` page size, pagination).
 
 The frontend shell (login, layout, permission bootstrap, menu routing, tabs) is in place. Button gating goes through `usePermission().can(code)` only; menus come filtered from `/users/me`. Menu icons are lucide (`i-lucide-*`) and are bundled locally by `@iconify-json/lucide` (no runtime Iconify API).
 

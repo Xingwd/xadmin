@@ -9,8 +9,10 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "lint": "eslint .",
-    "typecheck": "nuxt typecheck",
-    "generate-client": "openapi-ts"
+    "typecheck": "nuxt typecheck && tsc -p tsconfig.e2e.json --noEmit",
+    "generate-client": "openapi-ts",
+    "test": "bunx playwright test",
+    "test:ui": "bunx playwright test --ui"
   },
   "dependencies": {
     "@nuxt/ui": "^4.13.2",
@@ -26,6 +28,7 @@
   "devDependencies": {
     "@hey-api/openapi-ts": "0.99.0",
     "@nuxt/eslint": "^1.17.0",
+    "@playwright/test": "1.66.1",
     "@types/node": "^26.6.11",
     "eslint": "^10.17.0",
     "tailwindcss": "4.3.5",
