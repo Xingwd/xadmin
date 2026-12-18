@@ -12,7 +12,6 @@ definePageMeta({ layout: false })
 const { t, locale, locales, setLocale } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const toast = useToast()
 const userStore = useUserStore()
 const tabsStore = useTabsStore()
 
@@ -51,9 +50,7 @@ async function onSubmit() {
     await router.replace(safeRedirect(route.query.redirect) ?? '/')
   }
   catch (error) {
-    const message = mapLoginError(error)
-    errorMessage.value = message
-    toast.add({ title: message, color: 'error', icon: 'i-lucide-circle-alert' })
+    errorMessage.value = mapLoginError(error)
   }
   finally {
     submitting.value = false

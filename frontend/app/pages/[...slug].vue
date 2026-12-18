@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { Component } from 'vue'
 import { MENU_COMPONENTS } from '~/utils/menu-components'
 
 const route = useRoute()
@@ -10,19 +11,24 @@ const menu = computed(() => findMenuByPath(userStore.menus, path.value))
 const componentKey = computed(() =>
   menu.value ? tabsStore.tabKey(menu.value.code) : 'missing',
 )
-const loader = computed(() => {
-  if (menu.value?.menu_item_type !== 'tab' || !menu.value.component) return null
-  return MENU_COMPONENTS[menu.value.component] ?? null
-})
 
-const asyncView = shallowRef<Component | null>(null)
-watch(
-  loader,
-  (load) => {
-    asyncView.value = load ? defineAsyncComponent(load) : null
-  },
-  { immediate: true },
-)
+// 每个逻辑组件名只包一次 defineAsyncComponent，保证 KeepAlive 看到的组件类型稳定。
+const viewCache = new Map<string, Component>()
+function resolveView(componentName: string): Component | null {
+  const loader = MENU_COMPONENTS[componentName]
+  if (!loader) return null
+  let view = viewCache.get(componentName)
+  if (!view) {
+    view = defineAsyncComponent(loader)
+    viewCache.set(componentName, view)
+  }
+  return view
+}
+
+const asyncView = computed<Component | null>(() => {
+  if (menu.value?.menu_item_type !== 'tab' || !menu.value.component) return null
+  return resolveView(menu.value.component)
+})
 </script>
 
 <template>
