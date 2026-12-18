@@ -109,6 +109,8 @@ Backend tests use pytest and coverage. Place tests under `backend/tests/<area>/t
 
 Frontend end-to-end tests use Playwright. The suite is being rewritten for Nuxt; keep specs focused on user workflows and add one per module as that module lands.
 
+The frontend shell (login, layout, permission bootstrap, menu routing, tabs) is in place. Button gating goes through `usePermission().can(code)` only; menus come filtered from `/users/me`. Menu icons are lucide (`i-lucide-*`) and are bundled locally by `@iconify-json/lucide` (no runtime Iconify API).
+
 ## Commit & Pull Request Guidelines
 
 Git history uses concise Conventional Commit-style prefixes such as `fix:`, `chore:`, and `refactor:`; Chinese descriptions are common and acceptable. Keep commits scoped to one change.
@@ -121,7 +123,7 @@ Pull requests should include a short summary, test results, issue links when ava
 - You can mix local and Docker Compose development: both the local dev servers and Docker Compose use the same ports (frontend 3000, backend 8000). Stop a Docker service and start its local equivalent without changing URLs.
 - The `docker compose watch` command is the preferred way to run the full stack during development, as it auto-reloads on file changes.
 - Pre-commit hooks use `prek` (not the traditional `pre-commit` package). After installing with `uv run prek install -f`, hooks run automatically on `git commit`.
-- The `generate-client` pre-commit hook has been removed: the API client is regenerated manually (`bash scripts/generate-client.sh`), never on commit. (The script's `generate-client` step lands with T3, #53; until then it is not run in CI either.)
+- The `generate-client` pre-commit hook has been removed: the API client (`frontend/app/client`, committed to git) is regenerated manually with `bash scripts/generate-client.sh` after backend API changes, and CI's `client-drift` job fails if it is out of date. Never hand-edit `frontend/app/client`.
 - Git worktrees do not check out ignored `node_modules`; run `scripts/setup-worktree.sh` so Nuxt and the pre-commit hooks can find dependencies.
 - Each git worktree is its own Docker Compose project (named after the directory). A worktree's `db` container binds host port 5432, so only one worktree can run it at a time; after finishing in a worktree, run `docker compose down -v` from inside it before removing the worktree, otherwise its container, network and `app-db-data` volume linger.
 - Nuxt 4 puts app code under `frontend/app` and translations under `frontend/i18n`; `frontend/tsconfig.json` extends the generated `.nuxt/tsconfig.json`, which `postinstall` (`nuxt prepare`) produces, so run `bun install` before `bun run typecheck` in a fresh worktree.

@@ -1,3 +1,5 @@
+import lucideIcons from '@iconify-json/lucide/icons.json'
+
 export default defineNuxtConfig({
   // 纯后台 SPA：不走服务端渲染，构建产物是静态文件，由后端同源托管。
 
@@ -23,9 +25,15 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
-      // 开发期指向本地后端；生产同源托管时可留空。
-      apiBase: 'http://localhost:8000',
+      // 开发期指向本地后端；生产同源托管时为空。可用 NUXT_PUBLIC_API_BASE 覆盖。
+      apiBase: process.env.NUXT_PUBLIC_API_BASE
+        ?? (process.env.NODE_ENV === 'development' ? 'http://localhost:8000' : ''),
     },
+  },
+
+  // 静态托管下不让 /login 生成目录页，避免 /login -> /login/ 的 307；由后端 index.html 回退直接服务。
+  routeRules: {
+    '/login': { prerender: false },
   },
   compatibilityDate: '2026-12-16',
 
@@ -54,6 +62,23 @@ export default defineNuxtConfig({
       useCookie: true,
       cookieKey: 'xadmin_i18n_locale',
       redirectOn: 'root',
+    },
+  },
+
+  // 菜单图标统一 lucide（i-lucide-*），整包本地打包，运行期不访问 Iconify API（离线/corpro 内网可用）。
+  icon: {
+    provider: 'none',
+    customCollections: [
+      {
+        prefix: 'lucide',
+        icons: lucideIcons.icons,
+        aliases: lucideIcons.aliases,
+      },
+    ],
+    clientBundle: {
+      scan: true,
+      // 整包 lucide 约 790KB（未压缩），高于默认 256KB 上限。
+      sizeLimitKb: 1024,
     },
   },
 })

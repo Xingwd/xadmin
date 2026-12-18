@@ -1,6 +1,66 @@
 export default defineI18nLocale(() => ({
   app: {
     name: 'XAdmin',
-    skeleton: 'The frontend skeleton is up; no business pages yet.',
+  },
+  common: {
+    loading: 'Loading…',
+    logout: 'Log out',
+    backHome: 'Back to home',
+  },
+  login: {
+    title: 'Sign in',
+    email: 'Email',
+    emailPlaceholder: 'Enter your email',
+    password: 'Password',
+    passwordPlaceholder: 'Enter your password',
+    submit: 'Sign in',
+    submitting: 'Signing in…',
+    emailRequired: 'Email is required',
+    emailInvalid: 'Invalid email address',
+    passwordRequired: 'Password is required',
+    errors: {
+      invalidCredentials: 'Incorrect email or password',
+      inactiveUser: 'This account is inactive',
+      failed: 'Sign in failed, please try again later',
+    },
+  },
+  shell: {
+    menus: 'Navigation',
+    collapse: 'Collapse sidebar',
+    expand: 'Expand sidebar',
+    openMenus: 'Open navigation',
+    userMenu: 'User menu',
+    tabs: {
+      label: 'Open pages',
+      actions: 'Tab actions',
+      refresh: 'Refresh current',
+      close: 'Close current',
+      closeLeft: 'Close left',
+      closeRight: 'Close right',
+      closeOthers: 'Close others',
+      closeAll: 'Close all',
+      fullscreen: 'Full screen',
+      exitFullscreen: 'Exit full screen',
+    },
+  },
+  errors: {
+    unauthorized: 'Your session has expired. Please sign in again.',
+    forbidden: 'You do not have permission to perform this action',
+  },
+  notFound: {
+    title: 'Page not found',
+    description: 'This page does not exist or you do not have permission to access it (403).',
+  },
+  placeholder: {
+    pending: 'This module has not been implemented yet.',
+  },
+  modules: {
+    home: 'Home',
+    userInfo: 'Profile',
+    menus: 'Menus',
+    permissions: 'Permissions',
+    roles: 'Roles',
+    users: 'Users',
+    operationLogs: 'Operation logs',
   },
 }))

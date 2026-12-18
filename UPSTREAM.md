@@ -75,6 +75,10 @@ git diff FETCH_HEAD..HEAD         # = 本项目的全部「有意分叉」
 | `backend/pyproject.toml` | 新增 `[tool.coverage.report] fail_under`（按实测覆盖率向下取整，数值与测量记录见该文件注释）。 | 后端覆盖率门禁，见 #36。 |
 | `backend/scripts/lint.sh` | `mypy` / `ty` / `ruff check` / `ruff format --check` 的检查范围由 `app` 扩到 `app tests`。 | 测试文件此前只在 pre-commit 里被 ruff 检查，本机 prek 不可用、`--no-verify` 提交时完全漏检；见 `/retro` 复盘。 |
 | `.pre-commit-config.yaml` | `local-mypy` / `local-ty` 钩子的检查范围由 `backend/app` 扩到 `backend/app backend/tests`。 | 与 `backend/scripts/lint.sh` 范围保持一致。 |
+| `frontend/` | 前端外壳：登录页、布局、侧边栏菜单、标签栏与全屏、catch-all 动态路由、`usePermission()`、Pinia user/tabs store、`/users/me` bootstrap、生成的 API 客户端（`frontend/app/client`，进 git）、lucide 图标本地打包。 | T3（#53）。 |
+| `scripts/generate-client.sh` | 重生成客户端后删除临时 `frontend/openapi.json`（该文件已进 `.gitignore`），步骤改为 `bun run --filter frontend generate-client`。 | T3（#53）；客户端生成落点。 |
+| `backend/app/main.py` | `app.frontend(...)` 显式 `fallback="index.html"`。 | Nuxt 静态产物带 `404.html`，FastAPI 默认 `auto` 回退会让深链返回 404 状态码。 |
+| `.github/workflows/ci.yml` | 新增 `client-drift` job：重生成客户端后 `git diff --exit-code -- frontend/app/client`。 | 见 #31 研究结论与 #36；客户端漂移检查。 |
 
 ## 与上游的关系
 

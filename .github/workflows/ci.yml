@@ -77,3 +77,36 @@ jobs:
         run: bun run --filter frontend typecheck
       - name: Build static SPA
         run: bun run --filter frontend generate
+
+  client-drift:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "latest-known"
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .node-version
+      - name: Set up bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.5
+      - name: Install backend dependencies
+        run: uv sync --frozen --all-packages
+      - name: Install frontend dependencies
+        run: bun install --frozen-lockfile
+      - name: Regenerate API client
+        run: bash scripts/generate-client.sh
+      - name: Fail if generated client is out of date
+        run: git diff --exit-code -- frontend/app/client

@@ -1,6 +1,66 @@
 export default defineI18nLocale(() => ({
   app: {
     name: 'XAdmin',
-    skeleton: '前端骨架已就位，业务页面尚未实现。',
+  },
+  common: {
+    loading: '加载中…',
+    logout: '退出登录',
+    backHome: '返回首页',
+  },
+  login: {
+    title: '登录',
+    email: '邮箱',
+    emailPlaceholder: '请输入邮箱',
+    password: '密码',
+    passwordPlaceholder: '请输入密码',
+    submit: '登录',
+    submitting: '登录中…',
+    emailRequired: '请输入邮箱',
+    emailInvalid: '邮箱格式不正确',
+    passwordRequired: '请输入密码',
+    errors: {
+      invalidCredentials: '邮箱或密码错误',
+      inactiveUser: '账号已停用',
+      failed: '登录失败，请稍后重试',
+    },
+  },
+  shell: {
+    menus: '导航菜单',
+    collapse: '收起侧边栏',
+    expand: '展开侧边栏',
+    openMenus: '打开导航菜单',
+    userMenu: '用户菜单',
+    tabs: {
+      label: '已打开的页面',
+      actions: '标签页操作',
+      refresh: '刷新当前',
+      close: '关闭当前',
+      closeLeft: '关闭左侧',
+      closeRight: '关闭右侧',
+      closeOthers: '关闭其他',
+      closeAll: '关闭全部',
+      fullscreen: '全屏',
+      exitFullscreen: '退出全屏',
+    },
+  },
+  errors: {
+    unauthorized: '登录状态已失效，请重新登录',
+    forbidden: '没有权限执行该操作',
+  },
+  notFound: {
+    title: '页面不存在',
+    description: '该页面不存在，或您没有访问权限（403）。',
+  },
+  placeholder: {
+    pending: '该模块尚未实现。',
+  },
+  modules: {
+    home: '主页',
+    userInfo: '个人信息',
+    menus: '菜单管理',
+    permissions: '权限管理',
+    roles: '角色管理',
+    users: '用户管理',
+    operationLogs: '操作日志',
   },
 }))
