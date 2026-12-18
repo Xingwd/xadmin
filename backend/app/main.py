@@ -36,4 +36,5 @@ app.add_middleware(
 )
 
 app.include_router(api_router, prefix=settings.API_V1_STR)
-app.frontend("/", directory=FRONTEND_DIR)
+# Nuxt 静态产物自带 404.html；auto 回退会让深链返回 404 状态码，固定用 index.html 回退。
+app.frontend("/", directory=FRONTEND_DIR, fallback="index.html")

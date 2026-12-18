@@ -9,7 +9,8 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "lint": "eslint .",
-    "typecheck": "nuxt typecheck"
+    "typecheck": "nuxt typecheck",
+    "generate-client": "openapi-ts"
   },
   "dependencies": {
     "@nuxt/ui": "^4.13.2",
@@ -19,9 +20,11 @@
     "@pinia/nuxt": "^1.0.3",
     "nuxt": "^4.7.1",
     "pinia": "^4.1.0",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "@iconify-json/lucide": "1.2.167"
   },
   "devDependencies": {
+    "@hey-api/openapi-ts": "0.99.0",
     "@nuxt/eslint": "^1.17.0",
     "@types/node": "^26.6.11",
     "eslint": "^10.17.0",
