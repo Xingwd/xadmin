@@ -3,7 +3,6 @@ export default defineI18nLocale(() => ({
     name: 'XAdmin',
   },
   common: {
-    loading: '加载中…',
     logout: '退出登录',
     backHome: '返回首页',
     save: '保存',

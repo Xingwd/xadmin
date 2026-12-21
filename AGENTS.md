@@ -21,6 +21,7 @@ Authorization: system permission codes are declared in `backend/app/core/permiss
 - `bun run generate`: build the static SPA (`ssr: false`); the deployable artifact is `.output/public`.
 - `bun run preview`: preview the production build.
 - `bun run lint`, `bun run typecheck`: run ESLint and Nuxt type checks.
+- `bun run --filter frontend check:i18n`: verify zh-cn/en locale keys match and every key is referenced in `frontend/app`.
 
 ### Backend
 
@@ -67,22 +68,7 @@ Node is only needed for the toolchain and the `nuxt` CLI, never for the app runt
 
 ## Quick Start
 
-For new contributors:
-
-```bash
-# 1. Install dependencies
-cd frontend && bun install
-cd ../backend && uv sync
-
-# 2. Configure environment
-# Edit .env directly (the backend reads `.env` via `env_file="../.env"`)
-
-# 3. Start the full stack
-docker compose watch
-
-# 4. Apply database migrations (first run only)
-cd backend && uv run alembic upgrade head
-```
+For new contributors: install dependencies (`cd frontend && bun install`, `cd ../backend && uv sync`), edit `.env` directly (the backend reads it via `env_file="../.env"`), then run `docker compose watch` and, on the first run only, `cd backend && uv run alembic upgrade head`.
 
 In a fresh git worktree, run `bash scripts/setup-worktree.sh` first: it ensures `.env` files exist, links or installs `node_modules`, and runs `uv sync`.
 
@@ -105,7 +91,7 @@ Review-time judgement rules live in `CODING_STANDARDS.md`.
 
 ## Testing Guidelines
 
-Backend tests use pytest and coverage. Place tests under `backend/tests/<area>/test_*.py`, matching the module being exercised. Update API route, CRUD, and model tests when backend behavior changes. Locally run `cd backend && uv run pytest tests -q` against the `db` service; teardown restores the seeded baseline. The coverage gate is `[tool.coverage.report] fail_under` in `backend/pyproject.toml` (baseline value documented in the file), enforced by `backend/scripts/test.sh` (which runs `coverage report`) and therefore in CI.
+Backend tests use pytest and coverage. Place tests under `backend/tests/<area>/test_*.py`, matching the module being exercised. Update API route, CRUD, and model tests when backend behavior changes. Locally run `cd backend && uv run pytest tests -q` against the `db` service; teardown restores the seeded baseline. On a fresh database (new worktree or volume), run `cd backend && uv run bash scripts/prestart.sh` first (migrations + seed), otherwise pytest fails on missing tables. The coverage gate is `[tool.coverage.report] fail_under` in `backend/pyproject.toml` (baseline value documented in the file), enforced by `backend/scripts/test.sh` (which runs `coverage report`) and therefore in CI.
 
 Frontend end-to-end tests use Playwright. The suite is being rewritten for Nuxt; keep specs focused on user workflows and add one per module as that module lands. The users module (`frontend/tests/users.spec.ts`) is the first; the scaffold (config, `tests/helpers/{api,shell}.ts`, auth setup) and the `e2e` CI job landed with it (see #46). Run `bun run test` from the repo root; selectors prefer accessible names and only composite controls without stable ARIA roles/names carry `data-testid` in the `<page>-<target>` form (table, row/select checkboxes, `USelectMenu`, `USelect` page size, pagination).
 
@@ -121,13 +107,13 @@ Pull requests should include a short summary, test results, issue links when ava
 
 - The backend lint script runs both `mypy` and `ty` (a newer Python type checker). Both must pass.
 - You can mix local and Docker Compose development: both the local dev servers and Docker Compose use the same ports (frontend 3000, backend 8000). Stop a Docker service and start its local equivalent without changing URLs.
-- The `docker compose watch` command is the preferred way to run the full stack during development, as it auto-reloads on file changes.
 - Pre-commit hooks use `prek` (not the traditional `pre-commit` package). After installing with `uv run prek install -f`, hooks run automatically on `git commit`.
 - The `generate-client` pre-commit hook has been removed: the API client (`frontend/app/client`, committed to git) is regenerated manually with `bash scripts/generate-client.sh` after backend API changes, and CI's `client-drift` job fails if it is out of date. Never hand-edit `frontend/app/client`.
 - Git worktrees do not check out ignored `node_modules`; run `scripts/setup-worktree.sh` so Nuxt and the pre-commit hooks can find dependencies. It only links the main checkout's `node_modules` when `package.json`/`bun.lock` are identical; otherwise it runs `bun install --frozen-lockfile` inside the worktree.
 - Each git worktree is its own Docker Compose project (named after the directory). A worktree's `db` container binds host port 5432, so only one worktree can run it at a time; after finishing in a worktree, run `docker compose down -v` from inside it before removing the worktree, otherwise its container, network and `app-db-data` volume linger.
 - Nuxt 4 puts app code under `frontend/app` and translations under `frontend/i18n`; `frontend/tsconfig.json` extends the generated `.nuxt/tsconfig.json`, which `postinstall` (`nuxt prepare`) produces, so run `bun install` before `bun run typecheck` in a fresh worktree.
 - `local-frontend-typecheck` pre-commit hook runs `bun run --filter frontend typecheck` on frontend changes; if `prek` is not installed locally, run it manually before committing.
+- `local-i18n-check` pre-commit hook (and the CI `frontend` job) runs `bun run --filter frontend check:i18n`: zh-cn and en keys must match and every key must be referenced from `frontend/app` (dynamic keys like `` t(`modules.${view}`) `` count by prefix).
 
 ## Security & Configuration Tips
 

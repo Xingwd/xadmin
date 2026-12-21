@@ -38,6 +38,14 @@ repos:
         types: [text]
         files: ^frontend/
 
+      - id: local-i18n-check
+        name: i18n key check
+        entry: bun run --filter frontend check:i18n
+        pass_filenames: false
+        language: system
+        types: [text]
+        files: ^frontend/
+
       - id: local-ruff-check
         name: ruff check
         entry: uv run ruff check --force-exclude --fix --exit-non-zero-on-fix
