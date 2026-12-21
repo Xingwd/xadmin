@@ -6,7 +6,11 @@ import lucideIcons from '@iconify-json/lucide/icons.json'
 export default defineNuxtModule({
   meta: { name: 'lucide-icon-names' },
   setup() {
-    const names = Object.keys(lucideIcons.icons).map(name => `i-lucide-${name}`)
+    // 包含正式图标与别名：nuxt.config.ts 打包的集合两者都带。
+    const names = [
+      ...Object.keys(lucideIcons.icons),
+      ...Object.keys(lucideIcons.aliases ?? {}),
+    ].map(name => `i-lucide-${name}`)
     addTemplate({
       filename: 'lucide-icon-names.ts',
       write: true,

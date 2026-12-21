@@ -51,7 +51,11 @@ def test_read_menu_tree_nests_children(
     )
     assert child.status_code == 201
 
-    r = client.get(f"{settings.API_V1_STR}/menus/", headers=superuser_token_headers)
+    r = client.get(
+        f"{settings.API_V1_STR}/menus/",
+        params={"limit": 100},
+        headers=superuser_token_headers,
+    )
     assert r.status_code == 200
     tree = r.json()["data"]
     root_node = next(item for item in tree if item["code"] == root_code)
@@ -579,6 +583,39 @@ def test_update_menu_to_tab_autofills_component(
     db.expire_all()
     updated = db.get(Menu, menu.id)
     assert updated is not None
+    assert updated.component == code
+
+
+def test_update_tab_menu_with_blank_component_keeps_code_default(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    code = random_lower_string()
+    created = client.post(
+        f"{settings.API_V1_STR}/menus/",
+        headers=superuser_token_headers,
+        json=_menu_payload(code, menu_item_type="tab", path=code),
+    )
+    assert created.status_code == 201
+    menu = menu_crud.get_menu_by_code(session=db, code=code)
+    assert menu is not None
+    assert menu.component == code
+
+    # 表单把留空（自动取 code）的 component 作为 null 提交
+    r = client.put(
+        f"{settings.API_V1_STR}/menus/{menu.id}",
+        headers=superuser_token_headers,
+        json={
+            "title": "改名后的路由菜单",
+            "menu_item_type": "tab",
+            "path": code,
+            "component": None,
+        },
+    )
+    assert r.status_code == 200
+    db.expire_all()
+    updated = db.get(Menu, menu.id)
+    assert updated is not None
+    assert updated.title == "改名后的路由菜单"
     assert updated.component == code
 
 

@@ -312,7 +312,6 @@ export default defineI18nLocale(() => ({
         icon: '图标',
         menu_item_type: '呈现方式',
         path: '路径 / 链接',
-        component: '逻辑组件名',
         weight: '排序',
         visibility: '可见性权限',
         status: '状态',

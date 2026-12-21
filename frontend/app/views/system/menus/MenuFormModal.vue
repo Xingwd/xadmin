@@ -187,46 +187,48 @@ function isDescendantOf(
   return false
 }
 
-// 加载到的菜单候选 + 当前父级合并去重；编辑时排除自身与后代，防止选到非法父级。
-const parentOptions = computed<SelectOption[]>(() => {
+// 已加载候选 + 当前值合并去重：加载失败时不清空已有 ID，回显用已加载标题或页面传入的兜底标题。
+function mergeCurrentOption(
+  loaded: { id: string, title: string, code?: string }[],
+  currentId: string | null | undefined,
+  fallbackLabel: string | undefined,
+): SelectOption[] {
   const merged = new Map<string, SelectOption>()
-  const editing = props.menu
-  const currentParentId = editing?.parent_id
-  if (currentParentId) {
-    merged.set(currentParentId, {
-      id: currentParentId,
-      label: menuOptions.value.find(option => option.id === currentParentId)?.title
-        || props.parentTitle
-        || currentParentId,
-      code: '',
-    })
-  }
-  const byId = new Map(menuOptions.value.map(option => [option.id, option]))
-  for (const option of menuOptions.value) {
-    if (editing && (option.id === editing.id || isDescendantOf(option, editing.id, byId))) continue
-    merged.set(option.id, { id: option.id, label: option.title, code: option.code })
-  }
-  return [...merged.values()]
-})
-
-// 加载到的权限候选 + 当前可见性权限合并去重，加载失败时不清空已有项。
-const permissionOptions = computed<SelectOption[]>(() => {
-  const merged = new Map<string, SelectOption>()
-  const currentId = props.menu?.visibility_permission_id
   if (currentId) {
     merged.set(currentId, {
       id: currentId,
-      label: permissions.value.find(option => option.id === currentId)?.title
-        || props.visibilityPermissionLabel
-        || currentId,
+      label: loaded.find(option => option.id === currentId)?.title || fallbackLabel || currentId,
       code: '',
     })
   }
-  for (const option of permissions.value) {
-    merged.set(option.id, { id: option.id, label: option.title, code: option.code })
+  for (const option of loaded) {
+    merged.set(option.id, { id: option.id, label: option.title, code: option.code ?? '' })
   }
   return [...merged.values()]
+}
+
+// 编辑时排除自身与后代，防止选到非法父级。
+const parentOptions = computed<SelectOption[]>(() => {
+  const editing = props.menu
+  const byId = new Map(menuOptions.value.map(option => [option.id, option]))
+  const candidates = editing
+    ? menuOptions.value.filter(option =>
+        option.id !== editing.id && !isDescendantOf(option, editing.id, byId))
+    : menuOptions.value
+  return mergeCurrentOption(
+    candidates.map(option => ({ id: option.id, title: option.title, code: option.code })),
+    editing?.parent_id,
+    props.parentTitle,
+  )
 })
+
+const permissionOptions = computed<SelectOption[]>(() =>
+  mergeCurrentOption(
+    permissions.value.map(option => ({ id: option.id, title: option.title, code: option.code })),
+    props.menu?.visibility_permission_id,
+    props.visibilityPermissionLabel,
+  ),
+)
 
 const open = computed({
   get: () => props.open,

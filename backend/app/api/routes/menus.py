@@ -234,7 +234,10 @@ def update_menu(*, session: SessionDep, id: UUID, menu_in: MenuUpdate) -> Messag
         component=effective_component,
         code=effective_code,
     )
-    if effective_component is not None and effective_component != menu.component:
+    # 即使默认值与现有值相同，显式提交 null 时也要回写，避免把 component 清空。
+    if effective_component is not None and (
+        effective_component != menu.component or "component" in data
+    ):
         data["component"] = effective_component
     _validate_item_type(
         menu_item_type=effective_type,

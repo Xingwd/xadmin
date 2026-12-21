@@ -16,7 +16,7 @@ import {
 } from './helpers/api'
 import { expectToast, gotoMenus, login, searchMenus } from './helpers/shell'
 
-async function menuRow(page: Page, code: string) {
+function menuRow(page: Page, code: string) {
   return page.getByRole('row').filter({ hasText: code })
 }
 
@@ -65,14 +65,14 @@ test.describe('菜单管理', () => {
       await page.reload()
       await expect(page.getByTestId('menus-table')).toBeVisible()
 
-      const parentCell = page.getByTestId('menu-title-cell').filter({ hasText: `树父 ${prefix}` })
-      const childCell = page.getByTestId('menu-title-cell').filter({ hasText: `树子 ${prefix}` })
+      const parentCell = page.getByTestId('menus-title-cell').filter({ hasText: `树父 ${prefix}` })
+      const childCell = page.getByTestId('menus-title-cell').filter({ hasText: `树子 ${prefix}` })
       await expect(parentCell).toHaveAttribute('data-depth', '0')
       await expect(childCell).toHaveAttribute('data-depth', '1')
 
       // 子行图标按 Iconify 名称渲染
-      const childRow = await menuRow(page, childCode)
-      const icon = childRow.getByTestId('menu-icon')
+      const childRow = menuRow(page, childCode)
+      const icon = childRow.getByTestId('menus-icon')
       await expect(icon).toHaveAttribute('data-icon', 'i-lucide-rocket')
       await expect(icon.locator('span.iconify')).toHaveAttribute('class', /rocket/)
 
@@ -140,10 +140,10 @@ test.describe('菜单管理', () => {
       await expect(dialog).toBeHidden()
 
       await searchMenus(page, code)
-      const row = await menuRow(page, code)
+      const row = menuRow(page, code)
       await expect(row).toBeVisible()
-      await expect(row.getByTestId('menu-type')).toHaveAttribute('data-type', 'tab')
-      await expect(row.getByTestId('menu-icon')).toHaveAttribute('data-icon', 'i-lucide-rocket')
+      await expect(row.getByTestId('menus-type')).toHaveAttribute('data-type', 'tab')
+      await expect(row.getByTestId('menus-icon')).toHaveAttribute('data-icon', 'i-lucide-rocket')
 
       const created = await findMenuByCode(api, code)
       expect(created).not.toBeNull()
@@ -157,6 +157,49 @@ test.describe('菜单管理', () => {
 
       // 保存后侧边栏按新结构呈现
       await expect(page.getByRole('link', { name: title })).toBeVisible()
+
+      // 再次编辑只改标题：留空的逻辑组件名不会被清空
+      await row.getByRole('button', { name: '编辑' }).click()
+      const editDialog = page.getByRole('dialog')
+      await expect(editDialog).toBeVisible()
+      await editDialog.getByLabel('菜单名称').fill(`${title} 改名`)
+      await editDialog.getByRole('button', { name: '保存' }).click()
+      await expectToast(page, '菜单已更新')
+      await expect(editDialog).toBeHidden()
+      const afterEdit = await api.get(`/api/v1/menus/${created!.id}`)
+      const afterEditBody = await afterEdit.json() as { component: string | null }
+      expect(afterEditBody.component).toBe(code)
+    }
+    finally {
+      const created = await findMenuByCode(api, code)
+      if (created) await deleteTestMenu(api, created.id)
+      await api.dispose()
+    }
+  })
+
+  test('新增 tab 菜单可指定逻辑组件名', async ({ page }) => {
+    const api = await superuserApi()
+    const marker = uniqueSuffix()
+    const code = `e2e.tab-custom-${marker}`
+    const component = `custom.component-${marker}`
+    try {
+      await page.getByRole('button', { name: '新增' }).click()
+      const dialog = page.getByRole('dialog')
+      await expect(dialog).toBeVisible()
+      await dialog.getByLabel('菜单名称').fill(`自定义组件菜单 ${marker}`)
+      await dialog.getByLabel('菜单标识').fill(code)
+      await dialog.getByRole('radio', { name: '前端路由' }).click()
+      await dialog.getByLabel('路由路径').fill(`e2e-tab-custom-${marker}`)
+      await dialog.getByLabel('逻辑组件名').fill(component)
+      await dialog.getByRole('button', { name: '保存' }).click()
+      await expectToast(page, '菜单已创建')
+      await expect(dialog).toBeHidden()
+
+      const created = await findMenuByCode(api, code)
+      expect(created).not.toBeNull()
+      const detail = await api.get(`/api/v1/menus/${created!.id}`)
+      const body = await detail.json() as { component: string | null }
+      expect(body.component).toBe(component)
     }
     finally {
       const created = await findMenuByCode(api, code)
@@ -205,8 +248,8 @@ test.describe('菜单管理', () => {
       expect(link!.menu_item_type).toBe('link')
 
       await searchMenus(page, marker)
-      await expect((await menuRow(page, iframeCode)).getByTestId('menu-type')).toHaveAttribute('data-type', 'iframe')
-      await expect((await menuRow(page, linkCode)).getByTestId('menu-type')).toHaveAttribute('data-type', 'link')
+      await expect((menuRow(page, iframeCode)).getByTestId('menus-type')).toHaveAttribute('data-type', 'iframe')
+      await expect((menuRow(page, linkCode)).getByTestId('menus-type')).toHaveAttribute('data-type', 'link')
     }
     finally {
       for (const code of [iframeCode, linkCode]) {
@@ -224,8 +267,10 @@ test.describe('菜单管理', () => {
     const childCode = `e2e.edit-child-${marker}`
     const parentTitle = `编辑父级 ${marker}`
     const childTitle = `编辑子级 ${marker}`
+    const siblingTitle = `同级子级 ${marker}`
     let parentId: string | null = null
     let childId: string | null = null
+    let siblingId: string | null = null
     try {
       const parent = await createTestMenu(api, {
         code: parentCode,
@@ -240,15 +285,22 @@ test.describe('菜单管理', () => {
         weight: 1,
       })
       childId = child.id
+      const sibling = await createTestMenu(api, {
+        code: `e2e.edit-sibling-${marker}`,
+        title: siblingTitle,
+        parent_id: parent.id,
+        weight: 100,
+      })
+      siblingId = sibling.id
 
       await searchMenus(page, childCode)
-      const row = await menuRow(page, childCode)
+      const row = menuRow(page, childCode)
       await row.getByRole('button', { name: '编辑' }).click()
       const dialog = page.getByRole('dialog')
       await expect(dialog).toBeVisible()
 
       await selectOption(page, 'menu-form-parent', parentTitle)
-      await dialog.getByLabel('排序').fill('50')
+      await dialog.getByLabel('排序').fill('200')
       await selectOption(page, 'menu-form-visibility', '查看用户')
       await dialog.getByRole('button', { name: '保存' }).click()
       await expectToast(page, '菜单已更新')
@@ -257,19 +309,25 @@ test.describe('菜单管理', () => {
       const updated = await findMenuByCode(api, childCode)
       expect(updated).not.toBeNull()
       expect(updated!.parent_id).toBe(parentId)
-      expect(updated!.weight).toBe(50)
+      expect(updated!.weight).toBe(200)
 
       const detail = await api.get(`/api/v1/menus/${childId}`)
       const body = await detail.json() as { visibility_permission_id: string | null }
       expect(body.visibility_permission_id).not.toBeNull()
 
-      // 侧边栏按新层级呈现：展开父级后可看到子菜单
-      const parentTrigger = page.getByRole('button', { name: parentTitle })
-      await expect(parentTrigger).toBeVisible()
-      await parentTrigger.click()
+      // 侧边栏按新层级与排序呈现：展开父级后子菜单排在同级之前
+      const parentTrigger = page.getByRole('link', { name: parentTitle })
+        .or(page.getByRole('button', { name: parentTitle }))
+      await expect(parentTrigger.first()).toBeVisible()
+      await parentTrigger.first().click()
       await expect(page.getByRole('link', { name: childTitle })).toBeVisible()
+      await expect(page.getByRole('link', { name: siblingTitle })).toBeVisible()
+      const linkTexts = await page.getByRole('complementary').getByRole('link').allTextContents()
+      expect(linkTexts.findIndex(text => text.includes(childTitle)))
+        .toBeLessThan(linkTexts.findIndex(text => text.includes(siblingTitle)))
     }
     finally {
+      if (siblingId) await deleteTestMenu(api, siblingId)
       if (childId) await deleteTestMenu(api, childId)
       if (parentId) await deleteTestMenu(api, parentId)
       await api.dispose()
@@ -300,7 +358,7 @@ test.describe('菜单管理', () => {
       childId = child.id
 
       await searchMenus(page, parentCode)
-      const row = await menuRow(page, parentCode)
+      const row = menuRow(page, parentCode)
       await row.getByRole('button', { name: '删除' }).click()
       const dialog = page.getByRole('dialog')
       await expect(dialog).toContainText(parentTitle)

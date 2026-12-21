@@ -109,10 +109,7 @@ const {
   { default: () => [] as MenuOption[] },
 )
 
-const {
-  data: permissionOptions,
-  refresh: refreshPermissionOptions,
-} = useAsyncData(
+const { data: permissionOptions } = useAsyncData(
   'system-menus:permissions',
   () => PermissionsService.readPermissionOptions(),
   { default: () => [] as PermissionOption[] },
@@ -219,12 +216,12 @@ function onLimitChange(value: number | string) {
   updateQuery({ limit, page: DEFAULT_PAGE })
 }
 
-// 菜单结构改动后：刷新当前列表与展示用选项，并重新拉取 /users/me 让侧边栏立即按新结构呈现。
+// 菜单结构改动后：刷新当前列表与菜单展示选项，并重新拉取 /users/me 让侧边栏立即按新结构呈现。
 async function refreshAfterChange() {
   await Promise.all([
     refresh(),
     refreshMenuOptions(),
-    refreshPermissionOptions(),
+    // 侧边栏刷新失败不影响列表操作，列表错误态仍由 loadError 呈现。
     userStore.refreshMe().catch(() => {}),
   ])
 }
@@ -302,18 +299,28 @@ async function confirmDelete() {
   }
 }
 
-function typeLabel(type: MenuItemType | null | undefined): string {
-  if (type === 'tab') return t('system.menus.type.tab')
-  if (type === 'iframe') return t('system.menus.type.iframe')
-  if (type === 'link') return t('system.menus.type.link')
-  return t('system.menus.type.dir')
+type MenuTypeMeta = {
+  labelKey: string
+  color: 'neutral' | 'primary' | 'success' | 'warning'
 }
 
-function typeColor(type: MenuItemType | null | undefined): 'neutral' | 'primary' | 'success' | 'warning' {
-  if (type === 'tab') return 'primary'
-  if (type === 'iframe') return 'success'
-  if (type === 'link') return 'warning'
-  return 'neutral'
+const MENU_TYPE_META: Record<'dir' | MenuItemType, MenuTypeMeta> = {
+  dir: { labelKey: 'system.menus.type.dir', color: 'neutral' },
+  tab: { labelKey: 'system.menus.type.tab', color: 'primary' },
+  iframe: { labelKey: 'system.menus.type.iframe', color: 'success' },
+  link: { labelKey: 'system.menus.type.link', color: 'warning' },
+}
+
+function typeMeta(type: MenuItemType | null | undefined): MenuTypeMeta {
+  return MENU_TYPE_META[type ?? 'dir']
+}
+
+function typeLabel(type: MenuItemType | null | undefined): string {
+  return t(typeMeta(type).labelKey)
+}
+
+function typeColor(type: MenuItemType | null | undefined): MenuTypeMeta['color'] {
+  return typeMeta(type).color
 }
 
 function visibilityTitle(menu: MenuTreePublic): string {
@@ -424,7 +431,7 @@ function menuLink(menu: MenuTreePublic): string {
         <div
           class="flex items-center gap-1"
           :style="{ paddingLeft: `${row.depth * 1.25}rem` }"
-          data-testid="menu-title-cell"
+          data-testid="menus-title-cell"
           :data-depth="row.depth"
           :data-code="row.original.code"
         >
@@ -457,7 +464,7 @@ function menuLink(menu: MenuTreePublic): string {
         <div
           v-if="row.original.icon"
           class="flex items-center gap-1"
-          data-testid="menu-icon"
+          data-testid="menus-icon"
           :data-icon="row.original.icon"
         >
           <UIcon
@@ -478,7 +485,7 @@ function menuLink(menu: MenuTreePublic): string {
           variant="subtle"
           size="sm"
           :label="typeLabel(row.original.menu_item_type)"
-          data-testid="menu-type"
+          data-testid="menus-type"
           :data-type="row.original.menu_item_type ?? 'dir'"
         />
       </template>
@@ -495,13 +502,13 @@ function menuLink(menu: MenuTreePublic): string {
         <span
           v-if="row.original.visibility_permission_id"
           class="text-muted"
-          data-testid="menu-visibility"
+          data-testid="menus-visibility"
           :data-permission-id="row.original.visibility_permission_id"
         >{{ visibilityTitle(row.original) }}</span>
         <span
           v-else
           class="text-muted"
-          data-testid="menu-visibility"
+          data-testid="menus-visibility"
         >—</span>
       </template>
 

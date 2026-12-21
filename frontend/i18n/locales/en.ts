@@ -312,7 +312,6 @@ export default defineI18nLocale(() => ({
         icon: 'Icon',
         menu_item_type: 'Type',
         path: 'Path / URL',
-        component: 'Component',
         weight: 'Order',
         visibility: 'Visibility permission',
         status: 'Status',
