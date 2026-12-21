@@ -37,4 +37,11 @@ app.add_middleware(
 
 app.include_router(api_router, prefix=settings.API_V1_STR)
 # Nuxt 静态产物自带 404.html；auto 回退会让深链返回 404 状态码，固定用 index.html 回退。
-app.frontend("/", directory=FRONTEND_DIR, fallback="index.html")
+# FastAPI 的 check_dir="auto" 只看 os.environ["FASTAPI_ENV"]，读不到 .env 里的值；
+# 这里按 settings 判定，让全新 worktree 里直接跑 pytest 时无需先构建前端产物。
+app.frontend(
+    "/",
+    directory=FRONTEND_DIR,
+    fallback="index.html",
+    check_dir=settings.FASTAPI_ENV != "development",
+)
