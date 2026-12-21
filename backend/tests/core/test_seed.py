@@ -122,7 +122,11 @@ def _flatten_menus(nodes: list[dict[str, object]]) -> dict[str, dict[str, object
 def _fetch_menu_tree(
     client: TestClient, headers: dict[str, str]
 ) -> dict[str, dict[str, object]]:
-    r = client.get(f"{settings.API_V1_STR}/menus/", headers=headers)
+    r = client.get(
+        f"{settings.API_V1_STR}/menus/",
+        params={"limit": 100},
+        headers=headers,
+    )
     assert r.status_code == 200
     return _flatten_menus(r.json()["data"])
 

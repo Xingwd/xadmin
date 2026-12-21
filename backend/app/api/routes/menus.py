@@ -23,6 +23,7 @@ from app.models.menu import (
     MenuUpdate,
     UserMenuTreePublic,
 )
+from app.models.query import PaginationParams
 
 router = APIRouter()
 
@@ -110,12 +111,18 @@ def _normalize_create(menu_in: MenuCreate) -> MenuCreate:
 )
 def read_menus(
     session: SessionDep,
+    pagination: PaginationParams = Depends(),
     quick_search: str | None = Query(default=None, description="Quick search"),
 ) -> MenuTreesPublic:
     """
-    Read the full menu tree for menu management.
+    Read a page of the menu tree for menu management.
     """
-    return crud.get_menu_trees(session=session, quick_search=quick_search)
+    return crud.get_menu_trees(
+        session=session,
+        quick_search=quick_search,
+        skip=pagination.skip,
+        limit=pagination.limit,
+    )
 
 
 @router.get("/me", response_model=Sequence[UserMenuTreePublic])
@@ -227,7 +234,10 @@ def update_menu(*, session: SessionDep, id: UUID, menu_in: MenuUpdate) -> Messag
         component=effective_component,
         code=effective_code,
     )
-    if effective_component is not None and effective_component != menu.component:
+    # 即使默认值与现有值相同，显式提交 null 时也要回写，避免把 component 清空。
+    if effective_component is not None and (
+        effective_component != menu.component or "component" in data
+    ):
         data["component"] = effective_component
     _validate_item_type(
         menu_item_type=effective_type,

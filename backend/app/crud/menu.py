@@ -81,12 +81,18 @@ def get_menus(*, session: Session) -> Sequence[Menu]:
 
 
 def get_menu_trees(
-    *, session: Session, quick_search: str | None = None
+    *,
+    session: Session,
+    quick_search: str | None = None,
+    skip: int = 0,
+    limit: int = 10,
 ) -> MenuTreesPublic:
-    """Return the full menu tree for menu management.
+    """Return one page of the menu tree for menu management.
 
     A quick search returns flat matches so a matching child is never hidden by
-    an absent parent.
+    an absent parent. Otherwise top-level trees are paginated and each tree is
+    returned with its full subtree. ``count`` is the total number of top-level
+    trees (or matching menus when searching).
     """
     statement = select(Menu).order_by(col(Menu.weight).desc(), col(Menu.code))
     statement = statement.where(
@@ -95,22 +101,28 @@ def get_menu_trees(
     menus = session.exec(statement).all()
 
     if quick_search:
+        total = len(menus)
+        page = menus[skip : skip + limit]
         return MenuTreesPublic(
-            data=[MenuTreePublic(**menu.model_dump()) for menu in menus]
+            data=[MenuTreePublic(**menu.model_dump()) for menu in page],
+            count=total,
         )
 
     children_by_parent: dict[UUID | None, list[Menu]] = {}
     for menu in menus:
         children_by_parent.setdefault(menu.parent_id, []).append(menu)
 
+    roots = [menu for menu in menus if menu.parent_id is None]
+    page_roots = roots[skip : skip + limit]
     return MenuTreesPublic(
         data=_build_tree(
-            [menu for menu in menus if menu.parent_id is None],
+            page_roots,
             children_by_parent,
             to_node=lambda menu, children: MenuTreePublic(
                 **menu.model_dump(exclude={"children"}), children=children
             ),
-        )
+        ),
+        count=len(roots),
     )
 
 

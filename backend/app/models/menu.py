@@ -78,6 +78,7 @@ class MenuTreePublic(MenuBase):
 
 class MenuTreesPublic(SQLModel):
     data: list[MenuTreePublic]
+    count: int
 
 
 class MenuOption(SQLModel):

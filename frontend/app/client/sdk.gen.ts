@@ -446,7 +446,7 @@ export class MenusService {
     /**
      * Read Menus
      *
-     * Read the full menu tree for menu management.
+     * Read a page of the menu tree for menu management.
      */
     public static readMenus<ThrowOnError extends boolean = true>(options?: Options<MenusReadMenusData, ThrowOnError>): RequestResult<MenusReadMenusResponses, MenusReadMenusErrors, ThrowOnError, 'data'> {
         return (options?.client ?? client).get<MenusReadMenusResponses, MenusReadMenusErrors, ThrowOnError, 'data'>({

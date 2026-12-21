@@ -1,5 +1,5 @@
 from fastapi.testclient import TestClient
-from sqlmodel import Session, select
+from sqlmodel import Session, col, select
 
 from app.core.config import settings
 from app.crud import menu as menu_crud
@@ -51,11 +51,127 @@ def test_read_menu_tree_nests_children(
     )
     assert child.status_code == 201
 
-    r = client.get(f"{settings.API_V1_STR}/menus/", headers=superuser_token_headers)
+    r = client.get(
+        f"{settings.API_V1_STR}/menus/",
+        params={"limit": 100},
+        headers=superuser_token_headers,
+    )
     assert r.status_code == 200
     tree = r.json()["data"]
     root_node = next(item for item in tree if item["code"] == root_code)
     assert [item["code"] for item in root_node["children"]] == [child_code]
+
+
+def test_read_menu_tree_returns_total_count(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    r = client.get(
+        f"{settings.API_V1_STR}/menus/",
+        params={"limit": 100},
+        headers=superuser_token_headers,
+    )
+    assert r.status_code == 200
+    body = r.json()
+    expected_roots = db.exec(select(Menu).where(col(Menu.parent_id).is_(None))).all()
+    assert body["count"] == len(expected_roots)
+    assert len(body["data"]) == min(len(expected_roots), 100)
+
+
+def test_read_menu_tree_paginates_top_level_trees_with_children(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    prefix = random_lower_string()[:12]
+    for index in range(3):
+        code = f"{prefix}-root-{index}"
+        response = client.post(
+            f"{settings.API_V1_STR}/menus/",
+            headers=superuser_token_headers,
+            json=_menu_payload(code, title=f"顶层根 {index}", weight=2000 + index),
+        )
+        assert response.status_code == 201
+        root = menu_crud.get_menu_by_code(session=db, code=code)
+        assert root is not None
+        child = client.post(
+            f"{settings.API_V1_STR}/menus/",
+            headers=superuser_token_headers,
+            json=_menu_payload(
+                f"{prefix}-child-{index}",
+                title=f"顶层子 {index}",
+                parent_id=str(root.id),
+                weight=10,
+            ),
+        )
+        assert child.status_code == 201
+
+    first = client.get(
+        f"{settings.API_V1_STR}/menus/",
+        params={"skip": 0, "limit": 2},
+        headers=superuser_token_headers,
+    )
+    assert first.status_code == 200
+    first_body = first.json()
+    assert first_body["count"] >= 3
+    assert [node["code"] for node in first_body["data"]] == [
+        f"{prefix}-root-2",
+        f"{prefix}-root-1",
+    ]
+    assert [child["code"] for child in first_body["data"][0]["children"]] == [
+        f"{prefix}-child-2"
+    ]
+
+    second = client.get(
+        f"{settings.API_V1_STR}/menus/",
+        params={"skip": 2, "limit": 1},
+        headers=superuser_token_headers,
+    )
+    assert second.status_code == 200
+    second_body = second.json()
+    assert second_body["count"] == first_body["count"]
+    assert [node["code"] for node in second_body["data"]] == [f"{prefix}-root-0"]
+    assert [child["code"] for child in second_body["data"][0]["children"]] == [
+        f"{prefix}-child-0"
+    ]
+
+
+def test_read_menu_tree_sorts_children_by_weight_desc(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    prefix = random_lower_string()[:12]
+    root_code = f"{prefix}-root"
+    root_response = client.post(
+        f"{settings.API_V1_STR}/menus/",
+        headers=superuser_token_headers,
+        json=_menu_payload(root_code, title="排序根", weight=3000),
+    )
+    assert root_response.status_code == 201
+    root = menu_crud.get_menu_by_code(session=db, code=root_code)
+    assert root is not None
+    for suffix, weight in (("low", 1), ("high", 100), ("mid", 50)):
+        response = client.post(
+            f"{settings.API_V1_STR}/menus/",
+            headers=superuser_token_headers,
+            json=_menu_payload(
+                f"{prefix}-{suffix}",
+                title=f"子 {suffix}",
+                parent_id=str(root.id),
+                weight=weight,
+            ),
+        )
+        assert response.status_code == 201
+
+    r = client.get(
+        f"{settings.API_V1_STR}/menus/",
+        params={"limit": 1},
+        headers=superuser_token_headers,
+    )
+    assert r.status_code == 200
+    node = r.json()["data"][0]
+    assert node["code"] == root_code
+    assert [child["code"] for child in node["children"]] == [
+        f"{prefix}-high",
+        f"{prefix}-mid",
+        f"{prefix}-low",
+    ]
 
 
 def test_read_menu_tree_quick_search_returns_flat_matches(
@@ -312,6 +428,94 @@ def test_menu_write_routes_require_permissions(client: TestClient, db: Session) 
     )
 
 
+def test_update_menu_visibility_permission_toggles_user_menu(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    code = random_lower_string()
+    created = client.post(
+        f"{settings.API_V1_STR}/menus/",
+        headers=superuser_token_headers,
+        json=_menu_payload(code, title="可见性切换", menu_item_type="tab", path=code),
+    )
+    assert created.status_code == 201
+    menu = menu_crud.get_menu_by_code(session=db, code=code)
+    assert menu is not None
+    permission = db.exec(
+        select(Permission).where(Permission.code == "system:user:read")
+    ).one()
+    user_headers = authentication_token_from_email(
+        client=client, email=random_email(), db=db
+    )
+
+    def visible() -> bool:
+        r = client.get(f"{settings.API_V1_STR}/menus/me", headers=user_headers)
+        assert r.status_code == 200
+        return code in _flatten_codes(r.json())
+
+    assert visible() is True
+
+    attach = client.put(
+        f"{settings.API_V1_STR}/menus/{menu.id}",
+        headers=superuser_token_headers,
+        json={"visibility_permission_id": str(permission.id)},
+    )
+    assert attach.status_code == 200
+    assert visible() is False
+
+    detach = client.put(
+        f"{settings.API_V1_STR}/menus/{menu.id}",
+        headers=superuser_token_headers,
+        json={"visibility_permission_id": None},
+    )
+    assert detach.status_code == 200
+    assert visible() is True
+
+
+def test_update_menu_parent_and_weight_reorders_tree(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    prefix = random_lower_string()[:12]
+    first_code = f"{prefix}-first"
+    second_code = f"{prefix}-second"
+    moving_code = f"{prefix}-moving"
+    for code, title, weight in (
+        (first_code, "第一父", 5000),
+        (second_code, "第二父", 4000),
+    ):
+        response = client.post(
+            f"{settings.API_V1_STR}/menus/",
+            headers=superuser_token_headers,
+            json=_menu_payload(code, title=title, weight=weight),
+        )
+        assert response.status_code == 201
+    moving = client.post(
+        f"{settings.API_V1_STR}/menus/",
+        headers=superuser_token_headers,
+        json=_menu_payload(moving_code, title="移动菜单", weight=1),
+    )
+    assert moving.status_code == 201
+    moving_menu = menu_crud.get_menu_by_code(session=db, code=moving_code)
+    first_parent = menu_crud.get_menu_by_code(session=db, code=first_code)
+    assert moving_menu is not None and first_parent is not None
+
+    attach = client.put(
+        f"{settings.API_V1_STR}/menus/{moving_menu.id}",
+        headers=superuser_token_headers,
+        json={"parent_id": str(first_parent.id), "weight": 10},
+    )
+    assert attach.status_code == 200
+
+    tree = client.get(
+        f"{settings.API_V1_STR}/menus/",
+        params={"limit": 100},
+        headers=superuser_token_headers,
+    )
+    assert tree.status_code == 200
+    by_code = {node["code"]: node for node in tree.json()["data"]}
+    assert [child["code"] for child in by_code[first_code]["children"]] == [moving_code]
+    assert by_code[second_code]["children"] == []
+
+
 def test_update_menu_fields_and_parent(
     client: TestClient, superuser_token_headers: dict[str, str], db: Session
 ) -> None:
@@ -379,6 +583,39 @@ def test_update_menu_to_tab_autofills_component(
     db.expire_all()
     updated = db.get(Menu, menu.id)
     assert updated is not None
+    assert updated.component == code
+
+
+def test_update_tab_menu_with_blank_component_keeps_code_default(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    code = random_lower_string()
+    created = client.post(
+        f"{settings.API_V1_STR}/menus/",
+        headers=superuser_token_headers,
+        json=_menu_payload(code, menu_item_type="tab", path=code),
+    )
+    assert created.status_code == 201
+    menu = menu_crud.get_menu_by_code(session=db, code=code)
+    assert menu is not None
+    assert menu.component == code
+
+    # 表单把留空（自动取 code）的 component 作为 null 提交
+    r = client.put(
+        f"{settings.API_V1_STR}/menus/{menu.id}",
+        headers=superuser_token_headers,
+        json={
+            "title": "改名后的路由菜单",
+            "menu_item_type": "tab",
+            "path": code,
+            "component": None,
+        },
+    )
+    assert r.status_code == 200
+    db.expire_all()
+    updated = db.get(Menu, menu.id)
+    assert updated is not None
+    assert updated.title == "改名后的路由菜单"
     assert updated.component == code
 
 
