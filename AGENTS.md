@@ -4,7 +4,7 @@
 
 XAdmin is a full-stack admin app. Backend code lives in `backend/app`: FastAPI routes in `api/routes`, SQLModel models in `models`, CRUD helpers in `crud`, configuration in `core`, and Alembic migrations in `alembic`. Backend tests mirror these areas under `backend/tests`.
 
-Frontend code lives in `frontend/app`: pages in `pages`, UI in `components`, stores in `stores`, styles in `assets/css`, and generated API client files in `client`. Translations live in `frontend/i18n/locales` (one file per language). Static screenshots are in `img`; Compose files and root scripts support local and CI workflows.
+Frontend code lives in `frontend/app`: pages in `pages`, UI in `components`, stores in `stores`, styles in `assets/css`, and generated API client files in `client`. Translations live in `frontend/i18n/locales` (one file per language). Static screenshots are in `img`; Compose files and root scripts support local and CI workflows. Frontend module layout, gold-standard page anatomy, and e2e/selector conventions: `frontend/README.md`.
 
 Authorization: system permission codes are declared in `backend/app/core/permissions.py`; permission resolution and the superuser bypass live in `backend/app/core/authorization.py`; frontend gating reads the permission set from `/users/me`. Domain terms and decisions are in `GLOSSARY.md` and `docs/adr/`.
 
