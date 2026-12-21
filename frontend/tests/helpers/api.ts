@@ -170,3 +170,50 @@ export async function grantRolePermissions(
     throw new Error(`grant role permissions failed: ${response.status()} ${await response.text()}`)
   }
 }
+
+export interface PermissionPayload {
+  id: string
+  code: string
+  title: string
+}
+
+export async function createTestPermission(
+  api: APIRequestContext,
+  overrides: { code?: string, title?: string, description?: string, menu_id?: string } = {},
+): Promise<PermissionPayload> {
+  const suffix = uniqueSuffix()
+  const code = overrides.code ?? `ui:e2e-${suffix}:view`
+  const response = await api.post(`${API_V1}/permissions/`, {
+    data: {
+      code,
+      title: overrides.title ?? `E2E Permission ${suffix}`,
+      description: overrides.description ?? null,
+      menu_id: overrides.menu_id ?? null,
+    },
+  })
+  if (!response.ok()) {
+    throw new Error(`create permission failed: ${response.status()} ${await response.text()}`)
+  }
+  return await findPermissionByCode(api, code) as PermissionPayload
+}
+
+export async function findPermissionByCode(
+  api: APIRequestContext,
+  code: string,
+): Promise<PermissionPayload | null> {
+  const response = await api.get(`${API_V1}/permissions/`, {
+    params: { quick_search: code, limit: 50 },
+  })
+  if (!response.ok()) {
+    throw new Error(`read permissions failed: ${response.status()} ${await response.text()}`)
+  }
+  const body = await response.json() as { data: PermissionPayload[] }
+  return body.data.find(permission => permission.code === code) ?? null
+}
+
+export async function deleteTestPermission(api: APIRequestContext, id: string): Promise<void> {
+  const response = await api.delete(`${API_V1}/permissions/${id}`)
+  if (!response.ok() && response.status() !== 404) {
+    throw new Error(`delete permission failed: ${response.status()} ${await response.text()}`)
+  }
+}
