@@ -353,7 +353,9 @@ test.describe('权限目录', () => {
     const rows = page.getByRole('row').filter({ hasText: 'system:user:' })
     await expect(rows).toHaveCount(4)
 
-    const toggle = page.getByTestId('permissions-group-toggle-用户管理')
+    const toggle = page.getByTestId('permissions-group-label').filter({ hasText: '用户管理' })
+      .locator('..')
+      .getByRole('button', { name: /折叠分组|展开分组/ })
     await toggle.click()
     await expect(rows).toHaveCount(0)
     await toggle.click()

@@ -25,7 +25,7 @@ const SORTABLE_FIELDS = [
   'created_at',
 ] as const
 const DEFAULT_ORDER_FIELD: SortableField = DEFAULT_ORDER_BY
-const GROUP_COLUMN_ID = 'menu_title'
+const GROUP_COLUMN_ID = 'menu_id'
 
 type SortableField = (typeof SORTABLE_FIELDS)[number]
 type OrderDirection = 'asc' | 'desc'
@@ -73,7 +73,8 @@ const canUpdate = computed(() => can('system:permission:update'))
 const canDelete = computed(() => can('system:permission:delete'))
 
 // 列定义：纯数据内联在页面顶部；富交互与排序表头全部走具名槽。
-// menu_title 仅作客户端分组键，groupedColumnMode: 'remove' 使其不出现在表格列中。
+// menu_id 仅作客户端分组键（分组标识用菜单 id，避免同名菜单被合并），
+// groupedColumnMode: 'remove' 使其不出现在表格列中；分组标题取菜单标题。
 const columns = computed<TableColumn<PermissionPublic>[]>(() => [
   { id: 'code', accessorKey: 'code', header: t('system.permissions.columns.code'), enableSorting: true },
   { id: 'title', accessorKey: 'title', header: t('system.permissions.columns.title'), enableSorting: true },
@@ -85,7 +86,7 @@ const columns = computed<TableColumn<PermissionPublic>[]>(() => [
   { id: 'actions', header: t('system.permissions.columns.actions'), enableSorting: false, enableHiding: false },
   {
     id: GROUP_COLUMN_ID,
-    accessorFn: row => row.menu_title ?? '',
+    accessorFn: row => row.menu_id ?? '',
     header: '',
     enableSorting: false,
     enableHiding: false,
@@ -227,8 +228,8 @@ const SortButton = defineComponent({
   },
 })
 
-function groupLabel(value: unknown): string {
-  return typeof value === 'string' && value ? value : t('common.ungrouped')
+function groupLabel(row: { original: PermissionPublic }): string {
+  return row.original.menu_title || t('common.ungrouped')
 }
 
 // 快速搜索：输入防抖 300ms，回车与清空立即生效。
@@ -278,7 +279,7 @@ watch(queryParams, () => {
 watch(rows, (list) => {
   const next = { ...expanded.value }
   for (const row of list) {
-    const key = `${GROUP_COLUMN_ID}:${row.menu_title ?? ''}`
+    const key = `${GROUP_COLUMN_ID}:${row.menu_id ?? ''}`
     if (!(key in next)) next[key] = true
   }
   expanded.value = next
@@ -536,7 +537,7 @@ function formatDateTime(value: string | null | undefined): string {
             class="font-medium"
             data-testid="permissions-group-label"
             :data-group="String(row.groupingValue ?? '')"
-          >{{ groupLabel(row.groupingValue) }}</span>
+          >{{ groupLabel(row) }}</span>
           <UBadge
             color="neutral"
             variant="subtle"
