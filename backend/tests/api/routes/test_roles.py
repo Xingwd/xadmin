@@ -11,6 +11,10 @@ from tests.utils.user import authentication_token_from_email
 from tests.utils.utils import random_email, random_lower_string
 
 
+def _permission(db: Session, code: str) -> Permission:
+    return db.exec(select(Permission).where(Permission.code == code)).one()
+
+
 def test_create_role(
     client: TestClient, superuser_token_headers: dict[str, str]
 ) -> None:
@@ -129,17 +133,26 @@ def test_replace_role_permissions(
     client: TestClient, superuser_token_headers: dict[str, str], db: Session
 ) -> None:
     role = create_random_role(db)
-    permission = db.exec(
-        select(Permission).where(Permission.code == "system:user:read")
-    ).one()
+    user_read = _permission(db, "system:user:read")
+    role_read = _permission(db, "system:role:read")
     r = client.put(
         f"{settings.API_V1_STR}/roles/{role.id}/permissions",
         headers=superuser_token_headers,
-        json={"permission_ids": [str(permission.id)]},
+        json={"permission_ids": [str(user_read.id)]},
     )
     assert r.status_code == 200
     db.refresh(role)
     assert [item.code for item in role.permissions] == ["system:user:read"]
+
+    # 整体替换：第二次提交的集合完全取代旧集合
+    r = client.put(
+        f"{settings.API_V1_STR}/roles/{role.id}/permissions",
+        headers=superuser_token_headers,
+        json={"permission_ids": [str(role_read.id)]},
+    )
+    assert r.status_code == 200
+    db.refresh(role)
+    assert [item.code for item in role.permissions] == ["system:role:read"]
 
     r = client.put(
         f"{settings.API_V1_STR}/roles/{role.id}/permissions",
@@ -190,35 +203,6 @@ def test_delete_role_not_enough_permissions(client: TestClient, db: Session) -> 
     assert r.status_code == 403
 
 
-def test_replace_role_permissions_replaces_whole_set(
-    client: TestClient, superuser_token_headers: dict[str, str], db: Session
-) -> None:
-    role = create_random_role(db)
-    user_read = db.exec(
-        select(Permission).where(Permission.code == "system:user:read")
-    ).one()
-    role_read = db.exec(
-        select(Permission).where(Permission.code == "system:role:read")
-    ).one()
-
-    assert (
-        client.put(
-            f"{settings.API_V1_STR}/roles/{role.id}/permissions",
-            headers=superuser_token_headers,
-            json={"permission_ids": [str(user_read.id)]},
-        ).status_code
-        == 200
-    )
-    r = client.put(
-        f"{settings.API_V1_STR}/roles/{role.id}/permissions",
-        headers=superuser_token_headers,
-        json={"permission_ids": [str(role_read.id)]},
-    )
-    assert r.status_code == 200
-    db.refresh(role)
-    assert [item.code for item in role.permissions] == ["system:role:read"]
-
-
 def test_role_permission_changes_take_effect_immediately(
     client: TestClient, superuser_token_headers: dict[str, str], db: Session
 ) -> None:
@@ -244,9 +228,7 @@ def test_role_permission_changes_take_effect_immediately(
         client.get(f"{settings.API_V1_STR}/roles/", headers=headers).status_code == 403
     )
 
-    user_read = db.exec(
-        select(Permission).where(Permission.code == "system:user:read")
-    ).one()
+    user_read = _permission(db, "system:user:read")
     r = client.put(
         f"{settings.API_V1_STR}/roles/{role.id}/permissions",
         headers=superuser_token_headers,
@@ -298,9 +280,7 @@ def test_replace_role_permissions_not_enough_permissions(
     client: TestClient, db: Session
 ) -> None:
     role = create_random_role(db)
-    permission = db.exec(
-        select(Permission).where(Permission.code == "system:user:read")
-    ).one()
+    permission = _permission(db, "system:user:read")
     headers = authentication_token_from_email(
         client=client, email=random_email(), db=db
     )

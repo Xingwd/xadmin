@@ -583,20 +583,28 @@ function formatDateTime(value: string | null | undefined): string {
       <template #permissions-cell="{ row }">
         <span
           v-if="row.original.permissions?.length"
+          data-testid="roles-permission-count"
+          :data-count="row.original.permissions.length"
         >{{ t('system.roles.permissionCount', { count: row.original.permissions.length }) }}</span>
         <span
           v-else
           class="text-muted"
+          data-testid="roles-permission-count"
+          data-count="0"
         >{{ t('system.roles.none') }}</span>
       </template>
 
       <template #users-cell="{ row }">
         <span
           v-if="row.original.users?.length"
+          data-testid="roles-user-count"
+          :data-count="row.original.users.length"
         >{{ t('system.roles.userCount', { count: row.original.users.length }) }}</span>
         <span
           v-else
           class="text-muted"
+          data-testid="roles-user-count"
+          data-count="0"
         >{{ t('system.roles.none') }}</span>
       </template>
 
@@ -628,6 +636,10 @@ function formatDateTime(value: string | null | undefined): string {
             @click="openDelete(row.original)"
           />
         </div>
+      </template>
+
+      <template #empty>
+        <span data-testid="roles-empty">{{ t('system.roles.empty') }}</span>
       </template>
     </UTable>
 

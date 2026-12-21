@@ -1,6 +1,6 @@
 import { request as playwrightRequest, type APIRequestContext } from '@playwright/test'
 
-const BASE_URL = process.env.E2E_BASE_URL ?? 'http://localhost:8000'
+export const BASE_URL = process.env.E2E_BASE_URL ?? 'http://localhost:8000'
 const API_V1 = `${BASE_URL}/api/v1`
 
 export const FIRST_SUPERUSER = process.env.FIRST_SUPERUSER ?? 'admin@example.com'
@@ -55,9 +55,13 @@ export async function superuserApi(): Promise<APIRequestContext> {
 export async function createTestRole(
   api: APIRequestContext,
   suffix = uniqueSuffix(),
+  overrides: { name?: string, code?: string } = {},
 ): Promise<RolePayload> {
   const response = await api.post(`${API_V1}/roles/`, {
-    data: { name: `E2E Role ${suffix}`, code: `e2e_role_${suffix}` },
+    data: {
+      name: overrides.name ?? `E2E Role ${suffix}`,
+      code: overrides.code ?? `e2e_role_${suffix}`,
+    },
   })
   if (!response.ok()) {
     throw new Error(`create role failed: ${response.status()} ${await response.text()}`)

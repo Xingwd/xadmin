@@ -133,46 +133,37 @@ const permissionTree = computed<PermissionNode[]>(() => {
 })
 
 // 当前勾选的权限 id 是授权状态的唯一来源；组节点不进入 checkedIds。
+// 权限树在目录加载失败/重试期间不渲染，checkedIds 原样保留，恢复后按它重建勾选态。
 const checkedIds = ref<string[]>([])
-const selectedNodes = ref<PermissionNode[]>([])
-const catalogReady = ref(false)
 
-function syncSelectionFromChecked() {
-  const nodes: PermissionNode[] = []
-  for (const group of permissionTree.value) {
-    if (!isGroupNode(group)) continue
-    const checkedChildren = group.children.filter(child => checkedIds.value.includes(child.permissionId))
-    nodes.push(...checkedChildren)
-    if (group.children.length > 0 && checkedChildren.length === group.children.length) {
-      nodes.push(group)
+const selectedNodes = computed<PermissionNode[]>({
+  get: () => {
+    const nodes: PermissionNode[] = []
+    for (const group of permissionTree.value) {
+      if (!isGroupNode(group)) continue
+      const checkedChildren = group.children.filter(child => checkedIds.value.includes(child.permissionId))
+      nodes.push(...checkedChildren)
+      if (group.children.length > 0 && checkedChildren.length === group.children.length) {
+        nodes.push(group)
+      }
     }
-  }
-  selectedNodes.value = nodes
-}
-
-watch(permissionTree, () => {
-  syncSelectionFromChecked()
-})
-
-// 目录状态变化时更新就绪标志，但绝不动 checkedIds。
-watch(permissionsStatus, (status) => {
-  catalogReady.value = status === 'success'
-  syncSelectionFromChecked()
+    return nodes
+  },
+  set: (nodes) => {
+    // 目录未就绪时不覆盖已选状态（#44）。
+    if (!permissionsReady.value) return
+    checkedIds.value = nodes
+      .filter(isPermissionNode)
+      .map(node => node.permissionId)
+  },
 })
 
 function getNodeKey(node: PermissionNode): string {
   return node.id
 }
 
-function onTreeSelectionChange(nodes: PermissionNode[]) {
-  selectedNodes.value = nodes
-  // 目录未就绪时不覆盖已选状态（#44）。
-  if (!catalogReady.value) return
-  checkedIds.value = nodes
-    .filter(isPermissionNode)
-    .map(node => node.permissionId)
-}
-
+// 复选框自身调用 handleSelect 完成勾选；拦截行的 click 选中，避免点复选框时同时折叠/展开行。
+// 只拦 click，保留键盘 Enter/Space 触发的选中路径（见 #30 研究）。
 function onTreeSelect(event: Event) {
   const detail = (event as CustomEvent<{ originalEvent?: Event }>).detail
   if (detail?.originalEvent?.type === 'click') event.preventDefault()
@@ -195,8 +186,6 @@ function resetState() {
   state.status = role?.status ?? 'enabled'
   state.sort = role?.sort ?? 0
   checkedIds.value = (role?.permissions ?? []).map(permission => permission.id)
-  catalogReady.value = permissionsStatus.value === 'success'
-  syncSelectionFromChecked()
 }
 
 watch(() => props.open, async (isOpen) => {
@@ -240,11 +229,12 @@ async function onSubmit(event: FormSubmitEvent<RoleFormState>) {
           body: { permission_ids: [...checkedIds.value] },
         })
       }
-      catch {
+      catch (error) {
         toast.add({
           title: t(editing
             ? 'system.roles.toast.updatePermissionsFailed'
-            : 'system.roles.toast.createPermissionsFailed'),
+            : 'system.roles.toast.createPermissionsFailed',
+          { message: getApiErrorMessage(error) }),
           color: 'error',
           icon: 'i-lucide-circle-alert',
         })
@@ -253,13 +243,17 @@ async function onSubmit(event: FormSubmitEvent<RoleFormState>) {
         return
       }
     }
-    else {
-      // 目录未就绪：只保存角色属性，跳过权限替换，绝不把空数组当「清空全部权限」提交。
+    else if (permissionsStatus.value === 'error') {
+      // 目录加载失败：只保存角色属性，跳过权限替换，绝不把空数组当「清空全部权限」提交。
       toast.add({
         title: t('system.roles.toast.permissionsSkipped'),
         color: 'warning',
         icon: 'i-lucide-triangle-alert',
       })
+    }
+    else {
+      // pending/idle 由 saveDisabled 与 onSubmit 前置守卫拦住，不应到达。
+      return
     }
 
     toast.add({
@@ -414,8 +408,7 @@ async function onSubmit(event: FormSubmitEvent<RoleFormState>) {
               propagate-select
               bubble-select
               class="w-full rounded-md border border-default p-2"
-              data-testid="role-form-permissions"
-              @update:model-value="onTreeSelectionChange"
+              @update:model-value="selectedNodes = $event"
               @select="onTreeSelect"
             >
               <template #item-leading="{ item, selected: isSelected, indeterminate, handleSelect }">
