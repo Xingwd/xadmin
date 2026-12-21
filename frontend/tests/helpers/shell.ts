@@ -55,3 +55,16 @@ export async function searchRoles(page: Page, keyword: string): Promise<void> {
   await search.fill(keyword)
   await expect.poll(() => new URL(page.url()).searchParams.get('quick_search')).toBe(keyword)
 }
+
+export async function gotoPermissions(page: Page): Promise<void> {
+  await setLocaleCookie(page)
+  await page.goto('/system/permissions')
+  await expect(page.getByTestId('permissions-table')).toBeVisible()
+}
+
+/** 在权限页按关键字搜索并等待 URL 同步。 */
+export async function searchPermissions(page: Page, keyword: string): Promise<void> {
+  const search = page.getByRole('textbox', { name: '搜索' })
+  await search.fill(keyword)
+  await expect.poll(() => new URL(page.url()).searchParams.get('quick_search')).toBe(keyword)
+}
