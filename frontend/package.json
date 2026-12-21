@@ -10,6 +10,7 @@
     "postinstall": "nuxt prepare",
     "lint": "eslint .",
     "typecheck": "nuxt typecheck && tsc -p tsconfig.e2e.json --noEmit",
+    "check:i18n": "bun scripts/check-i18n.ts",
     "generate-client": "openapi-ts",
     "test": "bunx playwright test",
     "test:ui": "bunx playwright test --ui"

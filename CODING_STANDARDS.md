@@ -10,6 +10,7 @@ Review-time rules that need judgement. Mechanical rules are enforced by Ruff, my
 ## Frontend
 
 - Form submit handlers use the generated request/response types instead of ad-hoc shapes, so `bun run typecheck` catches mis-wired fields.
+- When a blank optional field means "use the server default", the submit payload must not send `null` to overwrite an existing value; omit the field or have the backend restore the default. Reviewers check edit flows where the field is prefilled or left blank.
 - Button and menu gating uses exact permission codes read from `/users/me`; never derive permission semantics from route names or menu labels.
 
 ## Documentation
