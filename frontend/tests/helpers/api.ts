@@ -217,3 +217,72 @@ export async function deleteTestPermission(api: APIRequestContext, id: string): 
     throw new Error(`delete permission failed: ${response.status()} ${await response.text()}`)
   }
 }
+
+export interface MenuPayload {
+  id: string
+  code: string
+  title: string
+  parent_id?: string | null
+  weight?: number
+  menu_item_type?: 'tab' | 'iframe' | 'link' | null
+  icon?: string | null
+  children?: MenuPayload[]
+}
+
+export async function createTestMenu(
+  api: APIRequestContext,
+  overrides: {
+    code?: string
+    title?: string
+    parent_id?: string | null
+    weight?: number
+    menu_item_type?: 'tab' | 'iframe' | 'link' | null
+    path?: string | null
+    component?: string | null
+    url?: string | null
+    icon?: string | null
+    visibility_permission_id?: string | null
+  } = {},
+): Promise<MenuPayload> {
+  const suffix = uniqueSuffix()
+  const code = overrides.code ?? `e2e.menu-${suffix}`
+  const response = await api.post(`${API_V1}/menus/`, {
+    data: {
+      code,
+      title: overrides.title ?? `E2E Menu ${suffix}`,
+      parent_id: overrides.parent_id ?? null,
+      weight: overrides.weight ?? 0,
+      menu_item_type: overrides.menu_item_type === undefined ? 'tab' : overrides.menu_item_type,
+      path: overrides.path === undefined ? code : overrides.path,
+      component: overrides.component ?? null,
+      url: overrides.url ?? null,
+      icon: overrides.icon ?? null,
+      visibility_permission_id: overrides.visibility_permission_id ?? null,
+    },
+  })
+  if (!response.ok()) {
+    throw new Error(`create menu failed: ${response.status()} ${await response.text()}`)
+  }
+  return await findMenuByCode(api, code) as MenuPayload
+}
+
+export async function findMenuByCode(
+  api: APIRequestContext,
+  code: string,
+): Promise<MenuPayload | null> {
+  const response = await api.get(`${API_V1}/menus/`, {
+    params: { quick_search: code, limit: 100 },
+  })
+  if (!response.ok()) {
+    throw new Error(`read menus failed: ${response.status()} ${await response.text()}`)
+  }
+  const body = await response.json() as { data: MenuPayload[] }
+  return body.data.find(menu => menu.code === code) ?? null
+}
+
+export async function deleteTestMenu(api: APIRequestContext, id: string): Promise<void> {
+  const response = await api.delete(`${API_V1}/menus/${id}`)
+  if (!response.ok() && response.status() !== 404) {
+    throw new Error(`delete menu failed: ${response.status()} ${await response.text()}`)
+  }
+}

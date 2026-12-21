@@ -9,22 +9,29 @@ export const useUserStore = defineStore('user', () => {
 
   let pending: Promise<void> | null = null
 
+  function applyMe(me: UserMePublic): void {
+    user.value = me
+    permissions.value = me.permissions ?? []
+    menus.value = me.menus ?? []
+    loaded.value = true
+  }
+
   /** 登录后唯一的 bootstrap 入口：同一会话内只请求一次 `/users/me`。 */
   async function fetchMe(): Promise<void> {
     if (loaded.value) return
     if (!pending) {
       pending = UsersService.readUserMe()
-        .then((me) => {
-          user.value = me
-          permissions.value = me.permissions ?? []
-          menus.value = me.menus ?? []
-          loaded.value = true
-        })
+        .then(applyMe)
         .finally(() => {
           pending = null
         })
     }
     return pending
+  }
+
+  /** 重新拉取 `/users/me`：菜单结构改动后让侧边栏与权限集立即同步。 */
+  async function refreshMe(): Promise<void> {
+    applyMe(await UsersService.readUserMe())
   }
 
   function reset(): void {
@@ -35,5 +42,5 @@ export const useUserStore = defineStore('user', () => {
     pending = null
   }
 
-  return { user, permissions, menus, loaded, fetchMe, reset }
+  return { user, permissions, menus, loaded, fetchMe, refreshMe, reset }
 })

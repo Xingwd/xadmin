@@ -23,6 +23,7 @@ from app.models.menu import (
     MenuUpdate,
     UserMenuTreePublic,
 )
+from app.models.query import PaginationParams
 
 router = APIRouter()
 
@@ -110,12 +111,18 @@ def _normalize_create(menu_in: MenuCreate) -> MenuCreate:
 )
 def read_menus(
     session: SessionDep,
+    pagination: PaginationParams = Depends(),
     quick_search: str | None = Query(default=None, description="Quick search"),
 ) -> MenuTreesPublic:
     """
-    Read the full menu tree for menu management.
+    Read a page of the menu tree for menu management.
     """
-    return crud.get_menu_trees(session=session, quick_search=quick_search)
+    return crud.get_menu_trees(
+        session=session,
+        quick_search=quick_search,
+        skip=pagination.skip,
+        limit=pagination.limit,
+    )
 
 
 @router.get("/me", response_model=Sequence[UserMenuTreePublic])

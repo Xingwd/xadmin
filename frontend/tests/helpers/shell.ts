@@ -68,3 +68,16 @@ export async function searchPermissions(page: Page, keyword: string): Promise<vo
   await search.fill(keyword)
   await expect.poll(() => new URL(page.url()).searchParams.get('quick_search')).toBe(keyword)
 }
+
+export async function gotoMenus(page: Page): Promise<void> {
+  await setLocaleCookie(page)
+  await page.goto('/system/menus')
+  await expect(page.getByTestId('menus-table')).toBeVisible()
+}
+
+/** 在菜单页按关键字搜索并等待 URL 同步。 */
+export async function searchMenus(page: Page, keyword: string): Promise<void> {
+  const search = page.getByRole('textbox', { name: '搜索' })
+  await search.fill(keyword)
+  await expect.poll(() => new URL(page.url()).searchParams.get('quick_search')).toBe(keyword)
+}

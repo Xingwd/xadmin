@@ -231,6 +231,10 @@ export type MenuTreesPublic = {
      * Data
      */
     data: Array<MenuTreePublic>;
+    /**
+     * Count
+     */
+    count: number;
 };
 
 /**
@@ -1699,6 +1703,14 @@ export type MenusReadMenusData = {
          * Quick search
          */
         quick_search?: string | null;
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
     };
     url: '/api/v1/menus/';
 };

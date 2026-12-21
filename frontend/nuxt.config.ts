@@ -9,6 +9,7 @@ export default defineNuxtConfig({
     '@pinia/nuxt',
     '@pinia/colada-nuxt',
     '@nuxt/eslint',
+    './modules/lucide-icon-names',
   ],
   ssr: false,
 
