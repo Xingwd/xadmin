@@ -13,4 +13,5 @@ spec #49 的已关闭决议票按主题速查（每条含票号，详情用 `gh 
 - #45 角色/菜单选择控件（`USelectMenu` 全量加载 + 本地过滤，内联不抽组件）
 - #46 Playwright 重写策略（可访问性优先、仅组合控件补 `data-testid`、9 个 spec）
 - #36 摘除 `generate-client` 钩子 + 覆盖率门禁
+- #35 首页仪表盘：`UChart`（`@tanstack/charts`）折线图、删「今日工作」计时器、`behavior_*` 改中性按天宽表、空数据空态口径
 - #37 基座分支策略与上游基线记录；#38 空骨架；#47 Node 26 基线；#48 分支与 ruleset；#50 RBAC `/users/me`；#51 菜单模型 API；#54 种子数据与启动幂等同步

@@ -699,6 +699,24 @@ export type UpdatePassword = {
 };
 
 /**
+ * UserBehaviorDay
+ */
+export type UserBehaviorDay = {
+    /**
+     * Date
+     */
+    date: string;
+    /**
+     * Logins
+     */
+    logins: number;
+    /**
+     * Operations
+     */
+    operations: number;
+};
+
+/**
  * UserCreate
  */
 export type UserCreate = {
@@ -723,6 +741,56 @@ export type UserCreate = {
      * Password
      */
     password: string;
+};
+
+/**
+ * UserHome
+ */
+export type UserHome = {
+    /**
+     * Logins 1W
+     */
+    logins_1w: number;
+    /**
+     * Previous Logins 1W
+     */
+    previous_logins_1w: number;
+    /**
+     * Logins 1M
+     */
+    logins_1m: number;
+    /**
+     * Previous Logins 1M
+     */
+    previous_logins_1m: number;
+    /**
+     * Operations 1W
+     */
+    operations_1w: number;
+    /**
+     * Previous Operations 1W
+     */
+    previous_operations_1w: number;
+    /**
+     * Operations 1M
+     */
+    operations_1m: number;
+    /**
+     * Previous Operations 1M
+     */
+    previous_operations_1m: number;
+    /**
+     * Behavior 1W
+     */
+    behavior_1w: Array<UserBehaviorDay>;
+    /**
+     * Behavior 1M
+     */
+    behavior_1m: Array<UserBehaviorDay>;
+    /**
+     * Menus
+     */
+    menus: Array<UserMenuCount>;
 };
 
 /**
@@ -774,6 +842,20 @@ export type UserMePublic = {
      * Menus
      */
     menus?: Array<UserMenuTreePublic>;
+};
+
+/**
+ * UserMenuCount
+ */
+export type UserMenuCount = {
+    /**
+     * Menu
+     */
+    menu: string;
+    /**
+     * Count
+     */
+    count: number;
 };
 
 /**
@@ -1242,6 +1324,22 @@ export type UsersUpdateUserMeResponses = {
 };
 
 export type UsersUpdateUserMeResponse = UsersUpdateUserMeResponses[keyof UsersUpdateUserMeResponses];
+
+export type UsersReadUserHomeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/users/home';
+};
+
+export type UsersReadUserHomeResponses = {
+    /**
+     * Successful Response
+     */
+    200: UserHome;
+};
+
+export type UsersReadUserHomeResponse = UsersReadUserHomeResponses[keyof UsersReadUserHomeResponses];
 
 export type UsersUpdatePasswordMeData = {
     body: UpdatePassword;

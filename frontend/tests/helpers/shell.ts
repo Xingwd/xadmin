@@ -81,6 +81,12 @@ export async function gotoOperationLogs(page: Page): Promise<void> {
   await expect(page.getByTestId('operation-logs-table')).toBeVisible()
 }
 
+export async function gotoHome(page: Page): Promise<void> {
+  await setLocaleCookie(page)
+  await page.goto('/home')
+  await expect(page.getByTestId('home-stat-logins1w')).toBeVisible()
+}
+
 /** 在菜单页按关键字搜索并等待 URL 同步。 */
 export async function searchMenus(page: Page, keyword: string): Promise<void> {
   const search = page.getByRole('textbox', { name: '搜索' })

@@ -18,6 +18,9 @@ password_hash = PasswordHash(
 
 ALGORITHM = "HS256"
 
+# 登录端点的路由片段：路由注册与首页统计（按 request_path 识别登录日志）共用。
+LOGIN_ACCESS_TOKEN_PATH = "/login/access-token"
+
 
 def create_access_token(
     subject: str | Any, expires_delta: timedelta | None = None

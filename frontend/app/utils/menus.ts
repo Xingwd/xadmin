@@ -23,7 +23,7 @@ export function isNavigableMenu(menu: UserMenuTreePublic): boolean {
 }
 
 /** 按权重顺序 DFS 展平菜单树。 */
-function collectMenus(menus: UserMenuTreePublic[]): UserMenuTreePublic[] {
+export function collectMenus(menus: UserMenuTreePublic[]): UserMenuTreePublic[] {
   const collected: UserMenuTreePublic[] = []
   const walk = (items: UserMenuTreePublic[]) => {
     for (const menu of items) {
@@ -51,6 +51,11 @@ export function findMenuByPath(
   path: string,
 ): UserMenuTreePublic | null {
   return flattenMenus(menus).get(normalizeMenuPath(path)) ?? null
+}
+
+/** 扁平化 `code -> menu` 索引，包含目录节点。 */
+export function indexMenusByCode(menus: UserMenuTreePublic[]): Map<string, UserMenuTreePublic> {
+  return new Map(collectMenus(menus).map(menu => [menu.code, menu]))
 }
 
 /** 首页菜单路径：优先 `home`，其次第一个可导航菜单，都没有时落到 404。 */

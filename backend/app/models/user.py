@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from enum import StrEnum
 from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
@@ -92,3 +92,28 @@ class UsersPublic(SQLModel):
 class UserMePublic(UserPublic):
     permissions: list[str] = Field(default_factory=list)
     menus: list[UserMenuTreePublic] = Field(default_factory=list)
+
+
+class UserBehaviorDay(SQLModel):
+    date: date
+    logins: int
+    operations: int
+
+
+class UserMenuCount(SQLModel):
+    menu: str
+    count: int
+
+
+class UserHome(SQLModel):
+    logins_1w: int
+    previous_logins_1w: int
+    logins_1m: int
+    previous_logins_1m: int
+    operations_1w: int
+    previous_operations_1w: int
+    operations_1m: int
+    previous_operations_1m: int
+    behavior_1w: list[UserBehaviorDay]
+    behavior_1m: list[UserBehaviorDay]
+    menus: list[UserMenuCount]

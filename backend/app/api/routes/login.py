@@ -7,6 +7,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from app.api.deps import CurrentUser, SessionDep
 from app.core import security
 from app.core.audit import audit, set_audit_actor
+from app.core.security import LOGIN_ACCESS_TOKEN_PATH
 from app.crud import user as crud
 from app.models.common import Message
 from app.models.security import NewPassword, Token
@@ -21,7 +22,7 @@ from app.utils import (
 router = APIRouter()
 
 
-@router.post("/login/access-token")
+@router.post(LOGIN_ACCESS_TOKEN_PATH)
 @audit("登录")
 def login_access_token(
     session: SessionDep,
