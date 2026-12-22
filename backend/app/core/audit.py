@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
 
-from fastapi import Request, Response
+from fastapi import Request
 
 from app.core.permissions import get_permission_spec
 from app.crud import operation_log as operation_log_crud
@@ -29,7 +29,6 @@ class AuditSpec:
     """
 
     title: str | None = None
-    menu_code: str | None = None
     enabled: bool = True
 
 
@@ -42,11 +41,11 @@ class AuditActor:
     request.
     """
 
-    id: UUID | None
+    id: UUID
     email: str
 
 
-def set_audit_actor(request: Request, *, id: UUID | None, email: str) -> None:
+def set_audit_actor(request: Request, *, id: UUID, email: str) -> None:
     request.state.audit_actor = AuditActor(id=id, email=email)
 
 
@@ -55,10 +54,18 @@ def get_audit_actor(request: Request) -> AuditActor | None:
     return actor
 
 
+def set_audit_permission_code(request: Request, code: str) -> None:
+    request.state.audit_permission_code = code
+
+
+def get_audit_permission_code(request: Request) -> str | None:
+    code: str | None = getattr(request.state, "audit_permission_code", None)
+    return code
+
+
 def audit(
     title: str | None = None,
     *,
-    menu_code: str | None = None,
     enabled: bool = True,
 ) -> Callable[[Any], Any]:
     """Attach audit metadata to a route handler.
@@ -72,7 +79,7 @@ def audit(
     """
 
     def decorator(func: Any) -> Any:
-        func.__audit__ = AuditSpec(title=title, menu_code=menu_code, enabled=enabled)
+        func.__audit__ = AuditSpec(title=title, enabled=enabled)
         return func
 
     return decorator
@@ -82,7 +89,7 @@ def get_audit_spec(endpoint: Any) -> AuditSpec | None:
     return getattr(endpoint, "__audit__", None)
 
 
-def save_operation_log(request: Request, response: Response) -> None:
+def save_operation_log(request: Request, status_code: int) -> None:
     """Record an authenticated write request, if the route is auditable.
 
     Reads, unauthenticated requests (no actor snapshot) and routes opted out
@@ -100,17 +107,17 @@ def save_operation_log(request: Request, response: Response) -> None:
     if audit_spec is not None and not audit_spec.enabled:
         return
 
-    permission_code: str | None = getattr(request.state, "permission_code", None)
+    permission_code = get_audit_permission_code(request)
     permission_spec = get_permission_spec(permission_code) if permission_code else None
 
-    title = (
-        audit_spec.title if audit_spec is not None and audit_spec.title else None
-    ) or (permission_spec.title if permission_spec is not None else None)
-    menu_code = (
-        audit_spec.menu_code
-        if audit_spec is not None and audit_spec.menu_code
-        else None
-    ) or (permission_spec.menu_code if permission_spec is not None else None)
+    def pick(spec_value: str | None, permission_value: str | None) -> str | None:
+        return spec_value or permission_value
+
+    title = pick(
+        audit_spec.title if audit_spec is not None else None,
+        permission_spec.title if permission_spec is not None else None,
+    )
+    menu_code = permission_spec.menu_code if permission_spec is not None else None
 
     try:
         operation_log_crud.create_operation_log(
@@ -125,7 +132,7 @@ def save_operation_log(request: Request, response: Response) -> None:
                 request_query_params=json.dumps(
                     dict(request.query_params), ensure_ascii=False
                 ),
-                response_status_code=response.status_code,
+                response_status_code=status_code,
             )
         )
     except Exception:  # noqa: BLE001 - 审计写入失败不应影响业务响应

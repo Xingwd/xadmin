@@ -43,9 +43,13 @@ app.add_middleware(
 async def save_operation_log_middleware(
     request: Request, call_next: Callable[[Request], Awaitable[Response]]
 ) -> Response:
-    response = await call_next(request)
-    # 审计写入是同步 DB 操作，放到线程池，避免阻塞事件循环
-    await run_in_threadpool(save_operation_log, request, response)
+    try:
+        response = await call_next(request)
+    except Exception:
+        # 审计写入是同步 DB 操作，放到线程池，避免阻塞事件循环
+        await run_in_threadpool(save_operation_log, request, 500)
+        raise
+    await run_in_threadpool(save_operation_log, request, response.status_code)
     return response
 
 

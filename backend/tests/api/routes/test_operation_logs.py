@@ -1,9 +1,11 @@
 import uuid
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from app.core.config import settings
+from tests.utils.user import authentication_token_from_email
 from tests.utils.utils import random_email, random_lower_string
 
 
@@ -22,26 +24,35 @@ def _read_logs(
     return body
 
 
-def _find_latest_log(
-    client: TestClient,
-    headers: dict[str, str],
-    *,
-    method: str,
-    path: str,
-) -> dict[str, object] | None:
+def _all_logs(client: TestClient, headers: dict[str, str]) -> list[dict[str, object]]:
     body = _read_logs(
         client,
         headers,
         order_by="created_at",
         order_direction="desc",
-        limit=100,
+        limit=1000,
     )
     data = body["data"]
     assert isinstance(data, list)
-    for item in data:
-        if item["request_method"] == method and item["request_path"] == path:
-            matched: dict[str, object] = item
-            return matched
+    return data
+
+
+def _find_log(
+    client: TestClient,
+    headers: dict[str, str],
+    *,
+    method: str,
+    path: str,
+    status: int | None = None,
+) -> dict[str, object] | None:
+    for item in _all_logs(client, headers):
+        if item["request_method"] != method:
+            continue
+        if item["request_path"] != path:
+            continue
+        if status is not None and item["response_status_code"] != status:
+            continue
+        return item
     return None
 
 
@@ -58,7 +69,7 @@ def test_write_operation_is_automatically_recorded(
     )
     assert r.status_code == 201
 
-    log = _find_latest_log(
+    log = _find_log(
         client,
         superuser_token_headers,
         method="POST",
@@ -73,19 +84,6 @@ def test_write_operation_is_automatically_recorded(
     assert log["menu_code"] == "system.users"
     assert log["title"] == "新增用户"
     assert log["created_at"]
-
-
-def _all_logs(client: TestClient, headers: dict[str, str]) -> list[dict[str, object]]:
-    body = _read_logs(
-        client,
-        headers,
-        order_by="created_at",
-        order_direction="desc",
-        limit=1000,
-    )
-    data = body["data"]
-    assert isinstance(data, list)
-    return data
 
 
 def test_read_operation_is_not_recorded(
@@ -182,7 +180,6 @@ def test_operation_log_remains_readable_after_user_deleted(
 ) -> None:
     from app.crud import user as user_crud
     from app.models.user import User
-    from tests.utils.user import authentication_token_from_email
 
     email = random_email()
     headers = authentication_token_from_email(
@@ -210,22 +207,14 @@ def test_operation_log_remains_readable_after_user_deleted(
     db.expire_all()
     assert db.get(User, actor_id) is None
 
-    body = _read_logs(
+    log = _find_log(
         client,
         superuser_token_headers,
-        quick_search=email,
-        order_by="created_at",
-        order_direction="desc",
-        limit=100,
+        method="POST",
+        path=f"{settings.API_V1_STR}/roles/",
     )
-    logs = body["data"]
-    assert isinstance(logs, list)
-    log = next(
-        item
-        for item in logs
-        if item["request_path"] == f"{settings.API_V1_STR}/roles/"
-        and item["request_method"] == "POST"
-    )
+    assert log is not None
+    assert log["user_email"] == email
     assert log["user_email"] == email
     assert log["user_id"] == str(actor_id)
     assert log["response_status_code"] == 201
@@ -237,8 +226,6 @@ def test_failed_write_is_recorded_with_actor_and_status(
     superuser_token_headers: dict[str, str],
     db: Session,
 ) -> None:
-    from tests.utils.user import authentication_token_from_email
-
     email = random_email()
     headers = authentication_token_from_email(
         client=client,
@@ -246,21 +233,20 @@ def test_failed_write_is_recorded_with_actor_and_status(
         permission_codes=["system:user:delete"],
         db=db,
     )
+    missing_id = uuid.uuid4()
     r = client.delete(
-        f"{settings.API_V1_STR}/users/{uuid.uuid4()}",
+        f"{settings.API_V1_STR}/users/{missing_id}",
         headers=headers,
     )
     assert r.status_code == 404
 
-    logs = _all_logs(client, superuser_token_headers)
-    log = next(
-        item
-        for item in logs
-        if isinstance(item["request_path"], str)
-        and item["request_path"].startswith(f"{settings.API_V1_STR}/users/")
-        and item["request_method"] == "DELETE"
-        and item["response_status_code"] == 404
+    log = _find_log(
+        client,
+        superuser_token_headers,
+        method="DELETE",
+        path=f"{settings.API_V1_STR}/users/{missing_id}",
     )
+    assert log is not None
     assert log["user_email"] == email
     assert log["permission_code"] == "system:user:delete"
     assert log["menu_code"] == "system.users"
@@ -271,8 +257,6 @@ def test_forbidden_write_is_recorded_without_wrong_attribution(
     superuser_token_headers: dict[str, str],
     db: Session,
 ) -> None:
-    from tests.utils.user import authentication_token_from_email
-
     email = random_email()
     headers = authentication_token_from_email(
         client=client,
@@ -287,14 +271,14 @@ def test_forbidden_write_is_recorded_without_wrong_attribution(
     )
     assert r.status_code == 403
 
-    logs = _all_logs(client, superuser_token_headers)
-    log = next(
-        item
-        for item in logs
-        if item["request_path"] == f"{settings.API_V1_STR}/roles/"
-        and item["request_method"] == "POST"
-        and item["response_status_code"] == 403
+    log = _find_log(
+        client,
+        superuser_token_headers,
+        method="POST",
+        path=f"{settings.API_V1_STR}/roles/",
+        status=403,
     )
+    assert log is not None
     assert log["user_email"] == email
     assert log["permission_code"] == "system:role:create"
 
@@ -304,8 +288,6 @@ def test_self_service_write_is_recorded_with_decorator_metadata(
     superuser_token_headers: dict[str, str],
     db: Session,
 ) -> None:
-    from tests.utils.user import authentication_token_from_email
-
     email = random_email()
     headers = authentication_token_from_email(client=client, email=email, db=db)
     r = client.patch(
@@ -315,13 +297,13 @@ def test_self_service_write_is_recorded_with_decorator_metadata(
     )
     assert r.status_code == 200
 
-    logs = _all_logs(client, superuser_token_headers)
-    log = next(
-        item
-        for item in logs
-        if item["request_path"] == f"{settings.API_V1_STR}/users/me"
-        and item["request_method"] == "PATCH"
+    log = _find_log(
+        client,
+        superuser_token_headers,
+        method="PATCH",
+        path=f"{settings.API_V1_STR}/users/me",
     )
+    assert log is not None
     assert log["user_email"] == email
     assert log["title"] == "修改个人信息"
     assert log["permission_code"] is None
@@ -333,8 +315,6 @@ def test_operation_log_keeps_email_snapshot_after_user_email_changes(
     superuser_token_headers: dict[str, str],
     db: Session,
 ) -> None:
-    from tests.utils.user import authentication_token_from_email
-
     old_email = random_email()
     new_email = random_email()
     headers = authentication_token_from_email(client=client, email=old_email, db=db)
@@ -345,13 +325,13 @@ def test_operation_log_keeps_email_snapshot_after_user_email_changes(
     )
     assert r.status_code == 200
 
-    logs = _all_logs(client, superuser_token_headers)
-    log = next(
-        item
-        for item in logs
-        if item["request_path"] == f"{settings.API_V1_STR}/users/me"
-        and item["request_method"] == "PATCH"
+    log = _find_log(
+        client,
+        superuser_token_headers,
+        method="PATCH",
+        path=f"{settings.API_V1_STR}/users/me",
     )
+    assert log is not None
     assert log["user_email"] == old_email
 
 
@@ -479,20 +459,71 @@ def test_delete_own_account_logs_email_snapshot(
     superuser_token_headers: dict[str, str],
     db: Session,
 ) -> None:
-    from tests.utils.user import authentication_token_from_email
-
     email = random_email()
     headers = authentication_token_from_email(client=client, email=email, db=db)
     r = client.delete(f"{settings.API_V1_STR}/users/me", headers=headers)
     assert r.status_code == 200
 
-    logs = _all_logs(client, superuser_token_headers)
-    log = next(
-        item
-        for item in logs
-        if item["request_path"] == f"{settings.API_V1_STR}/users/me"
-        and item["request_method"] == "DELETE"
-        and item["response_status_code"] == 200
+    log = _find_log(
+        client,
+        superuser_token_headers,
+        method="DELETE",
+        path=f"{settings.API_V1_STR}/users/me",
+        status=200,
     )
+    assert log is not None
     assert log["user_email"] == email
     assert log["title"] == "删除个人信息"
+
+
+def test_unhandled_error_is_recorded_as_500(
+    client: TestClient,
+    superuser_token_headers: dict[str, str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from app.crud import role as role_crud
+    from app.main import app
+
+    def boom(*_args: object, **_kwargs: object) -> object:
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(role_crud, "create_role", boom)
+    with TestClient(app, raise_server_exceptions=False) as failing_client:
+        r = failing_client.post(
+            f"{settings.API_V1_STR}/roles/",
+            headers=superuser_token_headers,
+            json={"name": random_lower_string(), "code": random_lower_string()},
+        )
+    assert r.status_code == 500
+
+    log = _find_log(
+        client,
+        superuser_token_headers,
+        method="POST",
+        path=f"{settings.API_V1_STR}/roles/",
+        status=500,
+    )
+    assert log is not None
+    assert log["user_email"] == settings.FIRST_SUPERUSER
+    assert log["permission_code"] == "system:role:create"
+
+
+def test_open_signup_is_not_attributed_to_a_user(
+    client: TestClient,
+    superuser_token_headers: dict[str, str],
+) -> None:
+    settings.OPEN_REGISTRATION = True
+    try:
+        email = random_email()
+        r = client.post(
+            f"{settings.API_V1_STR}/users/signup",
+            json={"email": email, "password": random_lower_string()},
+        )
+        assert r.status_code == 201
+    finally:
+        settings.OPEN_REGISTRATION = False
+
+    logs = _all_logs(client, superuser_token_headers)
+    assert not any(
+        log["request_path"] == f"{settings.API_V1_STR}/users/signup" for log in logs
+    )

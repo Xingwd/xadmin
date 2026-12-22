@@ -9,7 +9,7 @@ from pydantic import ValidationError
 from sqlmodel import Session
 
 from app.core import security
-from app.core.audit import set_audit_actor
+from app.core.audit import set_audit_actor, set_audit_permission_code
 from app.core.authorization import has_all_permissions, has_any_permission
 from app.core.config import settings
 from app.core.db import engine
@@ -86,7 +86,7 @@ def require_permission(*codes: str) -> Callable[..., User]:
     ) -> User:
         if codes:
             # 供操作日志使用；在鉴权失败前写入，403 也能记录到权限码
-            request.state.permission_code = codes[0]
+            set_audit_permission_code(request, codes[0])
         if not has_all_permissions(session=session, user=current_user, codes=codes):
             raise _forbidden()
         return current_user
@@ -100,7 +100,10 @@ def require_any_permission(*codes: str) -> Callable[..., User]:
     def dependency(
         session: SessionDep,
         current_user: CurrentUser,
+        request: Request,
     ) -> User:
+        if codes:
+            set_audit_permission_code(request, codes[0])
         if not has_any_permission(session=session, user=current_user, codes=codes):
             raise _forbidden()
         return current_user
