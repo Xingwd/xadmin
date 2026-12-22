@@ -23,17 +23,17 @@ export function uniqueSuffix(): string {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 }
 
-async function superuserToken(): Promise<string> {
+async function loginToken(email: string, password: string): Promise<string> {
   const context = await playwrightRequest.newContext({ baseURL: BASE_URL })
   try {
     const response = await context.post(`${API_V1}/login/access-token`, {
       form: {
-        username: FIRST_SUPERUSER,
-        password: FIRST_SUPERUSER_PASSWORD,
+        username: email,
+        password,
       },
     })
     if (!response.ok()) {
-      throw new Error(`superuser login failed: ${response.status()} ${await response.text()}`)
+      throw new Error(`login failed: ${response.status()} ${await response.text()}`)
     }
     const body = await response.json() as { access_token: string }
     return body.access_token
@@ -43,9 +43,18 @@ async function superuserToken(): Promise<string> {
   }
 }
 
+/** 以任意用户令牌创建 API 请求上下文；调用方负责 `dispose()`。 */
+export async function userApi(email: string, password: string): Promise<APIRequestContext> {
+  const token = await loginToken(email, password)
+  return playwrightRequest.newContext({
+    baseURL: BASE_URL,
+    extraHTTPHeaders: { Authorization: `Bearer ${token}` },
+  })
+}
+
 /** 以 superuser 令牌创建 API 请求上下文；调用方负责 `dispose()`。 */
 export async function superuserApi(): Promise<APIRequestContext> {
-  const token = await superuserToken()
+  const token = await loginToken(FIRST_SUPERUSER, FIRST_SUPERUSER_PASSWORD)
   return playwrightRequest.newContext({
     baseURL: BASE_URL,
     extraHTTPHeaders: { Authorization: `Bearer ${token}` },

@@ -1,4 +1,5 @@
 import uuid
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
@@ -24,6 +25,15 @@ def _get_or_404(*, session: SessionDep, id: uuid.UUID) -> OperationLog:
     return operation_log
 
 
+def _as_utc(value: datetime | None) -> datetime | None:
+    """Normalize a query datetime to UTC; naive values are assumed UTC."""
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        return value.replace(tzinfo=UTC)
+    return value.astimezone(UTC)
+
+
 @router.get(
     "/",
     dependencies=[
@@ -36,17 +46,33 @@ def read_operation_logs(
     pagination: PaginationParams = Depends(),
     order: OrderParams = Depends(),
     quick_search: str | None = Query(default=None, description="Quick search"),
+    user_email: str | None = Query(
+        default=None, description="Filter by user email snapshot"
+    ),
+    created_at_from: datetime | None = Query(
+        default=None, description="Only logs created at or after this instant"
+    ),
+    created_at_to: datetime | None = Query(
+        default=None, description="Only logs created at or before this instant"
+    ),
 ) -> OperationLogsPublic:
     """
     Read operation logs.
     """
     check_order_params(OperationLog, order)
+    start = _as_utc(created_at_from)
+    end = _as_utc(created_at_to)
+    if start is not None and end is not None and start > end:
+        raise HTTPException(status_code=400, detail="Invalid time range")
     return crud.get_operation_logs(
         session=session,
         pagination=pagination,
         order_by=order.order_by or "created_at",
         order_direction=order.order_direction,
         quick_search=quick_search,
+        user_email=user_email or None,
+        created_at_from=start,
+        created_at_to=end,
     )
 
 

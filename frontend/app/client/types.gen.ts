@@ -1959,6 +1959,24 @@ export type OperationLogsReadOperationLogsData = {
          */
         quick_search?: string | null;
         /**
+         * User Email
+         *
+         * Filter by user email snapshot
+         */
+        user_email?: string | null;
+        /**
+         * Created At From
+         *
+         * Only logs created at or after this instant
+         */
+        created_at_from?: string | null;
+        /**
+         * Created At To
+         *
+         * Only logs created at or before this instant
+         */
+        created_at_to?: string | null;
+        /**
          * Skip
          */
         skip?: number;
