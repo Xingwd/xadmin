@@ -93,3 +93,9 @@ export async function searchMenus(page: Page, keyword: string): Promise<void> {
   await search.fill(keyword)
   await expect.poll(() => new URL(page.url()).searchParams.get('quick_search')).toBe(keyword)
 }
+
+export async function gotoUserInfo(page: Page): Promise<void> {
+  await setLocaleCookie(page)
+  await page.goto('/routine/user-info')
+  await expect(page.getByRole('button', { name: '保存资料' })).toBeVisible()
+}

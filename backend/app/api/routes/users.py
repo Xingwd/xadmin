@@ -10,9 +10,11 @@ from app.core.config import settings
 from app.core.permissions import PermissionCode
 from app.core.security import get_password_hash, verify_password
 from app.crud import menu as menu_crud
+from app.crud import operation_log as operation_log_crud
 from app.crud import role as role_crud
 from app.crud import user as crud
 from app.models.common import Message
+from app.models.operation_log import OperationLogsPublic
 from app.models.query import OrderParams, PaginationParams
 from app.models.user import (
     UpdatePassword,
@@ -77,6 +79,22 @@ def read_user_home(session: SessionDep, current_user: CurrentUser) -> UserHome:
     sees only their own data.
     """
     return crud.get_user_home(session=session, user=current_user)
+
+
+@router.get("/operation-logs", response_model=OperationLogsPublic)
+def read_user_operation_logs(
+    session: SessionDep,
+    current_user: CurrentUser,
+    pagination: PaginationParams = Depends(),
+) -> OperationLogsPublic:
+    """
+    Current user's own operation logs, newest first. Authentication only.
+    """
+    return operation_log_crud.get_user_operation_logs(
+        session=session,
+        user_id=current_user.id,
+        pagination=pagination,
+    )
 
 
 @router.patch("/me", response_model=UserPublic)

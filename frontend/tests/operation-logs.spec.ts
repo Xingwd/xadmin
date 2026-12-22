@@ -278,6 +278,8 @@ test.describe('操作日志', () => {
       await login(page, user.email, user.password)
       await gotoOperationLogs(page)
       await expect(page.getByTestId('operation-logs-table')).toBeVisible()
+      // 并行用例也会写日志，先按用户邮箱筛选避免被挤出第 1 页
+      await filterByEmail(page, user.email)
       // 登录产生了一条日志，但没有删除权限
       await expect(logRow(page, user.email)).toHaveCount(1)
       await expect(page.getByRole('button', { name: '删除' })).toHaveCount(0)

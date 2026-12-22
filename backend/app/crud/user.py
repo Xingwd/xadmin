@@ -53,7 +53,11 @@ def update_user(*, session: Session, db_user: User, user_in: UserUpdate) -> User
 
 
 def update_user_me(*, session: Session, db_user: User, user_in: UserUpdateMe) -> User:
-    user_data = user_in.model_dump(exclude_unset=True, exclude_none=True)
+    # exclude_unset：允许显式 null 清空 full_name；exclude_none 会把 null 当「未提供」吞掉。
+    user_data = user_in.model_dump(exclude_unset=True)
+    # email 是唯一标识，不能清空；传 null 时保持原值。
+    if user_data.get("email") is None:
+        user_data.pop("email", None)
     db_user.sqlmodel_update(user_data)
     session.add(db_user)
     session.commit()

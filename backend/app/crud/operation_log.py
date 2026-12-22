@@ -82,5 +82,28 @@ def get_operation_logs(
     )
 
 
+def get_user_operation_logs(
+    *,
+    session: Session,
+    user_id: UUID,
+    pagination: PaginationParams,
+) -> OperationLogsPublic:
+    """Return one page of a single user's own logs, newest first."""
+    where_clause = [col(OperationLog.user_id) == user_id]
+    logs, count = paginate_model(
+        session=session,
+        model=OperationLog,
+        where_clause=where_clause,
+        order_by="created_at",
+        order_direction=OrderDirection.desc,
+        pagination=pagination,
+        tiebreaker="id",
+    )
+    return OperationLogsPublic(
+        data=[OperationLogPublic.model_validate(log) for log in logs],
+        count=count,
+    )
+
+
 def get_operation_log_by_id(*, session: Session, id: UUID) -> OperationLog | None:
     return session.get(OperationLog, id)
