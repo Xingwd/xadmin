@@ -1341,6 +1341,40 @@ export type UsersReadUserHomeResponses = {
 
 export type UsersReadUserHomeResponse = UsersReadUserHomeResponses[keyof UsersReadUserHomeResponses];
 
+export type UsersReadUserOperationLogsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/users/operation-logs';
+};
+
+export type UsersReadUserOperationLogsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UsersReadUserOperationLogsError = UsersReadUserOperationLogsErrors[keyof UsersReadUserOperationLogsErrors];
+
+export type UsersReadUserOperationLogsResponses = {
+    /**
+     * Successful Response
+     */
+    200: OperationLogsPublic;
+};
+
+export type UsersReadUserOperationLogsResponse = UsersReadUserOperationLogsResponses[keyof UsersReadUserOperationLogsResponses];
+
 export type UsersUpdatePasswordMeData = {
     body: UpdatePassword;
     path?: never;

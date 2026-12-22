@@ -295,3 +295,18 @@ export async function deleteTestMenu(api: APIRequestContext, id: string): Promis
     throw new Error(`delete menu failed: ${response.status()} ${await response.text()}`)
   }
 }
+
+/** 删除某用户邮箱快照下的全部操作日志（日志无外键，删除用户后仍会残留）。 */
+export async function deleteTestUserLogs(api: APIRequestContext, userEmail: string): Promise<void> {
+  const response = await api.get(`${API_V1}/operation-logs/`, {
+    params: { user_email: userEmail, limit: 1000 },
+  })
+  if (!response.ok()) return
+  const body = await response.json() as { data: { id: string }[] }
+  for (const log of body.data) {
+    const deleted = await api.delete(`${API_V1}/operation-logs/${log.id}`)
+    if (!deleted.ok() && deleted.status() !== 404) {
+      throw new Error(`delete operation log failed: ${deleted.status()}`)
+    }
+  }
+}

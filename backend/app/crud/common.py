@@ -15,20 +15,33 @@ def paginate_model[ModelT: SQLModel](
     order_by: str,
     order_direction: OrderDirection,
     pagination: PaginationParams,
+    tiebreaker: str | None = None,
 ) -> tuple[Sequence[ModelT], int]:
-    """Return one page of ``model`` rows plus the total count."""
+    """Return one page of ``model`` rows plus the total count.
+
+    ``tiebreaker`` adds a stable secondary sort key so rows sharing the same
+    ``order_by`` value do not shuffle between offset pages.
+    """
     count = session.exec(
         select(func.count()).select_from(model).where(*where_clause)
     ).one()
     order_column = getattr(model, order_by)
+    order_clauses = [
+        order_column.desc()
+        if order_direction == OrderDirection.desc
+        else order_column.asc()
+    ]
+    if tiebreaker is not None:
+        tiebreaker_column = getattr(model, tiebreaker)
+        order_clauses.append(
+            tiebreaker_column.desc()
+            if order_direction == OrderDirection.desc
+            else tiebreaker_column.asc()
+        )
     statement = (
         select(model)
         .where(*where_clause)
-        .order_by(
-            order_column.desc()
-            if order_direction == OrderDirection.desc
-            else order_column.asc()
-        )
+        .order_by(*order_clauses)
         .offset(pagination.skip)
         .limit(pagination.limit)
     )

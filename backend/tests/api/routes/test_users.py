@@ -10,6 +10,7 @@ from app import crud
 from app.core.config import settings
 from app.core.security import ALGORITHM, create_access_token, verify_password
 from app.crud import role as role_crud
+from app.models.operation_log import OperationLog
 from app.models.permission import Permission
 from app.models.role import RoleStatus, RoleUpdate
 from app.models.user import User, UserCreate
@@ -17,6 +18,7 @@ from tests.utils.role import create_role_with_codes
 from tests.utils.user import (
     authentication_token_from_email,
     create_random_user,
+    user_authentication_headers,
 )
 from tests.utils.utils import random_email, random_lower_string
 
@@ -372,6 +374,15 @@ def test_update_password_me_incorrect_password(
     )
     assert r.status_code == 400
     assert r.json()["detail"] == "Incorrect password"
+    # 旧密码仍可登录，未被错误请求改动
+    old_login = client.post(
+        f"{settings.API_V1_STR}/login/access-token",
+        data={
+            "username": settings.FIRST_SUPERUSER,
+            "password": settings.FIRST_SUPERUSER_PASSWORD,
+        },
+    )
+    assert old_login.status_code == 200
 
 
 def test_update_user_me_email_exists(
@@ -884,3 +895,172 @@ def user_headers_with_role(
     assert isinstance(role, Role)
     role_crud.set_user_roles(session=db, user=user, role_ids=[role.id])
     return headers
+
+
+def test_read_user_home_and_own_logs_without_permissions(
+    client: TestClient, db: Session
+) -> None:
+    headers = authentication_token_from_email(
+        client=client, email=random_email(), db=db
+    )
+    assert (
+        client.get(f"{settings.API_V1_STR}/users/home", headers=headers).status_code
+        == 200
+    )
+    r = client.get(f"{settings.API_V1_STR}/users/operation-logs", headers=headers)
+    assert r.status_code == 200
+    body = r.json()
+    # 登录端点本身会写一条审计日志，因此至少有一条本人记录
+    assert body["count"] >= 1
+    assert all(item["title"] == "登录" for item in body["data"])
+
+
+def test_read_own_logs_returns_only_own_rows_newest_first(
+    client: TestClient, db: Session
+) -> None:
+    user = create_random_user(db)
+    other = create_random_user(db)
+    now = datetime.now(UTC)
+    for offset, title in enumerate(("earlier", "latest")):
+        db.add(
+            OperationLog(
+                user_id=user.id,
+                user_email=user.email,
+                title=title,
+                request_method="PATCH",
+                request_path="/api/v1/users/me",
+                response_status_code=200,
+                created_at=now + timedelta(minutes=offset),
+            )
+        )
+    db.add(
+        OperationLog(
+            user_id=other.id,
+            user_email=other.email,
+            title="someone else",
+            request_method="PATCH",
+            request_path="/api/v1/users/me",
+            response_status_code=200,
+            created_at=now + timedelta(minutes=5),
+        )
+    )
+    db.commit()
+    headers = {"Authorization": f"Bearer {create_access_token(user.id)}"}
+
+    r = client.get(
+        f"{settings.API_V1_STR}/users/operation-logs",
+        headers=headers,
+        params={"limit": 1},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["count"] == 2
+    assert [item["title"] for item in body["data"]] == ["latest"]
+
+    r = client.get(
+        f"{settings.API_V1_STR}/users/operation-logs",
+        headers=headers,
+        params={"skip": 1, "limit": 1},
+    )
+    assert r.status_code == 200
+    assert [item["title"] for item in r.json()["data"]] == ["earlier"]
+
+
+def test_read_own_logs_requires_authentication(client: TestClient) -> None:
+    r = client.get(f"{settings.API_V1_STR}/users/operation-logs")
+    assert r.status_code == 401
+
+
+def test_update_password_me_invalidates_old_password(
+    client: TestClient, db: Session
+) -> None:
+    email = random_email()
+    old_password = random_lower_string()
+    new_password = random_lower_string()
+    crud.create_user(
+        session=db,
+        user_create=UserCreate(email=email, password=old_password),
+    )
+    headers = user_authentication_headers(
+        client=client, email=email, password=old_password
+    )
+
+    r = client.patch(
+        f"{settings.API_V1_STR}/users/me/password",
+        headers=headers,
+        json={"current_password": old_password, "new_password": new_password},
+    )
+    assert r.status_code == 200
+
+    old_login = client.post(
+        f"{settings.API_V1_STR}/login/access-token",
+        data={"username": email, "password": old_password},
+    )
+    assert old_login.status_code == 400
+    new_login = client.post(
+        f"{settings.API_V1_STR}/login/access-token",
+        data={"username": email, "password": new_password},
+    )
+    assert new_login.status_code == 200
+
+
+def test_me_responses_never_expose_password(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    email = random_email()
+    password = random_lower_string()
+    user = crud.create_user(
+        session=db,
+        user_create=UserCreate(email=email, password=password, full_name="Pwd Check"),
+    )
+    headers = {"Authorization": f"Bearer {create_access_token(user.id)}"}
+
+    for response in (
+        client.get(f"{settings.API_V1_STR}/users/me", headers=headers),
+        client.patch(
+            f"{settings.API_V1_STR}/users/me",
+            headers=headers,
+            json={"full_name": "Updated Pwd Check"},
+        ),
+        client.get(
+            f"{settings.API_V1_STR}/users/{user.id}", headers=superuser_token_headers
+        ),
+    ):
+        assert response.status_code == 200
+        assert "password" not in response.json()
+        assert "hashed_password" not in response.json()
+
+    listing = client.get(
+        f"{settings.API_V1_STR}/users/",
+        params={"quick_search": email},
+        headers=superuser_token_headers,
+    )
+    assert listing.status_code == 200
+    for row in listing.json()["data"]:
+        assert "password" not in row
+        assert "hashed_password" not in row
+
+
+def test_update_user_me_can_clear_full_name_without_changing_email(
+    client: TestClient, db: Session
+) -> None:
+    email = random_email()
+    user = crud.create_user(
+        session=db,
+        user_create=UserCreate(
+            email=email, password=random_lower_string(), full_name="Has Name"
+        ),
+    )
+    headers = {"Authorization": f"Bearer {create_access_token(user.id)}"}
+
+    r = client.patch(
+        f"{settings.API_V1_STR}/users/me",
+        headers=headers,
+        json={"full_name": None, "email": None},
+    )
+    assert r.status_code == 200
+    assert r.json()["full_name"] is None
+    assert r.json()["email"] == email
+    db.refresh(user)
+    assert user.full_name is None
+    assert user.email == email
