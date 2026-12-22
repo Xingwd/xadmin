@@ -75,6 +75,12 @@ export async function gotoMenus(page: Page): Promise<void> {
   await expect(page.getByTestId('menus-table')).toBeVisible()
 }
 
+export async function gotoOperationLogs(page: Page): Promise<void> {
+  await setLocaleCookie(page)
+  await page.goto('/system/operation-logs')
+  await expect(page.getByTestId('operation-logs-table')).toBeVisible()
+}
+
 /** 在菜单页按关键字搜索并等待 URL 同步。 */
 export async function searchMenus(page: Page, keyword: string): Promise<void> {
   const search = page.getByRole('textbox', { name: '搜索' })

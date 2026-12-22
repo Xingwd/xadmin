@@ -1,5 +1,7 @@
+from datetime import datetime
 from uuid import UUID
 
+from sqlalchemy.sql.elements import ColumnElement
 from sqlmodel import Session, col
 
 from app.core.db import engine
@@ -40,8 +42,11 @@ def get_operation_logs(
     order_by: str,
     order_direction: OrderDirection,
     quick_search: str | None = None,
+    user_email: str | None = None,
+    created_at_from: datetime | None = None,
+    created_at_to: datetime | None = None,
 ) -> OperationLogsPublic:
-    where_clause = quick_search_clause(
+    where_clause: list[ColumnElement[bool]] = quick_search_clause(
         [
             col(OperationLog.title),
             col(OperationLog.permission_code),
@@ -50,6 +55,12 @@ def get_operation_logs(
         ],
         quick_search,
     )
+    if user_email:
+        where_clause.append(col(OperationLog.user_email).ilike(f"%{user_email}%"))
+    if created_at_from is not None:
+        where_clause.append(col(OperationLog.created_at) >= created_at_from)
+    if created_at_to is not None:
+        where_clause.append(col(OperationLog.created_at) <= created_at_to)
     logs, count = paginate_model(
         session=session,
         model=OperationLog,

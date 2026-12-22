@@ -1,26 +1,55 @@
 import uuid
+from datetime import UTC, datetime
+from typing import TypedDict
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from app.core.config import settings
+from app.models.operation_log import OperationLog
 from tests.utils.user import authentication_token_from_email
 from tests.utils.utils import random_email, random_lower_string
+
+
+class _LogsPage(TypedDict):
+    data: list[dict[str, object]]
+    count: int
+
+
+def _create_log(
+    db: Session,
+    *,
+    user_email: str,
+    created_at: datetime,
+    request_path: str = "/api/v1/example",
+) -> OperationLog:
+    log = OperationLog(
+        user_email=user_email,
+        title=random_lower_string(),
+        request_method="POST",
+        request_path=request_path,
+        response_status_code=201,
+        created_at=created_at,
+    )
+    db.add(log)
+    db.commit()
+    db.refresh(log)
+    return log
 
 
 def _read_logs(
     client: TestClient,
     headers: dict[str, str],
     **params: str | int | float | bool | None,
-) -> dict[str, object]:
+) -> _LogsPage:
     r = client.get(
         f"{settings.API_V1_STR}/operation-logs/",
         headers=headers,
         params=params,
     )
     assert r.status_code == 200
-    body: dict[str, object] = r.json()
+    body: _LogsPage = r.json()
     return body
 
 
@@ -32,9 +61,7 @@ def _all_logs(client: TestClient, headers: dict[str, str]) -> list[dict[str, obj
         order_direction="desc",
         limit=1000,
     )
-    data = body["data"]
-    assert isinstance(data, list)
-    return data
+    return body["data"]
 
 
 def _find_log(
@@ -219,6 +246,10 @@ def test_operation_log_remains_readable_after_user_deleted(
     assert log["user_id"] == str(actor_id)
     assert log["response_status_code"] == 201
     assert log["permission_code"] == "system:role:create"
+
+    # 用户删除后，按邮箱筛选仍能读到其日志
+    body = _read_logs(client, superuser_token_headers, user_email=email, limit=100)
+    assert any(item["id"] == log["id"] for item in body["data"])
 
 
 def test_failed_write_is_recorded_with_actor_and_status(
@@ -452,6 +483,169 @@ def test_read_operation_logs_paginates_and_validates_order(
     )
     assert r.status_code == 400
     assert r.json()["detail"] == "Invalid order field"
+
+
+def test_filter_operation_logs_by_user_email(
+    client: TestClient,
+    superuser_token_headers: dict[str, str],
+    db: Session,
+) -> None:
+    marker = random_lower_string()
+    alice_email = f"alice_{marker}@example.com"
+    bob_email = f"bob_{marker}@example.com"
+    alice_log = _create_log(db, user_email=alice_email, created_at=datetime.now(UTC))
+    _create_log(db, user_email=bob_email, created_at=datetime.now(UTC))
+
+    body = _read_logs(client, superuser_token_headers, user_email=alice_email)
+    assert body["count"] == 1
+    assert [item["id"] for item in body["data"]] == [str(alice_log.id)]
+
+    # 大小写不敏感、支持部分匹配
+    body = _read_logs(client, superuser_token_headers, user_email=alice_email.upper())
+    assert [item["id"] for item in body["data"]] == [str(alice_log.id)]
+    body = _read_logs(client, superuser_token_headers, user_email=f"alice_{marker}")
+    assert [item["id"] for item in body["data"]] == [str(alice_log.id)]
+
+
+def test_filter_operation_logs_by_time_range(
+    client: TestClient,
+    superuser_token_headers: dict[str, str],
+    db: Session,
+) -> None:
+    marker = random_lower_string()
+    first = _create_log(
+        db,
+        user_email=f"first_{marker}@example.com",
+        created_at=datetime(2020, 1, 1, 10, tzinfo=UTC),
+    )
+    second = _create_log(
+        db,
+        user_email=f"second_{marker}@example.com",
+        created_at=datetime(2020, 1, 2, 10, tzinfo=UTC),
+    )
+    third = _create_log(
+        db,
+        user_email=f"third_{marker}@example.com",
+        created_at=datetime(2020, 1, 3, 10, tzinfo=UTC),
+    )
+
+    body = _read_logs(
+        client,
+        superuser_token_headers,
+        created_at_from="2020-01-02T00:00:00Z",
+        created_at_to="2020-01-02T23:59:59Z",
+    )
+    assert body["count"] == 1
+    assert [item["id"] for item in body["data"]] == [str(second.id)]
+
+    # 边界包含
+    body = _read_logs(
+        client,
+        superuser_token_headers,
+        created_at_from="2020-01-02T10:00:00Z",
+        created_at_to="2020-01-02T10:00:00Z",
+    )
+    assert [item["id"] for item in body["data"]] == [str(second.id)]
+
+    # 不带时区的时间按 UTC 处理
+    body = _read_logs(
+        client,
+        superuser_token_headers,
+        created_at_from="2020-01-02T00:00:00",
+        created_at_to="2020-01-02T23:59:59",
+    )
+    assert [item["id"] for item in body["data"]] == [str(second.id)]
+
+    # 仅终点：第一、第二条
+    body = _read_logs(
+        client,
+        superuser_token_headers,
+        created_at_to="2020-01-02T23:59:59Z",
+        order_by="created_at",
+        order_direction="asc",
+        limit=10,
+    )
+    assert {item["id"] for item in body["data"]} == {str(first.id), str(second.id)}
+
+    # 仅起点：第二、第三条（按升序排在最前，避免受当前时间日志影响）
+    body = _read_logs(
+        client,
+        superuser_token_headers,
+        created_at_from="2020-01-02T00:00:00Z",
+        order_by="created_at",
+        order_direction="asc",
+        limit=10,
+    )
+    ids = [item["id"] for item in body["data"]]
+    assert str(first.id) not in ids
+    assert str(second.id) in ids
+    assert str(third.id) in ids
+
+
+def test_filter_operation_logs_combines_filters_and_paginates(
+    client: TestClient,
+    superuser_token_headers: dict[str, str],
+    db: Session,
+) -> None:
+    marker = random_lower_string()
+    email = f"paged_{marker}@example.com"
+    other_email = f"other_{marker}@example.com"
+    created = [
+        _create_log(
+            db, user_email=email, created_at=datetime(2020, 2, day, 10, tzinfo=UTC)
+        )
+        for day in (1, 2, 3)
+    ]
+    _create_log(
+        db, user_email=other_email, created_at=datetime(2020, 2, 2, 10, tzinfo=UTC)
+    )
+
+    params: dict[str, str | int | float | bool | None] = {
+        "user_email": email,
+        "created_at_from": "2020-02-01T00:00:00Z",
+        "created_at_to": "2020-02-28T23:59:59Z",
+        "order_by": "created_at",
+        "order_direction": "desc",
+        "limit": 2,
+    }
+    body = _read_logs(client, superuser_token_headers, skip=0, **params)
+    assert body["count"] == 3
+    assert [item["id"] for item in body["data"]] == [
+        str(created[2].id),
+        str(created[1].id),
+    ]
+
+    body = _read_logs(client, superuser_token_headers, skip=2, **params)
+    assert body["count"] == 3
+    assert [item["id"] for item in body["data"]] == [str(created[0].id)]
+
+
+def test_read_operation_logs_rejects_inverted_time_range(
+    client: TestClient,
+    superuser_token_headers: dict[str, str],
+) -> None:
+    r = client.get(
+        f"{settings.API_V1_STR}/operation-logs/",
+        params={
+            "created_at_from": "2020-02-02T00:00:00Z",
+            "created_at_to": "2020-02-01T00:00:00Z",
+        },
+        headers=superuser_token_headers,
+    )
+    assert r.status_code == 400
+    assert r.json()["detail"] == "Invalid time range"
+
+
+def test_read_operation_logs_rejects_malformed_time(
+    client: TestClient,
+    superuser_token_headers: dict[str, str],
+) -> None:
+    r = client.get(
+        f"{settings.API_V1_STR}/operation-logs/",
+        params={"created_at_from": "not-a-datetime"},
+        headers=superuser_token_headers,
+    )
+    assert r.status_code == 422
 
 
 def test_delete_own_account_logs_email_snapshot(
