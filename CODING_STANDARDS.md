@@ -6,6 +6,8 @@ Review-time rules that need judgement. Mechanical rules are enforced by Ruff, my
 
 - Every CRUD management page's Playwright suite covers its edit flow in addition to create/search; cover delete when the page exposes it.
 - Tests clean up rows they create when those rows would affect other suites, or restore the seeded baseline. Backend pytest restores the seed on teardown.
+- Every list query parameter (`quick_search`, and each new domain filter) has at least one positive HTTP API test asserting it actually narrows or matches rows — an empty-result test alone passes even when the parameter is ignored.
+- Backend substring filters (`ilike` / `like`) escape `\`, `%`, and `_` and match them literally (use `app.crud.common.escape_like`); tests include a literal-wildcard case.
 
 ## Frontend
 
