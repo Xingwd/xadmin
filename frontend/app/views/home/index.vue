@@ -1,7 +1,12 @@
 <script setup lang="ts">
-import type { UserHome, UserMenuTreePublic } from '~/client'
+import type { UserHome } from '~/client'
 import { UsersService } from '~/client'
-import { normalizeMenuPath } from '~/utils/menus'
+import {
+  DEFAULT_MENU_ICON,
+  indexMenusByCode,
+  isNavigableMenu,
+  normalizeMenuPath,
+} from '~/utils/menus'
 import { getApiErrorMessage } from '~/utils/session'
 
 defineOptions({ name: 'HomeView' })
@@ -47,7 +52,21 @@ onActivated(() => {
   void refresh()
 })
 
-const home = computed<UserHome>(() => homeData.value ?? {})
+const EMPTY_HOME: UserHome = {
+  logins_1w: 0,
+  previous_logins_1w: 0,
+  logins_1m: 0,
+  previous_logins_1m: 0,
+  operations_1w: 0,
+  previous_operations_1w: 0,
+  operations_1m: 0,
+  previous_operations_1m: 0,
+  behavior_1w: [],
+  behavior_1m: [],
+  menus: [],
+}
+
+const home = computed<UserHome>(() => homeData.value ?? EMPTY_HOME)
 const loading = computed(() => status.value === 'pending' && !homeData.value)
 const loadError = computed(() => (status.value === 'error' ? getApiErrorMessage(error.value) : ''))
 
@@ -56,11 +75,9 @@ const displayName = computed(() =>
 )
 
 // 环比由前端计算；上一周期为 0 时显示 0%。
-function ratio(current: number | undefined, previous: number | undefined): number {
-  const currentValue = current ?? 0
-  const previousValue = previous ?? 0
-  if (previousValue === 0) return 0
-  return ((currentValue - previousValue) / previousValue) * 100
+function ratio(current: number, previous: number): number {
+  if (previous === 0) return 0
+  return ((current - previous) / previous) * 100
 }
 
 function formatRatio(value: number): string {
@@ -79,25 +96,25 @@ const stats = computed<StatCard[]>(() => [
     key: 'logins1w',
     label: t('home.recent1wLogins'),
     value: home.value.logins_1w ?? 0,
-    change: ratio(home.value.logins_1w, home.value.previous_logins_1w),
+    change: ratio(home.value.logins_1w ?? 0, home.value.previous_logins_1w ?? 0),
   },
   {
     key: 'operations1w',
     label: t('home.recent1wOperations'),
     value: home.value.operations_1w ?? 0,
-    change: ratio(home.value.operations_1w, home.value.previous_operations_1w),
+    change: ratio(home.value.operations_1w ?? 0, home.value.previous_operations_1w ?? 0),
   },
   {
     key: 'logins1m',
     label: t('home.recent1mLogins'),
     value: home.value.logins_1m ?? 0,
-    change: ratio(home.value.logins_1m, home.value.previous_logins_1m),
+    change: ratio(home.value.logins_1m ?? 0, home.value.previous_logins_1m ?? 0),
   },
   {
     key: 'operations1m',
     label: t('home.recent1mOperations'),
     value: home.value.operations_1m ?? 0,
-    change: ratio(home.value.operations_1m, home.value.previous_operations_1m),
+    change: ratio(home.value.operations_1m ?? 0, home.value.previous_operations_1m ?? 0),
   },
 ])
 
@@ -121,19 +138,20 @@ const chartCategories = computed<Array<{ key: 'logins' | 'operations', label: st
   { key: 'operations', label: t('home.operations') },
 ])
 
-function menusByCode(menus: UserMenuTreePublic[]): Map<string, UserMenuTreePublic> {
-  const map = new Map<string, UserMenuTreePublic>()
-  const walk = (items: UserMenuTreePublic[]) => {
-    for (const item of items) {
-      map.set(item.code, item)
-      walk(item.children ?? [])
-    }
-  }
-  walk(menus)
-  return map
-}
+const trendCharts = computed(() => [
+  {
+    key: '1w',
+    title: t('home.behaviorTrend1w'),
+    rows: behavior1w.value,
+  },
+  {
+    key: '1m',
+    title: t('home.behaviorTrend1m'),
+    rows: behavior1m.value,
+  },
+])
 
-const menuIndex = computed(() => menusByCode(userStore.menus))
+const menuIndex = computed(() => indexMenusByCode(userStore.menus))
 
 // 只渲染当前用户可见（后端已按权限过滤）且能直达的菜单。
 const frequentMenus = computed<FrequentMenu[]>(() => {
@@ -141,12 +159,12 @@ const frequentMenus = computed<FrequentMenu[]>(() => {
   for (const item of home.value.menus ?? []) {
     const menu = menuIndex.value.get(item.menu)
     if (!menu) continue
-    if ((menu.menu_item_type === 'tab' || menu.menu_item_type === 'iframe') && menu.path?.trim()) {
+    if (isNavigableMenu(menu)) {
       result.push({
         code: menu.code,
         title: menu.title,
-        icon: menu.icon || 'i-lucide-circle',
-        to: normalizeMenuPath(menu.path),
+        icon: menu.icon || DEFAULT_MENU_ICON,
+        to: normalizeMenuPath(menu.path!),
         external: false,
       })
     }
@@ -286,44 +304,27 @@ const frequentMenus = computed<FrequentMenu[]>(() => {
           {{ t('home.behaviorTrend') }}
         </h2>
         <div class="grid gap-4 lg:grid-cols-2">
-          <UCard :title="t('home.behaviorTrend1w')">
+          <UCard
+            v-for="chart in trendCharts"
+            :key="chart.key"
+            :title="chart.title"
+          >
             <UChart
-              v-if="hasBehavior(behavior1w)"
+              v-if="hasBehavior(chart.rows)"
               type="line"
-              :data="behavior1w"
+              :data="chart.rows"
               index="date"
               :categories="chartCategories"
               curve="monotone"
               :points="true"
               legend
               :height="300"
-              :aria-label="t('home.behaviorTrend1w')"
+              :aria-label="chart.title"
             />
             <p
               v-else
               class="flex h-[300px] items-center justify-center text-sm text-muted"
-              data-testid="home-behavior-1w-empty"
-            >
-              {{ t('home.noBehavior') }}
-            </p>
-          </UCard>
-          <UCard :title="t('home.behaviorTrend1m')">
-            <UChart
-              v-if="hasBehavior(behavior1m)"
-              type="line"
-              :data="behavior1m"
-              index="date"
-              :categories="chartCategories"
-              curve="monotone"
-              :points="true"
-              legend
-              :height="300"
-              :aria-label="t('home.behaviorTrend1m')"
-            />
-            <p
-              v-else
-              class="flex h-[300px] items-center justify-center text-sm text-muted"
-              data-testid="home-behavior-1m-empty"
+              :data-testid="`home-behavior-${chart.key}-empty`"
             >
               {{ t('home.noBehavior') }}
             </p>

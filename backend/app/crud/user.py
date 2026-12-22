@@ -3,10 +3,15 @@ from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 from uuid import UUID
 
+from sqlalchemy.sql.elements import ColumnElement
 from sqlmodel import Session, col, func, select
 
 from app.core.config import settings
-from app.core.security import get_password_hash, verify_password
+from app.core.security import (
+    LOGIN_ACCESS_TOKEN_PATH,
+    get_password_hash,
+    verify_password,
+)
 from app.crud.common import paginate_model, quick_search_clause
 from app.models.operation_log import OperationLog
 from app.models.query import OrderDirection, PaginationParams
@@ -91,11 +96,22 @@ def get_users(
     )
 
 
-LOGIN_REQUEST_PATH = f"{settings.API_V1_STR}/login/access-token"
+LOGIN_REQUEST_PATH = f"{settings.API_V1_STR}{LOGIN_ACCESS_TOKEN_PATH}"
 
 
 def _utc_day_start(day: date) -> datetime:
     return datetime.combine(day, time.min, UTC)
+
+
+def _user_window_clause(
+    *, user_id: UUID, start: datetime, end: datetime
+) -> tuple[ColumnElement[bool], ColumnElement[bool], ColumnElement[bool]]:
+    """WHERE clauses for one user's half-open UTC window ``[start, end)``."""
+    return (
+        col(OperationLog.user_id) == user_id,
+        col(OperationLog.created_at) >= start,
+        col(OperationLog.created_at) < end,
+    )
 
 
 def _count_window(
@@ -107,11 +123,7 @@ def _count_window(
         func.count()
         .filter(col(OperationLog.request_path) == LOGIN_REQUEST_PATH)
         .label("logins"),
-    ).where(
-        col(OperationLog.user_id) == user_id,
-        col(OperationLog.created_at) >= start,
-        col(OperationLog.created_at) < end,
-    )
+    ).where(*_user_window_clause(user_id=user_id, start=start, end=end))
     operations, logins = session.exec(statement).one()
     return int(logins), int(operations)
 
@@ -129,11 +141,7 @@ def _daily_behavior(
             .label("logins"),
             func.count().label("operations"),
         )
-        .where(
-            col(OperationLog.user_id) == user_id,
-            col(OperationLog.created_at) >= start,
-            col(OperationLog.created_at) < end,
-        )
+        .where(*_user_window_clause(user_id=user_id, start=start, end=end))
         .group_by(day_expr)
     )
     return {
@@ -204,9 +212,11 @@ def get_user_home(*, session: Session, user: User) -> UserHome:
             func.count().label("count"),
         )
         .where(
-            col(OperationLog.user_id) == user.id,
-            col(OperationLog.created_at) >= _utc_day_start(today - timedelta(days=29)),
-            col(OperationLog.created_at) < tomorrow_start,
+            *_user_window_clause(
+                user_id=user.id,
+                start=_utc_day_start(today - timedelta(days=29)),
+                end=tomorrow_start,
+            ),
             col(OperationLog.menu_code).is_not(None),
             col(OperationLog.response_status_code) >= 200,
             col(OperationLog.response_status_code) < 300,

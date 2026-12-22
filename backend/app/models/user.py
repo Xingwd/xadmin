@@ -96,24 +96,24 @@ class UserMePublic(UserPublic):
 
 class UserBehaviorDay(SQLModel):
     date: date
-    logins: int = 0
-    operations: int = 0
+    logins: int
+    operations: int
 
 
 class UserMenuCount(SQLModel):
     menu: str
-    count: int = 0
+    count: int
 
 
 class UserHome(SQLModel):
-    logins_1w: int = 0
-    previous_logins_1w: int = 0
-    logins_1m: int = 0
-    previous_logins_1m: int = 0
-    operations_1w: int = 0
-    previous_operations_1w: int = 0
-    operations_1m: int = 0
-    previous_operations_1m: int = 0
-    behavior_1w: list[UserBehaviorDay] = Field(default_factory=list)
-    behavior_1m: list[UserBehaviorDay] = Field(default_factory=list)
-    menus: list[UserMenuCount] = Field(default_factory=list)
+    logins_1w: int
+    previous_logins_1w: int
+    logins_1m: int
+    previous_logins_1m: int
+    operations_1w: int
+    previous_operations_1w: int
+    operations_1m: int
+    previous_operations_1m: int
+    behavior_1w: list[UserBehaviorDay]
+    behavior_1m: list[UserBehaviorDay]
+    menus: list[UserMenuCount]

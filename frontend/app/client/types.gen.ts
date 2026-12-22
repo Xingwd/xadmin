@@ -709,11 +709,11 @@ export type UserBehaviorDay = {
     /**
      * Logins
      */
-    logins?: number;
+    logins: number;
     /**
      * Operations
      */
-    operations?: number;
+    operations: number;
 };
 
 /**
@@ -750,47 +750,47 @@ export type UserHome = {
     /**
      * Logins 1W
      */
-    logins_1w?: number;
+    logins_1w: number;
     /**
      * Previous Logins 1W
      */
-    previous_logins_1w?: number;
+    previous_logins_1w: number;
     /**
      * Logins 1M
      */
-    logins_1m?: number;
+    logins_1m: number;
     /**
      * Previous Logins 1M
      */
-    previous_logins_1m?: number;
+    previous_logins_1m: number;
     /**
      * Operations 1W
      */
-    operations_1w?: number;
+    operations_1w: number;
     /**
      * Previous Operations 1W
      */
-    previous_operations_1w?: number;
+    previous_operations_1w: number;
     /**
      * Operations 1M
      */
-    operations_1m?: number;
+    operations_1m: number;
     /**
      * Previous Operations 1M
      */
-    previous_operations_1m?: number;
+    previous_operations_1m: number;
     /**
      * Behavior 1W
      */
-    behavior_1w?: Array<UserBehaviorDay>;
+    behavior_1w: Array<UserBehaviorDay>;
     /**
      * Behavior 1M
      */
-    behavior_1m?: Array<UserBehaviorDay>;
+    behavior_1m: Array<UserBehaviorDay>;
     /**
      * Menus
      */
-    menus?: Array<UserMenuCount>;
+    menus: Array<UserMenuCount>;
 };
 
 /**
@@ -855,7 +855,7 @@ export type UserMenuCount = {
     /**
      * Count
      */
-    count?: number;
+    count: number;
 };
 
 /**

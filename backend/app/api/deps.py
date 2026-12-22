@@ -13,11 +13,12 @@ from app.core.audit import set_audit_actor, set_audit_permission_code
 from app.core.authorization import has_all_permissions, has_any_permission
 from app.core.config import settings
 from app.core.db import engine
+from app.core.security import LOGIN_ACCESS_TOKEN_PATH
 from app.models.security import TokenPayload
 from app.models.user import User
 
 reusable_oauth2 = OAuth2PasswordBearer(
-    tokenUrl=f"{settings.API_V1_STR}/login/access-token"
+    tokenUrl=f"{settings.API_V1_STR}{LOGIN_ACCESS_TOKEN_PATH}"
 )
 
 
