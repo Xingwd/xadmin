@@ -1,6 +1,5 @@
-import { expect, test, request as playwrightRequest, type APIRequestContext, type Page, type Route } from '@playwright/test'
+import { expect, test, type APIRequestContext, type Page, type Route } from '@playwright/test'
 import {
-  BASE_URL,
   createPrivateUser,
   createTestRole,
   deleteTestRole,
@@ -9,31 +8,12 @@ import {
   replaceUserRoles,
   superuserApi,
   uniqueSuffix,
+  userApi,
 } from './helpers/api'
 import { expectToast, gotoOperationLogs, login, setLocaleCookie } from './helpers/shell'
 
 function logRow(page: Page, text: string) {
   return page.getByRole('row').filter({ hasText: text })
-}
-
-async function userApi(email: string, password: string): Promise<APIRequestContext> {
-  const context = await playwrightRequest.newContext({ baseURL: BASE_URL })
-  try {
-    const response = await context.post('/api/v1/login/access-token', {
-      form: { username: email, password },
-    })
-    if (!response.ok()) {
-      throw new Error(`user login failed: ${response.status()} ${await response.text()}`)
-    }
-    const body = await response.json() as { access_token: string }
-    return playwrightRequest.newContext({
-      baseURL: BASE_URL,
-      extraHTTPHeaders: { Authorization: `Bearer ${body.access_token}` },
-    })
-  }
-  finally {
-    await context.dispose()
-  }
 }
 
 async function findRoleIdByCode(
@@ -49,7 +29,7 @@ async function findRoleIdByCode(
 }
 
 async function filterByEmail(page: Page, email: string): Promise<void> {
-  const input = page.getByTestId('operation-logs-filter-email')
+  const input = page.getByLabel('用户邮箱')
   await input.fill(email)
   await expect.poll(() => new URL(page.url()).searchParams.get('user_email')).toBe(email)
 }
@@ -62,9 +42,9 @@ function localDate(date: Date): string {
 }
 
 async function filterByDateRange(page: Page, from: string, to: string): Promise<void> {
-  await page.getByTestId('operation-logs-filter-from').fill(from)
+  await page.getByLabel('开始日期').fill(from)
   await expect.poll(() => new URL(page.url()).searchParams.get('created_at_from')).toBe(from)
-  await page.getByTestId('operation-logs-filter-to').fill(to)
+  await page.getByLabel('结束日期').fill(to)
   await expect.poll(() => new URL(page.url()).searchParams.get('created_at_to')).toBe(to)
 }
 
@@ -246,7 +226,7 @@ test.describe('操作日志', () => {
       await expect(dialog).toContainText('日志详情')
       await expect(dialog.getByTestId('operation-logs-detail')).toContainText(user.email)
       await expect(dialog.getByTestId('operation-logs-detail')).toContainText('登录')
-      await dialog.getByTestId('operation-logs-detail-close').click()
+      await dialog.getByRole('button', { name: '关闭' }).click()
       await expect(dialog).toBeHidden()
 
       await page.getByRole('button', { name: '刷新' }).click()

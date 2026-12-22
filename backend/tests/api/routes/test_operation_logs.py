@@ -506,6 +506,10 @@ def test_filter_operation_logs_by_user_email(
     body = _read_logs(client, superuser_token_headers, user_email=f"alice_{marker}")
     assert [item["id"] for item in body["data"]] == [str(alice_log.id)]
 
+    # LIKE 通配符按字面处理，不会误匹配
+    body = _read_logs(client, superuser_token_headers, user_email=f"alice%{marker}")
+    assert body["count"] == 0
+
 
 def test_filter_operation_logs_by_time_range(
     client: TestClient,
@@ -646,6 +650,23 @@ def test_read_operation_logs_rejects_malformed_time(
         headers=superuser_token_headers,
     )
     assert r.status_code == 422
+
+
+def test_quick_search_operation_logs_matches_title_and_code(
+    client: TestClient,
+    superuser_token_headers: dict[str, str],
+    db: Session,
+) -> None:
+    marker = random_lower_string()
+    email = f"quick_{marker}@example.com"
+    log = _create_log(db, user_email=email, created_at=datetime.now(UTC))
+    log.title = f"Unique Title {marker}"
+    db.add(log)
+    db.commit()
+
+    body = _read_logs(client, superuser_token_headers, quick_search=marker)
+    assert body["count"] == 1
+    assert [item["id"] for item in body["data"]] == [str(log.id)]
 
 
 def test_delete_own_account_logs_email_snapshot(

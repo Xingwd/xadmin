@@ -15,6 +15,12 @@ from app.models.operation_log import (
 from app.models.query import OrderDirection, PaginationParams
 
 
+def _email_filter_clause(user_email: str) -> ColumnElement[bool]:
+    """Case-insensitive substring match with LIKE wildcards escaped."""
+    escaped = user_email.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return col(OperationLog.user_email).ilike(f"%{escaped}%", escape="\\")
+
+
 def create_operation_log(operation_log_create: OperationLogCreate) -> OperationLog:
     """Persist one audit row in its own session.
 
@@ -56,7 +62,7 @@ def get_operation_logs(
         quick_search,
     )
     if user_email:
-        where_clause.append(col(OperationLog.user_email).ilike(f"%{user_email}%"))
+        where_clause.append(_email_filter_clause(user_email))
     if created_at_from is not None:
         where_clause.append(col(OperationLog.created_at) >= created_at_from)
     if created_at_to is not None:

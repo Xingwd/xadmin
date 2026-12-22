@@ -402,7 +402,6 @@ export default defineI18nLocale(() => ({
       },
       detail: {
         title: '日志详情',
-        close: '关闭',
         id: 'ID',
         user_id: '用户 ID',
         user_email: '用户邮箱',

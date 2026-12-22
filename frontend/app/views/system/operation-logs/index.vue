@@ -458,7 +458,7 @@ function formatDateTime(value: string | null | undefined): string {
   return date.toLocaleString(locale.value, { hour12: false })
 }
 
-type MethodColor = 'neutral' | 'primary' | 'success' | 'warning' | 'error'
+type MethodColor = 'neutral' | 'success' | 'warning' | 'error'
 
 function methodColor(method: string | null | undefined): MethodColor {
   switch (method) {
@@ -474,11 +474,11 @@ function methodColor(method: string | null | undefined): MethodColor {
   }
 }
 
-function statusColor(status: number | null | undefined): 'success' | 'error' | 'warning' {
-  if (status == null) return 'warning'
+function statusColor(status: number): 'neutral' | 'success' | 'error' | 'warning' {
   if (status >= 200 && status < 300) return 'success'
   if (status >= 400 && status < 500) return 'warning'
-  return 'error'
+  if (status >= 500) return 'error'
+  return 'neutral'
 }
 </script>
 
@@ -544,7 +544,6 @@ function statusColor(status: number | null | undefined): 'success' | 'error' | '
           :placeholder="t('system.operationLogs.filters.userEmailPlaceholder')"
           icon="i-lucide-mail"
           class="w-full"
-          data-testid="operation-logs-filter-email"
           @update:model-value="onEmailFilterInput"
           @keydown.enter.prevent="onEmailFilterEnter"
         >
@@ -570,7 +569,6 @@ function statusColor(status: number | null | undefined): 'success' | 'error' | '
           type="date"
           icon="i-lucide-calendar"
           :max="toFilter || undefined"
-          data-testid="operation-logs-filter-from"
           @update:model-value="onFromChange"
         />
       </UFormField>
@@ -581,7 +579,6 @@ function statusColor(status: number | null | undefined): 'success' | 'error' | '
           type="date"
           icon="i-lucide-calendar"
           :min="fromFilter || undefined"
-          data-testid="operation-logs-filter-to"
           @update:model-value="onToChange"
         />
       </UFormField>
@@ -666,7 +663,7 @@ function statusColor(status: number | null | undefined): 'success' | 'error' | '
       </template>
 
       <template #user_email-cell="{ row }">
-        <span data-testid="operation-logs-email">{{ row.original.user_email || '—' }}</span>
+        <span>{{ row.original.user_email || '—' }}</span>
       </template>
 
       <template #title-cell="{ row }">
@@ -835,17 +832,6 @@ function statusColor(status: number | null | undefined): 'success' | 'error' | '
             {{ formatDateTime(detailLog.created_at) }}
           </dd>
         </dl>
-      </template>
-      <template #footer>
-        <div class="flex w-full justify-end">
-          <UButton
-            color="neutral"
-            variant="outline"
-            :label="t('system.operationLogs.detail.close')"
-            data-testid="operation-logs-detail-close"
-            @click="detailOpen = false"
-          />
-        </div>
       </template>
     </UModal>
 

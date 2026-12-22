@@ -402,7 +402,6 @@ export default defineI18nLocale(() => ({
       },
       detail: {
         title: 'Log details',
-        close: 'Close',
         id: 'ID',
         user_id: 'User ID',
         user_email: 'User email',
