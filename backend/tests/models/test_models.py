@@ -15,6 +15,7 @@ def test_all_tables_have_explicit_names() -> None:
         "menu",
         "role_permission",
         "user_role",
+        "operation_log",
     }
     assert set(SQLModel.metadata.tables) == expected
     for table in SQLModel.metadata.tables.values():
@@ -74,3 +75,25 @@ def test_menu_entity_columns_and_foreign_keys() -> None:
     )
     assert columns["parent_id"].foreign_keys
     assert next(iter(columns["parent_id"].foreign_keys)).target_fullname == "menu.id"
+
+
+def test_operation_log_columns_are_snapshots_without_foreign_keys() -> None:
+    from app.models.operation_log import OperationLog
+
+    columns = SQLModel.metadata.tables[OperationLog.__tablename__].columns
+    assert {
+        "user_id",
+        "user_email",
+        "permission_code",
+        "menu_code",
+        "title",
+        "request_method",
+        "request_path",
+        "request_query_params",
+        "response_status_code",
+        "created_at",
+    } <= set(columns.keys())
+    assert columns["user_email"].nullable
+    assert columns["user_id"].nullable
+    assert not columns["user_email"].foreign_keys
+    assert not columns["user_id"].foreign_keys

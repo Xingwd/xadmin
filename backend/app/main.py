@@ -1,12 +1,15 @@
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 
 import sentry_sdk
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 from fastapi.routing import APIRoute
 from fastapi.utils import generate_unique_id
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware.cors import CORSMiddleware
 
 from app.api.main import api_router
+from app.core.audit import save_operation_log
 from app.core.config import settings
 
 FRONTEND_DIR = Path(__file__).parent / "frontend"
@@ -34,6 +37,17 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def save_operation_log_middleware(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    response = await call_next(request)
+    # 审计写入是同步 DB 操作，放到线程池，避免阻塞事件循环
+    await run_in_threadpool(save_operation_log, request, response)
+    return response
+
 
 app.include_router(api_router, prefix=settings.API_V1_STR)
 # Nuxt 静态产物自带 404.html；auto 回退会让深链返回 404 状态码，固定用 index.html 回退。

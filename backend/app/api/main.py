@@ -1,6 +1,15 @@
 from fastapi import APIRouter
 
-from app.api.routes import login, menus, permissions, private, roles, users, utils
+from app.api.routes import (
+    login,
+    menus,
+    operation_logs,
+    permissions,
+    private,
+    roles,
+    users,
+    utils,
+)
 from app.core.config import settings
 
 api_router = APIRouter()
@@ -11,6 +20,9 @@ api_router.include_router(
 )
 api_router.include_router(roles.router, prefix="/roles", tags=["roles"])
 api_router.include_router(menus.router, prefix="/menus", tags=["menus"])
+api_router.include_router(
+    operation_logs.router, prefix="/operation-logs", tags=["operation-logs"]
+)
 api_router.include_router(utils.router, prefix="/utils", tags=["utils"])
 
 

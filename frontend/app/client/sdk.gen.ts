@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, type Options as Options2, type RequestResult, type TDataShape, urlSearchParamsBodySerializer } from './client';
 import { client } from './client.gen';
-import type { LoginLoginAccessTokenData, LoginLoginAccessTokenErrors, LoginLoginAccessTokenResponses, LoginRecoverPasswordData, LoginRecoverPasswordErrors, LoginRecoverPasswordResponses, LoginResetPasswordData, LoginResetPasswordErrors, LoginResetPasswordResponses, LoginTestTokenData, LoginTestTokenResponses, MenusCreateMenuData, MenusCreateMenuErrors, MenusCreateMenuResponses, MenusDeleteMenuData, MenusDeleteMenuErrors, MenusDeleteMenuResponses, MenusReadMenuData, MenusReadMenuErrors, MenusReadMenuOptionsData, MenusReadMenuOptionsResponses, MenusReadMenuResponses, MenusReadMenusData, MenusReadMenusErrors, MenusReadMenusResponses, MenusReadMyMenusData, MenusReadMyMenusResponses, MenusUpdateMenuData, MenusUpdateMenuErrors, MenusUpdateMenuResponses, PermissionsCreatePermissionData, PermissionsCreatePermissionErrors, PermissionsCreatePermissionResponses, PermissionsDeletePermissionData, PermissionsDeletePermissionErrors, PermissionsDeletePermissionResponses, PermissionsReadPermissionOptionsData, PermissionsReadPermissionOptionsResponses, PermissionsReadPermissionsData, PermissionsReadPermissionsErrors, PermissionsReadPermissionsResponses, PermissionsUpdatePermissionData, PermissionsUpdatePermissionErrors, PermissionsUpdatePermissionResponses, PrivateCreateUserData, PrivateCreateUserErrors, PrivateCreateUserResponses, RolesCreateRoleData, RolesCreateRoleErrors, RolesCreateRoleResponses, RolesDeleteRoleData, RolesDeleteRoleErrors, RolesDeleteRoleResponses, RolesReadRoleData, RolesReadRoleErrors, RolesReadRoleResponses, RolesReadRolesData, RolesReadRolesErrors, RolesReadRolesResponses, RolesReplaceRolePermissionsData, RolesReplaceRolePermissionsErrors, RolesReplaceRolePermissionsResponses, RolesUpdateRoleData, RolesUpdateRoleErrors, RolesUpdateRoleResponses, UsersCreateUserData, UsersCreateUserErrors, UsersCreateUserResponses, UsersDeleteUserData, UsersDeleteUserErrors, UsersDeleteUserMeData, UsersDeleteUserMeResponses, UsersDeleteUserResponses, UsersReadUserByIdData, UsersReadUserByIdErrors, UsersReadUserByIdResponses, UsersReadUserMeData, UsersReadUserMeResponses, UsersReadUsersData, UsersReadUsersErrors, UsersReadUsersResponses, UsersRegisterUserData, UsersRegisterUserErrors, UsersRegisterUserResponses, UsersReplaceUserRolesData, UsersReplaceUserRolesErrors, UsersReplaceUserRolesResponses, UsersUpdatePasswordMeData, UsersUpdatePasswordMeErrors, UsersUpdatePasswordMeResponses, UsersUpdateUserData, UsersUpdateUserErrors, UsersUpdateUserMeData, UsersUpdateUserMeErrors, UsersUpdateUserMeResponses, UsersUpdateUserResponses, UtilsHealthCheckData, UtilsHealthCheckResponses } from './types.gen';
+import type { LoginLoginAccessTokenData, LoginLoginAccessTokenErrors, LoginLoginAccessTokenResponses, LoginRecoverPasswordData, LoginRecoverPasswordErrors, LoginRecoverPasswordResponses, LoginResetPasswordData, LoginResetPasswordErrors, LoginResetPasswordResponses, LoginTestTokenData, LoginTestTokenResponses, MenusCreateMenuData, MenusCreateMenuErrors, MenusCreateMenuResponses, MenusDeleteMenuData, MenusDeleteMenuErrors, MenusDeleteMenuResponses, MenusReadMenuData, MenusReadMenuErrors, MenusReadMenuOptionsData, MenusReadMenuOptionsResponses, MenusReadMenuResponses, MenusReadMenusData, MenusReadMenusErrors, MenusReadMenusResponses, MenusReadMyMenusData, MenusReadMyMenusResponses, MenusUpdateMenuData, MenusUpdateMenuErrors, MenusUpdateMenuResponses, OperationLogsDeleteOperationLogData, OperationLogsDeleteOperationLogErrors, OperationLogsDeleteOperationLogResponses, OperationLogsReadOperationLogByIdData, OperationLogsReadOperationLogByIdErrors, OperationLogsReadOperationLogByIdResponses, OperationLogsReadOperationLogsData, OperationLogsReadOperationLogsErrors, OperationLogsReadOperationLogsResponses, PermissionsCreatePermissionData, PermissionsCreatePermissionErrors, PermissionsCreatePermissionResponses, PermissionsDeletePermissionData, PermissionsDeletePermissionErrors, PermissionsDeletePermissionResponses, PermissionsReadPermissionOptionsData, PermissionsReadPermissionOptionsResponses, PermissionsReadPermissionsData, PermissionsReadPermissionsErrors, PermissionsReadPermissionsResponses, PermissionsUpdatePermissionData, PermissionsUpdatePermissionErrors, PermissionsUpdatePermissionResponses, PrivateCreateUserData, PrivateCreateUserErrors, PrivateCreateUserResponses, RolesCreateRoleData, RolesCreateRoleErrors, RolesCreateRoleResponses, RolesDeleteRoleData, RolesDeleteRoleErrors, RolesDeleteRoleResponses, RolesReadRoleData, RolesReadRoleErrors, RolesReadRoleResponses, RolesReadRolesData, RolesReadRolesErrors, RolesReadRolesResponses, RolesReplaceRolePermissionsData, RolesReplaceRolePermissionsErrors, RolesReplaceRolePermissionsResponses, RolesUpdateRoleData, RolesUpdateRoleErrors, RolesUpdateRoleResponses, UsersCreateUserData, UsersCreateUserErrors, UsersCreateUserResponses, UsersDeleteUserData, UsersDeleteUserErrors, UsersDeleteUserMeData, UsersDeleteUserMeResponses, UsersDeleteUserResponses, UsersReadUserByIdData, UsersReadUserByIdErrors, UsersReadUserByIdResponses, UsersReadUserMeData, UsersReadUserMeResponses, UsersReadUsersData, UsersReadUsersErrors, UsersReadUsersResponses, UsersRegisterUserData, UsersRegisterUserErrors, UsersRegisterUserResponses, UsersReplaceUserRolesData, UsersReplaceUserRolesErrors, UsersReplaceUserRolesResponses, UsersUpdatePasswordMeData, UsersUpdatePasswordMeErrors, UsersUpdatePasswordMeResponses, UsersUpdateUserData, UsersUpdateUserErrors, UsersUpdateUserMeData, UsersUpdateUserMeErrors, UsersUpdateUserMeResponses, UsersUpdateUserResponses, UtilsHealthCheckData, UtilsHealthCheckResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -550,6 +550,50 @@ export class MenusService {
                 'Content-Type': 'application/json',
                 ...options.headers
             }
+        });
+    }
+}
+
+export class OperationLogsService {
+    /**
+     * Read Operation Logs
+     *
+     * Read operation logs.
+     */
+    public static logsReadOperationLogs<ThrowOnError extends boolean = true>(options?: Options<OperationLogsReadOperationLogsData, ThrowOnError>): RequestResult<OperationLogsReadOperationLogsResponses, OperationLogsReadOperationLogsErrors, ThrowOnError, 'data'> {
+        return (options?.client ?? client).get<OperationLogsReadOperationLogsResponses, OperationLogsReadOperationLogsErrors, ThrowOnError, 'data'>({
+            responseStyle: 'data',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/operation-logs/',
+            ...options
+        });
+    }
+    
+    /**
+     * Delete Operation Log
+     *
+     * Delete a specific operation log.
+     */
+    public static logsDeleteOperationLog<ThrowOnError extends boolean = true>(options: Options<OperationLogsDeleteOperationLogData, ThrowOnError>): RequestResult<OperationLogsDeleteOperationLogResponses, OperationLogsDeleteOperationLogErrors, ThrowOnError, 'data'> {
+        return (options.client ?? client).delete<OperationLogsDeleteOperationLogResponses, OperationLogsDeleteOperationLogErrors, ThrowOnError, 'data'>({
+            responseStyle: 'data',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/operation-logs/{id}',
+            ...options
+        });
+    }
+    
+    /**
+     * Read Operation Log By Id
+     *
+     * Read a specific operation log by id.
+     */
+    public static logsReadOperationLogById<ThrowOnError extends boolean = true>(options: Options<OperationLogsReadOperationLogByIdData, ThrowOnError>): RequestResult<OperationLogsReadOperationLogByIdResponses, OperationLogsReadOperationLogByIdErrors, ThrowOnError, 'data'> {
+        return (options.client ?? client).get<OperationLogsReadOperationLogByIdResponses, OperationLogsReadOperationLogByIdErrors, ThrowOnError, 'data'>({
+            responseStyle: 'data',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/operation-logs/{id}',
+            ...options
         });
     }
 }

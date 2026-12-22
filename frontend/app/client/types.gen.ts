@@ -317,6 +317,70 @@ export type NewPassword = {
 };
 
 /**
+ * OperationLogPublic
+ */
+export type OperationLogPublic = {
+    /**
+     * User Id
+     */
+    user_id?: string | null;
+    /**
+     * User Email
+     */
+    user_email?: string | null;
+    /**
+     * Permission Code
+     */
+    permission_code?: string | null;
+    /**
+     * Menu Code
+     */
+    menu_code?: string | null;
+    /**
+     * Title
+     */
+    title?: string | null;
+    /**
+     * Request Method
+     */
+    request_method?: string | null;
+    /**
+     * Request Path
+     */
+    request_path?: string | null;
+    /**
+     * Request Query Params
+     */
+    request_query_params?: string | null;
+    /**
+     * Response Status Code
+     */
+    response_status_code?: number | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * OperationLogsPublic
+ */
+export type OperationLogsPublic = {
+    /**
+     * Data
+     */
+    data: Array<OperationLogPublic>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
  * OrderDirection
  */
 export type OrderDirection = 'asc' | 'desc';
@@ -1883,6 +1947,111 @@ export type MenusUpdateMenuResponses = {
 };
 
 export type MenusUpdateMenuResponse = MenusUpdateMenuResponses[keyof MenusUpdateMenuResponses];
+
+export type OperationLogsReadOperationLogsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Quick Search
+         *
+         * Quick search
+         */
+        quick_search?: string | null;
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Order By
+         */
+        order_by?: string | null;
+        order_direction?: OrderDirection;
+    };
+    url: '/api/v1/operation-logs/';
+};
+
+export type OperationLogsReadOperationLogsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type OperationLogsReadOperationLogsError = OperationLogsReadOperationLogsErrors[keyof OperationLogsReadOperationLogsErrors];
+
+export type OperationLogsReadOperationLogsResponses = {
+    /**
+     * Successful Response
+     */
+    200: OperationLogsPublic;
+};
+
+export type OperationLogsReadOperationLogsResponse = OperationLogsReadOperationLogsResponses[keyof OperationLogsReadOperationLogsResponses];
+
+export type OperationLogsDeleteOperationLogData = {
+    body?: never;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/operation-logs/{id}';
+};
+
+export type OperationLogsDeleteOperationLogErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type OperationLogsDeleteOperationLogError = OperationLogsDeleteOperationLogErrors[keyof OperationLogsDeleteOperationLogErrors];
+
+export type OperationLogsDeleteOperationLogResponses = {
+    /**
+     * Successful Response
+     */
+    200: Message;
+};
+
+export type OperationLogsDeleteOperationLogResponse = OperationLogsDeleteOperationLogResponses[keyof OperationLogsDeleteOperationLogResponses];
+
+export type OperationLogsReadOperationLogByIdData = {
+    body?: never;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/operation-logs/{id}';
+};
+
+export type OperationLogsReadOperationLogByIdErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type OperationLogsReadOperationLogByIdError = OperationLogsReadOperationLogByIdErrors[keyof OperationLogsReadOperationLogByIdErrors];
+
+export type OperationLogsReadOperationLogByIdResponses = {
+    /**
+     * Successful Response
+     */
+    200: OperationLogPublic;
+};
+
+export type OperationLogsReadOperationLogByIdResponse = OperationLogsReadOperationLogByIdResponses[keyof OperationLogsReadOperationLogByIdResponses];
 
 export type UtilsHealthCheckData = {
     body?: never;
