@@ -45,5 +45,6 @@ fi
 # 重建期前端产物目录尚未生成，但 app.main 在导入时会要求该目录存在（被 .gitignore 忽略）。
 mkdir -p "$ROOT/backend/app/frontend"
 
-(cd "$ROOT/backend" && uv sync)
+# 优先离线同步（uv 缓存已有完整依赖，受限网络下避免连 PyPI 超时）；失败再联网。
+(cd "$ROOT/backend" && (uv sync --offline || uv sync))
 echo "worktree ready: $ROOT"

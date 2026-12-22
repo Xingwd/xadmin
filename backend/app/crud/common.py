@@ -35,11 +35,20 @@ def paginate_model[ModelT: SQLModel](
     return session.exec(statement).all(), count
 
 
+def escape_like(value: str) -> str:
+    """Escape LIKE wildcards so user input matches literally."""
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
 def quick_search_clause(
     columns: Sequence[Any], quick_search: str | None
 ) -> list[ColumnElement[bool]]:
-    """Build an OR-ilike clause across the given columns."""
+    """Build an OR-ilike clause across the given columns.
+
+    Wildcards in the user-supplied keyword are escaped so ``%`` and ``_`` match
+    literally rather than acting as LIKE wildcards.
+    """
     if not quick_search:
         return []
-    keyword = f"%{quick_search}%"
-    return [or_(*[column.ilike(keyword) for column in columns])]
+    keyword = f"%{escape_like(quick_search)}%"
+    return [or_(*[column.ilike(keyword, escape="\\") for column in columns])]

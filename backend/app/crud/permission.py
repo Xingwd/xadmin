@@ -4,7 +4,7 @@ from uuid import UUID
 from sqlalchemy.sql.elements import ColumnElement
 from sqlmodel import Session, col, select, update
 
-from app.crud.common import paginate_model
+from app.crud.common import escape_like, paginate_model
 from app.models.permission import Permission, PermissionOrigin
 from app.models.query import OrderDirection, PaginationParams
 
@@ -85,11 +85,11 @@ def get_permissions(
     if origin is not None:
         where_clause.append(col(Permission.origin) == origin)
     if quick_search:
-        keyword = f"%{quick_search}%"
+        keyword = f"%{escape_like(quick_search)}%"
         where_clause.append(
-            col(Permission.code).ilike(keyword)
-            | col(Permission.title).ilike(keyword)
-            | col(Permission.description).ilike(keyword)
+            col(Permission.code).ilike(keyword, escape="\\")
+            | col(Permission.title).ilike(keyword, escape="\\")
+            | col(Permission.description).ilike(keyword, escape="\\")
         )
     return paginate_model(
         session=session,

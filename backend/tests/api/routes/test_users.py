@@ -258,6 +258,34 @@ def test_retrieve_users_with_quick_search_and_pagination(
     assert [item["email"] for item in data["data"]] == [emails[1]]
 
 
+def test_quick_search_treats_like_wildcards_literally(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    prefix = random_lower_string()[:12]
+    emails = [f"{prefix}_{suffix}@example.com" for suffix in ("a", "b")]
+    for email in emails:
+        crud.create_user(
+            session=db,
+            user_create=UserCreate(email=email, password=random_lower_string()),
+        )
+
+    r = client.get(
+        f"{settings.API_V1_STR}/users/",
+        params={"quick_search": f"{prefix}%"},
+        headers=superuser_token_headers,
+    )
+    assert r.status_code == 200
+    assert r.json()["data"] == []
+
+    r = client.get(
+        f"{settings.API_V1_STR}/users/",
+        params={"quick_search": f"{prefix}_"},
+        headers=superuser_token_headers,
+    )
+    assert r.status_code == 200
+    assert r.json()["count"] == 2
+
+
 def test_retrieve_users_with_error_order_params(
     client: TestClient, superuser_token_headers: dict[str, str]
 ) -> None:
