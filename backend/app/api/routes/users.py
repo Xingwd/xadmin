@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.api.common import check_order_params
 from app.api.deps import CurrentUser, SessionDep, require_permission
+from app.core.audit import audit
 from app.core.authorization import get_user_permissions
 from app.core.config import settings
 from app.core.permissions import PermissionCode
@@ -69,6 +70,7 @@ def read_user_me(session: SessionDep, current_user: CurrentUser) -> UserMePublic
 
 
 @router.patch("/me", response_model=UserPublic)
+@audit("修改个人信息")
 def update_user_me(
     *, session: SessionDep, user_in: UserUpdateMe, current_user: CurrentUser
 ) -> UserPublic:
@@ -88,6 +90,7 @@ def update_user_me(
 
 
 @router.patch("/me/password", response_model=Message)
+@audit("修改密码")
 def update_password_me(
     *, session: SessionDep, body: UpdatePassword, current_user: CurrentUser
 ) -> Message:
@@ -108,6 +111,7 @@ def update_password_me(
 
 
 @router.delete("/me", response_model=Message)
+@audit("删除个人信息")
 def delete_user_me(session: SessionDep, current_user: CurrentUser) -> Message:
     """
     Delete own user.

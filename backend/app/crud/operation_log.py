@@ -1,0 +1,68 @@
+from uuid import UUID
+
+from sqlmodel import Session, col
+
+from app.core.db import engine
+from app.crud.common import paginate_model, quick_search_clause
+from app.models.operation_log import (
+    OperationLog,
+    OperationLogCreate,
+    OperationLogPublic,
+    OperationLogsPublic,
+)
+from app.models.query import OrderDirection, PaginationParams
+
+
+def create_operation_log(operation_log_create: OperationLogCreate) -> OperationLog:
+    """Persist one audit row in its own session.
+
+    The request's session may be rolled back or closed by the time the
+    middleware writes the log (or the acting user may just have been deleted),
+    so the audit write must not share its transaction.
+    """
+    db_obj = OperationLog.model_validate(operation_log_create)
+    with Session(engine) as session:
+        session.add(db_obj)
+        session.commit()
+        session.refresh(db_obj)
+        return db_obj
+
+
+def delete_operation_log(*, session: Session, operation_log: OperationLog) -> None:
+    session.delete(operation_log)
+    session.commit()
+
+
+def get_operation_logs(
+    *,
+    session: Session,
+    pagination: PaginationParams,
+    order_by: str,
+    order_direction: OrderDirection,
+    quick_search: str | None = None,
+) -> OperationLogsPublic:
+    where_clause = quick_search_clause(
+        [
+            col(OperationLog.title),
+            col(OperationLog.permission_code),
+            col(OperationLog.menu_code),
+            col(OperationLog.user_email),
+        ],
+        quick_search,
+    )
+    logs, count = paginate_model(
+        session=session,
+        model=OperationLog,
+        where_clause=where_clause,
+        order_by=order_by,
+        order_direction=order_direction,
+        pagination=pagination,
+    )
+    return OperationLogsPublic(
+        data=[OperationLogPublic.model_validate(log) for log in logs],
+        count=count,
+    )
+
+
+def get_operation_log_by_id(*, session: Session, id: UUID) -> OperationLog | None:
+    return session.get(OperationLog, id)

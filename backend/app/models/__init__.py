@@ -12,6 +12,12 @@ from .menu import (
     MenuUpdate,
     UserMenuTreePublic,
 )
+from .operation_log import (
+    OperationLog,
+    OperationLogCreate,
+    OperationLogPublic,
+    OperationLogsPublic,
+)
 from .permission import (
     Permission,
     PermissionCreate,
@@ -60,6 +66,10 @@ __all__ = [
     "MenuUpdate",
     "Message",
     "NewPassword",
+    "OperationLog",
+    "OperationLogCreate",
+    "OperationLogPublic",
+    "OperationLogsPublic",
     "OrderDirection",
     "OrderParams",
     "PaginationParams",

@@ -6,6 +6,7 @@ from app.core.config import settings
 from app.core.permissions import PermissionCode
 from app.models.link import RoleGrantLink, UserRoleLink
 from app.models.menu import Menu, MenuItemType
+from app.models.operation_log import OperationLog
 from app.models.permission import Permission
 from app.models.role import Role
 from app.models.user import User, UserCreate
@@ -207,6 +208,7 @@ def clear_db(session: Session) -> None:
     session.exec(delete(Permission))
     session.exec(delete(Role))
     session.exec(delete(User))
+    session.exec(delete(OperationLog))
     session.commit()
 
 

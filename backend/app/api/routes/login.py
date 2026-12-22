@@ -1,11 +1,12 @@
 from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.security import OAuth2PasswordRequestForm
 
 from app.api.deps import CurrentUser, SessionDep
 from app.core import security
+from app.core.audit import audit, set_audit_actor
 from app.crud import user as crud
 from app.models.common import Message
 from app.models.security import NewPassword, Token
@@ -21,9 +22,11 @@ router = APIRouter()
 
 
 @router.post("/login/access-token")
+@audit("登录")
 def login_access_token(
     session: SessionDep,
     form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
+    request: Request,
 ) -> Token:
     """
     OAuth2 compatible token login, get an access token for future requests
@@ -38,10 +41,13 @@ def login_access_token(
     user.last_login_at = datetime.now(UTC)
     session.add(user)
     session.commit()
+    # 登录成功后才记录归属，失败/未知账号不会产生日志
+    set_audit_actor(request, id=user.id, email=user.email)
     return Token(access_token=security.create_access_token(user.id))
 
 
 @router.post("/login/test-token", response_model=UserPublic)
+@audit(enabled=False)
 def test_token(current_user: CurrentUser) -> UserPublic:
     """
     Test access token
