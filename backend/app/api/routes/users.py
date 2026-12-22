@@ -18,6 +18,7 @@ from app.models.user import (
     UpdatePassword,
     User,
     UserCreate,
+    UserHome,
     UserMePublic,
     UserPublic,
     UserRegister,
@@ -67,6 +68,15 @@ def read_user_me(session: SessionDep, current_user: CurrentUser) -> UserMePublic
         permissions=get_user_permissions(session=session, user=current_user),
         menus=menu_crud.get_user_menus(session=session, user=current_user),
     )
+
+
+@router.get("/home", response_model=UserHome)
+def read_user_home(session: SessionDep, current_user: CurrentUser) -> UserHome:
+    """
+    Current user's dashboard statistics. Authentication only: every user
+    sees only their own data.
+    """
+    return crud.get_user_home(session=session, user=current_user)
 
 
 @router.patch("/me", response_model=UserPublic)
