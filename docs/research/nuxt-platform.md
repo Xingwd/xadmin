@@ -153,6 +153,8 @@ vue-router 5 的官方定位对后台 SPA 极为友好：
 - 依赖 Tailwind CSS **v4**（`peerDependencies.tailwindcss: "^4"`，实测 4.3.5）。
 - `engines.node`: `^20.19.0 || >=22.12.0`（实测 `npm view @nuxt/ui@4.13.2 engines`）。
 - `@nuxt/icon`、`@nuxt/fonts`、`@nuxtjs/color-mode` 由模块**自动注册**，无需手动加入 `modules`（[安装文档](https://ui.nuxt.com/docs/getting-started/installation/nuxt)）。
+- **颜色 token 是运行期注入的**（#63 实测，Nuxt UI 4.13.2 + Nuxt 4.7.1 + `ssr: false`）：`--ui-color-*` 由 `@nuxt/ui` 的 colors 插件在客户端生成并写入 `<style id="nuxt-ui-colors">`，静态 CSS 里只有 `--color-old-neutral-*` 和语义变量引用；应用 JS 执行前 `--ui-bg` / `--ui-text` 等尚未定义，暗色偏好下浏览器会先按亮色画一帧。根元素声明 `color-scheme: light` / `html.dark { color-scheme: dark }` 可让首帧画布直接是暗色，这是 #42「不写 `html.dark` 覆盖」的唯一例外（只管画布 `color-scheme`，不覆盖任何主题变量）。
+- **主题配置分两层**：`app/app.config.ts` 的 `ui.colors` 映射语义色（`primary: 'blue'` / `neutral: 'slate'`），`nuxt.config.ts` 的 `colorMode: { preference: 'system', fallback: 'light' }` 定三态默认值；偏好由 `@nuxtjs/color-mode` 存 `localStorage` 的 `nuxt-color-mode`，内联脚本在首屏前挂 `.dark`。实现与规则见 `frontend/README.md`。
 
 ---
 
