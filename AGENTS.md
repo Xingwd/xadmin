@@ -21,7 +21,7 @@ Authorization: system permission codes are declared in `backend/app/core/permiss
 - `bun run generate`: build the static SPA (`ssr: false`); the deployable artifact is `.output/public`.
 - `bun run preview`: preview the production build.
 - `bun run lint`, `bun run typecheck`: run ESLint and Nuxt type checks.
-- `bun run --filter frontend check:i18n`: verify zh-cn/en locale keys match and every key is referenced in `frontend/app`.
+- `bun run --filter frontend check:i18n`: verify zh-cn/en locale keys match with identical nested structure (one whole-package file per language), no duplicate keys in an object, no dotted literal keys, no unescaped angle-bracket messages, and every key is referenced in `frontend/app`.
 
 ### Backend
 
@@ -115,7 +115,7 @@ Pull requests should include a short summary, test results, issue links when ava
 - `backend/app/frontend/` is generated (gitignored): Playwright / `generate` copies the static SPA there. Searching `backend/app` with plain `grep` also scans that bundle and can blow up output — use `rg` (respects `.gitignore`) or add `--include='*.py'`.
 - Nuxt 4 puts app code under `frontend/app` and translations under `frontend/i18n`; `frontend/tsconfig.json` extends the generated `.nuxt/tsconfig.json`, which `postinstall` (`nuxt prepare`) produces, so run `bun install` before `bun run typecheck` in a fresh worktree.
 - `local-frontend-typecheck` pre-commit hook runs `bun run --filter frontend typecheck` on frontend changes; if `prek` is not installed locally, run it manually before committing.
-- `local-i18n-check` pre-commit hook (and the CI `frontend` job) runs `bun run --filter frontend check:i18n`: zh-cn and en keys must match and every key must be referenced from `frontend/app` (dynamic keys like `` t(`modules.${view}`) `` count by prefix).
+- `local-i18n-check` pre-commit hook (and the CI `frontend` job) runs `bun run --filter frontend check:i18n`: zh-cn and en key sets must match (one whole-package file per language), no duplicate keys in an object, angle-bracket messages escaped with literal interpolation (`{'<'}domain{'>'}`), and every key referenced from `frontend/app` (dynamic keys like `` t(`modules.${view}`) `` count by prefix). Use `useFormatters()` for dates/numbers instead of `toLocaleString` so formats follow the active locale.
 
 ## Security & Configuration Tips
 

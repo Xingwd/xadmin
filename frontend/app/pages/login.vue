@@ -72,6 +72,7 @@ async function onSubmit() {
           color="neutral"
           variant="ghost"
           :aria-label="locale"
+          data-testid="login-locale-switcher"
         />
       </UDropdownMenu>
     </div>

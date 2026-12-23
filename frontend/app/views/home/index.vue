@@ -33,6 +33,7 @@ interface FrequentMenu {
 }
 
 const { t } = useI18n()
+const { formatDate, formatCompactNumber, formatPercent } = useFormatters()
 const userStore = useUserStore()
 
 const {
@@ -74,15 +75,10 @@ const displayName = computed(() =>
   userStore.user?.full_name || userStore.user?.email || '',
 )
 
-// 环比由前端计算；上一周期为 0 时显示 0%。
+// 环比由前端计算（比例，0.5 表示 +50%）；上一周期为 0 时显示 0%。
 function ratio(current: number, previous: number): number {
   if (previous === 0) return 0
-  return ((current - previous) / previous) * 100
-}
-
-function formatRatio(value: number): string {
-  const rounded = Math.round(value)
-  return `${rounded > 0 ? '+' : ''}${rounded}%`
+  return (current - previous) / previous
 }
 
 function ratioClass(value: number): string {
@@ -120,7 +116,7 @@ const stats = computed<StatCard[]>(() => [
 
 function behaviorRows(rows: UserHome['behavior_1w']): BehaviorRow[] {
   return (rows ?? []).map(row => ({
-    date: row.date,
+    date: formatDate(row.date),
     logins: row.logins ?? 0,
     operations: row.operations ?? 0,
   }))
@@ -254,7 +250,7 @@ const frequentMenus = computed<FrequentMenu[]>(() => {
                   class="mt-2 text-3xl font-semibold text-highlighted"
                   :data-testid="`home-stat-${stat.key}`"
                 >
-                  {{ stat.value }}
+                  {{ formatCompactNumber(stat.value) }}
                 </p>
               </div>
               <span
@@ -262,7 +258,7 @@ const frequentMenus = computed<FrequentMenu[]>(() => {
                 :class="ratioClass(stat.change)"
                 :data-testid="`home-ratio-${stat.key}`"
               >
-                {{ formatRatio(stat.change) }}
+                {{ formatPercent(stat.change) }}
               </span>
             </div>
           </UCard>
