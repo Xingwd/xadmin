@@ -24,6 +24,12 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
+  // 暗色模式三态：未选择时跟随系统，无系统偏好时回退亮色；偏好存 localStorage（nuxt-color-mode）。
+  colorMode: {
+    preference: 'system',
+    fallback: 'light',
+  },
+
   runtimeConfig: {
     public: {
       // 开发期指向本地后端；生产同源托管时为空。可用 NUXT_PUBLIC_API_BASE 覆盖。

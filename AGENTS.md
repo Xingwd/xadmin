@@ -22,6 +22,7 @@ Authorization: system permission codes are declared in `backend/app/core/permiss
 - `bun run preview`: preview the production build.
 - `bun run lint`, `bun run typecheck`: run ESLint and Nuxt type checks.
 - `bun run --filter frontend check:i18n`: locale key/structure checks; rule list lives at the top of `frontend/scripts/check-i18n.ts`.
+- `bun run --filter frontend check:colors`: design-token checks (no hardcoded colors / raw Tailwind palette classes / legacy `--xa-*`/`--el-*` vars); rule list lives at the top of `frontend/scripts/check-colors.ts`.
 
 ### Backend
 
@@ -116,6 +117,7 @@ Pull requests should include a short summary, test results, issue links when ava
 - Nuxt 4 puts app code under `frontend/app` and translations under `frontend/i18n`; `frontend/tsconfig.json` extends the generated `.nuxt/tsconfig.json`, which `postinstall` (`nuxt prepare`) produces, so run `bun install` before `bun run typecheck` in a fresh worktree.
 - `local-frontend-typecheck` pre-commit hook runs `bun run --filter frontend typecheck` on frontend changes; if `prek` is not installed locally, run it manually before committing.
 - `local-i18n-check` pre-commit hook (and the CI `frontend` job) runs `bun run --filter frontend check:i18n`; rule list is at the top of `frontend/scripts/check-i18n.ts` (dynamic keys like `` t(`modules.${view}`) `` count by prefix).
+- `local-color-token-check` pre-commit hook (and the CI `frontend` job) runs `bun run --filter frontend check:colors`; rule list is at the top of `frontend/scripts/check-colors.ts`. Colors come from Nuxt UI semantic tokens (`bg-default` / `text-highlighted` / `border-default` / `text-primary` …), with `primary: 'blue'` / `neutral: 'slate'` mapped in `frontend/app/app.config.ts` (#42). Dark mode is `@nuxtjs/color-mode` three-state (`system` / `light` / `dark`) stored in `localStorage` key `nuxt-color-mode`; `frontend/app/assets/css/main.css` sets `color-scheme` on `html` so the pre-hydration paint is already dark and does not flash white.
 
 ## Security & Configuration Tips
 

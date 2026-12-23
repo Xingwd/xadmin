@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "typecheck": "nuxt typecheck && tsc -p tsconfig.e2e.json --noEmit",
     "check:i18n": "bun scripts/check-i18n.ts",
+    "check:colors": "bun scripts/check-colors.ts",
     "generate-client": "openapi-ts",
     "test": "bunx playwright test",
     "test:ui": "bunx playwright test --ui"

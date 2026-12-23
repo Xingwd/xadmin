@@ -77,6 +77,8 @@ jobs:
         run: bun run --filter frontend typecheck
       - name: Check i18n keys
         run: bun run --filter frontend check:i18n
+      - name: Check design tokens
+        run: bun run --filter frontend check:colors
       - name: Build static SPA
         run: bun run --filter frontend generate
 
