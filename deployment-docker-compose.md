@@ -60,63 +60,11 @@ The `compose.deploy.yml` file adds HTTPS and automatic certificate handling to t
 
 The backend Docker image builds the frontend, so the server does not need Bun or prebuilt frontend files.
 
-## Deploy with GitHub Actions
+## Deploy on a Server
 
-Upstream included a `deploy-docker-compose.yml` workflow; this repository removed all upstream workflows (`UPSTREAM.md`), so run the commands above on the server yourself.
+Run the `docker compose -f compose.yml -f compose.deploy.yml ...` commands above on the server. Upstream shipped a `deploy-docker-compose.yml` workflow and a self-hosted runner setup; this repository removed all upstream workflows (`UPSTREAM.md`), so trigger the deployment yourself (for example over SSH or via your own automation).
 
-Use a self-hosted runner only for a repository whose contributors and workflow code you trust. GitHub recommends using self-hosted runners with private repositories because workflows execute directly on the runner machine.
-
-### Configure Repository Variables and Secrets
-
-In the repository, go to **Settings** > **Secrets and variables** > **Actions** and add these repository variables:
-
-* `DOMAIN`
-* `PROJECT_NAME`
-* `FIRST_SUPERUSER`
-
-To enable emails, add these optional repository variables:
-
-* `SMTP_HOST`
-* `SMTP_USER`
-* `EMAILS_FROM_EMAIL`
-
-To enable Sentry, add the optional `SENTRY_DSN` repository variable.
-
-Add these repository secrets:
-
-* `POSTGRES_PASSWORD`
-* `SECRET_KEY`
-* `FIRST_SUPERUSER_PASSWORD`
-
-To use an authenticated email provider, add the optional `SMTP_PASSWORD` repository secret.
-
-### Install a Self-Hosted Runner
-
-On the server, create a dedicated user and grant it access to Docker:
-
-```bash
-sudo adduser github
-sudo usermod -aG docker github
-sudo su - github
-```
-
-In the GitHub repository, go to **Settings** > **Actions** > **Runners**, select **New self-hosted runner**, choose Linux, and follow the commands GitHub provides to download, configure, and register the runner. Install it in `/home/github/actions-runner`.
-
-After registering the runner, exit the `github` user session and install the runner as a system service:
-
-```bash
-exit
-cd /home/github/actions-runner
-sudo ./svc.sh install github
-sudo ./svc.sh start
-sudo ./svc.sh status
-```
-
-See GitHub's guides for [adding a self-hosted runner](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners) and [configuring the runner as a service](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/configure-the-application?platform=linux).
-
-### Run the Deployment
-
-When the runner is online, open the repository's **Actions** tab, select **Deploy with Docker Compose**, and select **Run workflow**.
+Set the deployment variables and secrets in the server environment: `DOMAIN`, `PROJECT_NAME`, `FIRST_SUPERUSER`, `POSTGRES_PASSWORD`, `SECRET_KEY`, `FIRST_SUPERUSER_PASSWORD`, plus the optional `SMTP_*`, `EMAILS_FROM_EMAIL` and `SENTRY_DSN`.
 
 ## URLs
 

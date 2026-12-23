@@ -20,7 +20,7 @@ This repository is a rebuild on top of [`fastapi/full-stack-fastapi-template`](h
 - 📬 [Mailpit](https://mailpit.axllent.org) for local email testing during development.
 - ✅ Tests with [Pytest](https://pytest.org).
 
-> **Current state:** the rebuild is complete on `rebuild/template-nuxt`: canonical RBAC backend, the system modules (users / roles / permissions / menus / operation logs), login, profile and home dashboard on Nuxt 4 + Nuxt UI, with backend pytest and Playwright e2e in CI.
+> **Current state:** canonical RBAC backend, the system modules (users / roles / permissions / menus / operation logs), login, profile and home dashboard on Nuxt 4 + Nuxt UI, with backend pytest and Playwright e2e in CI.
 
 ## Development
 

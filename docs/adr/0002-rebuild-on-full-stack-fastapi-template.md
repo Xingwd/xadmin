@@ -8,7 +8,11 @@
 
 ## Decision
 
-复制 `fastapi/full-stack-fastapi-template`（pin `a79cf1c`）为新基座，前端改用 Nuxt 4 + Nuxt UI 重写，并在其上重新实现 xadmin 的全部能力（canonical RBAC、system 模块（用户 / 角色 / 权限 / 菜单 / 操作日志）、登录、个人中心、首页）。决定包括：
+复制 `fastapi/full-stack-fastapi-template`（pin `a79cf1c`）为新基座，前端改用 Nuxt 4 + Nuxt UI 重写，并在其上重新实现 xadmin 的全部能力（canonical RBAC、system 模块（用户 / 角色 / 权限 / 菜单 / 操作日志）、登录、个人中心、首页）。
+
+> 注：spec #49 正文多处写「六个 system 模块」，但其后列举的名字与旧版 `frontend/src/views/system/` 都只有五个（用户 / 角色 / 权限 / 菜单 / 操作日志）；本 ADR 与实现按实际的五个表述。
+
+决定包括：
 
 - **基座与分支**：首个提交的 tree 逐字节等于上游 pin `a79cf1c`；不配置 `upstream` remote；在长期分支 `rebuild/template-nuxt` 上推进，`master` 是单 trunk，验收标准全部满足后以 merge commit 合并。
 - **破坏式切换**：无生产数据，不迁移旧用户、角色、授权和操作日志，不写任何数据迁移脚本。旧版 `tests/crud/` 的独立测试不移植，行为改由 HTTP API 主缝覆盖。

@@ -42,37 +42,13 @@ You can generate secure values for `SECRET_KEY` and `FIRST_SUPERUSER_PASSWORD` w
 python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
-## Configure Continuous Deployment
+## Deploy
 
-Upstream shipped a `deploy.yml` workflow; this repository removed all upstream workflows (`UPSTREAM.md`) and keeps a single `.github/workflows/ci.yml` for checks, so deployment is run manually with the commands below.
+Upstream shipped a `deploy.yml` workflow; this repository removed all upstream workflows (`UPSTREAM.md`) and keeps a single `.github/workflows/ci.yml` for checks. Deploy manually:
 
-Log in to FastAPI Cloud and configure the [deploy token](https://fastapicloud.com/docs/advanced-features/deploy-tokens/) and application ID as GitHub repository secrets:
-
-```bash
-uv run fastapi login
-uv run fastapi cloud setup-ci --secrets-only --app-id <your-app-id>
-```
-
-If the GitHub CLI is installed and authenticated, the command configures `FASTAPI_CLOUD_TOKEN` and `FASTAPI_CLOUD_APP_ID` automatically. Otherwise, it prints the values so you can add them in your repository under **Settings** > **Secrets and variables** > **Actions**.
-
-Before deploying, run database migrations and create the first superuser. In the repository's **Settings** > **Secrets and variables** > **Actions** page, add these repository variables:
-
-* `PROJECT_NAME`
-* `FIRST_SUPERUSER`
-
-Add these repository secrets:
-
-* `DATABASE_URL`
-* `SECRET_KEY`
-* `FIRST_SUPERUSER_PASSWORD`
-
-Use the same values configured in FastAPI Cloud. For `DATABASE_URL`, use the connection URL from your database provider. The database must be reachable from GitHub-hosted runners so the preparation step can connect to it.
-
-The manual deployment performs these steps:
-
-1. Installs and builds the frontend into `backend/app/frontend`.
-2. Runs `backend/scripts/prestart.sh` to apply database migrations and create the first superuser.
-3. Deploys the project with `uv run fastapi deploy`.
+1. Build the static SPA (`bun install && bun run generate` from the repository root) and copy `frontend/.output/public` into `backend/app/frontend` (the backend Docker image does this automatically for Docker Compose deployments).
+2. Run `backend/scripts/prestart.sh` to apply database migrations and create the first superuser.
+3. Run `uv run fastapi deploy` from `backend/` with the environment variables and secrets configured above. `FRONTEND_HOST` must be the public URL of the deployed application.
 
 ## URLs
 

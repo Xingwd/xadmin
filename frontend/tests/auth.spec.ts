@@ -1,10 +1,15 @@
 import { expect, test } from '@playwright/test'
 import {
+  BASE_URL,
   FIRST_SUPERUSER,
   FIRST_SUPERUSER_PASSWORD,
   createPrivateUser,
+  createTestRole,
+  deleteTestRole,
   deleteTestUser,
   deleteTestUserLogs,
+  grantRolePermissions,
+  replaceUserRoles,
   superuserApi,
 } from './helpers/api'
 import { gotoUsers, login, setLocaleCookie } from './helpers/shell'
@@ -67,10 +72,11 @@ test.describe('认证与访问门控', () => {
     })
     const page = await context.newPage()
     try {
+      await setLocaleCookie(page)
       await context.addCookies([{
         name: 'access_token',
         value: 'stale-token',
-        url: process.env.E2E_BASE_URL ?? 'http://localhost:8000',
+        url: BASE_URL,
       }])
       await page.goto('/system/users')
       await expect.poll(() => new URL(page.url()).pathname).toBe('/login')
@@ -133,6 +139,36 @@ test.describe('认证与访问门控', () => {
       await context.close()
       await deleteTestUserLogs(api, user.email)
       await deleteTestUser(api, user.id)
+      await api.dispose()
+    }
+  })
+
+  test('只读权限用户能看到列表但看不到新增、编辑与删除按钮', async ({ browser }) => {
+    const api = await superuserApi()
+    const role = await createTestRole(api)
+    const user = await createPrivateUser()
+    const context = await browser.newContext({
+      locale: 'zh-CN',
+      storageState: { cookies: [], origins: [] },
+    })
+    const page = await context.newPage()
+    try {
+      await grantRolePermissions(api, role.id, ['system:user:read'])
+      await replaceUserRoles(api, user.id, [role.id])
+
+      await login(page, user.email, user.password)
+      await gotoUsers(page)
+      await expect(page.getByTestId('users-table')).toBeVisible()
+      await expect(page.getByRole('button', { name: '新增' })).toHaveCount(0)
+      await expect(page.getByRole('button', { name: '编辑' })).toHaveCount(0)
+      await expect(page.getByRole('button', { name: '删除' })).toHaveCount(0)
+      await expect(page.getByRole('switch')).toHaveCount(0)
+    }
+    finally {
+      await context.close()
+      await deleteTestUserLogs(api, user.email)
+      await deleteTestUser(api, user.id)
+      await deleteTestRole(api, role.id)
       await api.dispose()
     }
   })

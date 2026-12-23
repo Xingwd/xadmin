@@ -73,7 +73,7 @@ _Avoid_: 匿名接口、公开接口
 _Avoid_: 日志、审计日志、操作记录
 
 **Audit Action**:
-写入 Operation Log 的 `title`：由路由上的 `@audit(...)` 显式声明，未声明时取匹配到的 System Permission 的标题，用于在日志列表和首页行为统计中识别操作类型（如「登录」「新增用户」）。
+写入 Operation Log 的 `title`：由路由上的 `@audit(...)` 显式声明，未声明时取匹配到的 System Permission 的标题，用于在操作日志列表中标识操作类型（如「登录」「新增用户」）。首页行为统计按 `request_path` 识别登录、按审计记录总数计操作，不读取 `title`。
 _Avoid_: 操作名、日志标题
 
 ### 基座
