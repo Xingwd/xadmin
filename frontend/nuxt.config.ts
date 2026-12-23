@@ -57,7 +57,7 @@ export default defineNuxtConfig({
       { code: 'zh-cn', language: 'zh-CN', name: '中文简体', file: 'zh-cn.ts' },
       { code: 'en', language: 'en', name: 'English', file: 'en.ts' },
     ],
-    // 文案里的尖括号占位符必须使用 literal interpolation 转义，严格校验保证漏转义在构建期失败。
+    // 文案里的尖括号占位符必须使用 literal interpolation 转义；check:i18n 会拦截未转义的尖括号。
     compilation: { strictMessage: true },
     detectBrowserLanguage: {
       useCookie: true,

@@ -21,7 +21,7 @@ Authorization: system permission codes are declared in `backend/app/core/permiss
 - `bun run generate`: build the static SPA (`ssr: false`); the deployable artifact is `.output/public`.
 - `bun run preview`: preview the production build.
 - `bun run lint`, `bun run typecheck`: run ESLint and Nuxt type checks.
-- `bun run --filter frontend check:i18n`: verify zh-cn/en locale keys match with identical nested structure (one whole-package file per language), no duplicate keys in an object, no dotted literal keys, no unescaped angle-bracket messages, and every key is referenced in `frontend/app`.
+- `bun run --filter frontend check:i18n`: locale key/structure checks; rule list lives at the top of `frontend/scripts/check-i18n.ts`.
 
 ### Backend
 
@@ -93,7 +93,7 @@ Review-time judgement rules live in `CODING_STANDARDS.md`.
 
 Backend tests use pytest and coverage. Place tests under `backend/tests/<area>/test_*.py`, matching the module being exercised. Update API route, CRUD, and model tests when backend behavior changes. Locally run `cd backend && uv run pytest tests -q` against the `db` service; teardown restores the seeded baseline. On a fresh database (new worktree or volume), run `cd backend && uv run bash scripts/prestart.sh` first (migrations + seed), otherwise pytest fails on missing tables. The coverage gate is `[tool.coverage.report] fail_under` in `backend/pyproject.toml` (baseline value documented in the file), enforced by `backend/scripts/test.sh` (which runs `coverage report`) and therefore in CI.
 
-Frontend end-to-end tests use Playwright. The suite is being rewritten for Nuxt; keep specs focused on user workflows and add one per module as that module lands. The users module (`frontend/tests/users.spec.ts`) is the first; the scaffold (config, `tests/helpers/{api,shell}.ts`, auth setup) and the `e2e` CI job landed with it (see #46). Run `bun run test` from the repo root; selector conventions are documented in `frontend/README.md`.
+Frontend end-to-end tests use Playwright. The suite is being rewritten for Nuxt; keep specs focused on user workflows and add one per module as that module lands. The users module (`frontend/tests/users.spec.ts`) is the first; the scaffold (config, `tests/helpers/{api,shell}.ts`, auth setup) and the `e2e` CI job landed with it (see #46). Run `bun run test` from the repo root; `bunx playwright test` must be run from `frontend/` (the config lives at `frontend/playwright.config.ts`), otherwise every case fails with `Cannot navigate to invalid URL`. Selector conventions are documented in `frontend/README.md`.
 
 The frontend shell (login, layout, permission bootstrap, menu routing, tabs) is in place. Button gating goes through `usePermission().can(code)` only; menus come filtered from `/users/me`. Menu icons are lucide (`i-lucide-*`) and are bundled locally by `@iconify-json/lucide` (no runtime Iconify API).
 
@@ -115,7 +115,7 @@ Pull requests should include a short summary, test results, issue links when ava
 - `backend/app/frontend/` is generated (gitignored): Playwright / `generate` copies the static SPA there. Searching `backend/app` with plain `grep` also scans that bundle and can blow up output — use `rg` (respects `.gitignore`) or add `--include='*.py'`.
 - Nuxt 4 puts app code under `frontend/app` and translations under `frontend/i18n`; `frontend/tsconfig.json` extends the generated `.nuxt/tsconfig.json`, which `postinstall` (`nuxt prepare`) produces, so run `bun install` before `bun run typecheck` in a fresh worktree.
 - `local-frontend-typecheck` pre-commit hook runs `bun run --filter frontend typecheck` on frontend changes; if `prek` is not installed locally, run it manually before committing.
-- `local-i18n-check` pre-commit hook (and the CI `frontend` job) runs `bun run --filter frontend check:i18n`: zh-cn and en key sets must match (one whole-package file per language), no duplicate keys in an object, angle-bracket messages escaped with literal interpolation (`{'<'}domain{'>'}`), and every key referenced from `frontend/app` (dynamic keys like `` t(`modules.${view}`) `` count by prefix). Use `useFormatters()` for dates/numbers instead of `toLocaleString` so formats follow the active locale.
+- `local-i18n-check` pre-commit hook (and the CI `frontend` job) runs `bun run --filter frontend check:i18n`; rule list is at the top of `frontend/scripts/check-i18n.ts` (dynamic keys like `` t(`modules.${view}`) `` count by prefix).
 
 ## Security & Configuration Tips
 
