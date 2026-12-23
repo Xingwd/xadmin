@@ -291,7 +291,9 @@ async function changeLocale(code: string) {
 ✗ Build failed in 262ms
 ```
 
-我在 `nuxt build`（Nuxt 4.7.1 + i18n 10.8.0）里复现了这条错误，`.ts` 与 `.json` 语言包都会中招。
+我在 `nuxt build`（Nuxt 4.7.1 + i18n 10.8.0）里复现了这条错误（JSON 语言包）。`@intlify/vite-plugin-vue-i18n` 在 `.ts` 语言包上不报错，`.ts` 与 `.json` 的表现见下方勘误。
+
+> **勘误（#62 retro）**：上述构建期失败只在 JSON/YAML 静态资源语言包上成立。`.ts` + `defineI18nLocale` 语言包不经 `validateMessages`，`nuxt generate` / `nuxt build` 以 0 退出，只在运行期由 `vue-i18n` 打 `Detected HTML in ...` 警告。因此 `.ts` 语言包的尖括号转义由 `frontend/scripts/check:i18n`（CI 的 `frontend` job）把关，构建期严格校验兜不住。
 
 三种解法，按推荐度排序：
 
