@@ -1,5 +1,7 @@
 # Repository Guidelines
 
+> 重建期工作以 `rebuild/template-nuxt` 分支的 `AGENTS.md` 与 `frontend/README.md` 为准（`git show origin/rebuild/template-nuxt:AGENTS.md`）；当前 `master` 是旧版 Vue 3 + Element Plus 实现。
+
 ## Project Structure & Module Organization
 
 XAdmin is a full-stack admin app. Backend code lives in `backend/app`: FastAPI routes in `api/routes`, SQLModel models in `models`, CRUD helpers in `crud`, configuration in `core`, and Alembic migrations in `alembic`. Backend tests mirror these areas under `backend/tests`.
