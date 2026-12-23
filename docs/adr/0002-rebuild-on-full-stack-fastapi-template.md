@@ -8,7 +8,7 @@
 
 ## Decision
 
-复制 `fastapi/full-stack-fastapi-template`（pin `a79cf1c`）为新基座，前端改用 Nuxt 4 + Nuxt UI 重写，并在其上重新实现 xadmin 的全部能力（canonical RBAC、六个 system 模块、登录、个人中心、首页）。决定包括：
+复制 `fastapi/full-stack-fastapi-template`（pin `a79cf1c`）为新基座，前端改用 Nuxt 4 + Nuxt UI 重写，并在其上重新实现 xadmin 的全部能力（canonical RBAC、system 模块（用户 / 角色 / 权限 / 菜单 / 操作日志）、登录、个人中心、首页）。决定包括：
 
 - **基座与分支**：首个提交的 tree 逐字节等于上游 pin `a79cf1c`；不配置 `upstream` remote；在长期分支 `rebuild/template-nuxt` 上推进，`master` 是单 trunk，验收标准全部满足后以 merge commit 合并。
 - **破坏式切换**：无生产数据，不迁移旧用户、角色、授权和操作日志，不写任何数据迁移脚本。旧版 `tests/crud/` 的独立测试不移植，行为改由 HTTP API 主缝覆盖。
@@ -18,7 +18,7 @@
 - **列表契约**：列表响应统一 `{data, count}`，分页统一 offset 语义，废弃页数式 `skip`。
 - **查询层**：放弃旧版 `Operator` 枚举 / `build_where_clause` / `handle_search_params` / 列白名单，commonSearch 高级搜索面板随之取消，只保留简单查询框。
 - **前端权限门控**：唯一入口是 `usePermission()` composable，读 Pinia user store 中的 `permissions`；未授权一律隐藏而非禁用；菜单不参与前端门控（后端过滤是唯一计算点）；权限变更不主动刷前端 store，靠 401/403 统一处理兜底，强制点在后端；superuser 通配 `"*"` 在前端就地判断。
-- **不造表格/表单框架**：不封装 xtable 式框架，不做渲染器注册表、动态字段分发器、弹窗控制器；六个模块允许重复列定义、表单 schema、工具栏按钮，只在逐字重复第二次且形态稳定时抽薄 composable。
+- **不造表格/表单框架**：不封装 xtable 式框架，不做渲染器注册表、动态字段分发器、弹窗控制器；各模块允许重复列定义、表单 schema、工具栏按钮，只在逐字重复第二次且形态稳定时抽薄 composable。
 - **菜单 component 契约**：`Menu.component` 保留，存逻辑组件名，约定等于菜单 `code`（`tab` 菜单省略时服务端自动填 `code`）；前端手写静态注册表 `frontend/app/utils/menu-components.ts`，字面量 `() => import()`，缺键渲染页面级 404；后端不维护组件清单。图标统一 lucide `i-lucide-*` 并本地打包 `@iconify-json/lucide`。
 
 ## Considered Options

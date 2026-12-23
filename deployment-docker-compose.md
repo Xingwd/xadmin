@@ -62,7 +62,7 @@ The backend Docker image builds the frontend, so the server does not need Bun or
 
 ## Deploy with GitHub Actions
 
-The included `.github/workflows/deploy-docker-compose.yml` workflow runs the deployment commands on the server when manually triggered from GitHub Actions.
+Upstream included a `deploy-docker-compose.yml` workflow; this repository removed all upstream workflows (`UPSTREAM.md`), so run the commands above on the server yourself.
 
 Use a self-hosted runner only for a repository whose contributors and workflow code you trust. GitHub recommends using self-hosted runners with private repositories because workflows execute directly on the runner machine.
 

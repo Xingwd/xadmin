@@ -1,6 +1,6 @@
 # FastAPI Project - Deployment
 
-Deploy the project to [FastAPI Cloud](https://fastapicloud.com) with the included GitHub Actions workflow.
+Deploy the project to [FastAPI Cloud](https://fastapicloud.com). The repository's only workflow (`.github/workflows/ci.yml`) runs checks, so prepare the application and run the deploy command manually as described below.
 
 ## Create the FastAPI Cloud Application
 
@@ -44,7 +44,7 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"
 
 ## Configure Continuous Deployment
 
-The included `.github/workflows/deploy.yml` workflow builds the frontend, prepares the database, and deploys the application whenever changes are pushed to `master`. You can also run it manually from the **Actions** tab.
+Upstream shipped a `deploy.yml` workflow; this repository removed all upstream workflows (`UPSTREAM.md`) and keeps a single `.github/workflows/ci.yml` for checks, so deployment is run manually with the commands below.
 
 Log in to FastAPI Cloud and configure the [deploy token](https://fastapicloud.com/docs/advanced-features/deploy-tokens/) and application ID as GitHub repository secrets:
 
@@ -55,7 +55,7 @@ uv run fastapi cloud setup-ci --secrets-only --app-id <your-app-id>
 
 If the GitHub CLI is installed and authenticated, the command configures `FASTAPI_CLOUD_TOKEN` and `FASTAPI_CLOUD_APP_ID` automatically. Otherwise, it prints the values so you can add them in your repository under **Settings** > **Secrets and variables** > **Actions**.
 
-The workflow runs database migrations and creates the first superuser before deploying. In the repository's **Settings** > **Secrets and variables** > **Actions** page, add these repository variables:
+Before deploying, run database migrations and create the first superuser. In the repository's **Settings** > **Secrets and variables** > **Actions** page, add these repository variables:
 
 * `PROJECT_NAME`
 * `FIRST_SUPERUSER`
@@ -68,7 +68,7 @@ Add these repository secrets:
 
 Use the same values configured in FastAPI Cloud. For `DATABASE_URL`, use the connection URL from your database provider. The database must be reachable from GitHub-hosted runners so the preparation step can connect to it.
 
-The deployment workflow performs these steps:
+The manual deployment performs these steps:
 
 1. Installs and builds the frontend into `backend/app/frontend`.
 2. Runs `backend/scripts/prestart.sh` to apply database migrations and create the first superuser.
@@ -86,12 +86,3 @@ Interactive API docs: `https://your-app.fastapicloud.dev/docs`
 
 For deployment to your own server, see the [Docker Compose deployment guide](./deployment-docker-compose.md).
 
-## GitHub Repository Automation
-
-Install the following GitHub Apps to enable the included repository automation:
-
-* [Latest Changes](https://github.com/apps/latest-changes) updates `release-notes.md` when a pull request is merged.
-* [PR Push](https://github.com/apps/pr-push) lets the pre-commit workflow push automated fixes to pull request branches.
-* [PR Submit](https://github.com/apps/pr-submit) lets the **Bump pre-commit hooks** and **Prepare Release** workflows create pull requests.
-
-To publish backend coverage reports for your public repository, [install Artifact Viewer](https://github.com/apps/artifact-viewer/installations/new) and set the Actions repository variable `ARTIFACT_VIEWER_ENABLED` to `true`. This makes reports from pushes and pull requests (including forks) public and adds a coverage status to pull requests.
