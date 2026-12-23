@@ -46,6 +46,14 @@ repos:
         types: [text]
         files: ^frontend/
 
+      - id: local-color-token-check
+        name: design token check
+        entry: bun run --filter frontend check:colors
+        pass_filenames: false
+        language: system
+        types: [text]
+        files: ^frontend/
+
       - id: local-ruff-check
         name: ruff check
         entry: uv run ruff check --force-exclude --fix --exit-non-zero-on-fix

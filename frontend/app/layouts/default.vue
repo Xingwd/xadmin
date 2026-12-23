@@ -217,7 +217,7 @@ const currentTab = computed(() =>
           />
         </UDropdownMenu>
 
-        <UColorModeSelect />
+        <UColorModeSelect data-testid="shell-color-mode" />
 
         <UDropdownMenu :items="userMenuItems">
           <UButton

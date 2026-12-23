@@ -1,2 +1,14 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
+
+/* color-mode 的内联脚本在首屏渲染前就把 .dark 挂到 <html> 上；根元素也要声明 color-scheme，
+   否则 Nuxt UI 的颜色 token 注入前浏览器画布会先按亮色画一帧（暗色偏好下闪白）。 */
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+}
