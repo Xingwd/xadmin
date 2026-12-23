@@ -65,7 +65,8 @@ type SortIcon
     | 'i-lucide-arrow-down'
     | 'i-lucide-arrow-up-down'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { formatDateTime } = useFormatters()
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
@@ -448,14 +449,6 @@ async function confirmDelete() {
     deleteTarget.value = null
     await refresh()
   }
-}
-
-// 日期列统一格式化。
-function formatDateTime(value: string | null | undefined): string {
-  if (!value) return '—'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '—'
-  return date.toLocaleString(locale.value, { hour12: false })
 }
 
 type MethodColor = 'neutral' | 'success' | 'warning' | 'error'

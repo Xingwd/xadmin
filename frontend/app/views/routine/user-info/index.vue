@@ -41,7 +41,8 @@ function readLimit(value: LocationQueryValue | LocationQueryValue[] | undefined)
   return isPageSize(limit) ? limit : DEFAULT_LIMIT
 }
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { formatDateTime } = useFormatters()
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
@@ -49,13 +50,6 @@ const userStore = useUserStore()
 
 const currentUser = computed(() => userStore.user)
 const displayName = computed(() => currentUser.value?.full_name || currentUser.value?.email || '')
-
-function formatDateTime(value: string | null | undefined): string {
-  if (!value) return '—'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '—'
-  return date.toLocaleString(locale.value, { hour12: false })
-}
 
 // ---- 资料 ----
 interface ProfileFormState {

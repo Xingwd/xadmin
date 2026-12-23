@@ -62,7 +62,8 @@ type SortIcon
     | 'i-lucide-arrow-down'
     | 'i-lucide-arrow-up-down'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { formatDateTime, formatNumber } = useFormatters()
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
@@ -375,14 +376,6 @@ async function confirmDelete() {
     await refresh()
   }
 }
-
-// 日期列统一格式化。
-function formatDateTime(value: string | null | undefined): string {
-  if (!value) return '—'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '—'
-  return date.toLocaleString(locale.value, { hour12: false })
-}
 </script>
 
 <template>
@@ -542,7 +535,7 @@ function formatDateTime(value: string | null | undefined): string {
             color="neutral"
             variant="subtle"
             size="sm"
-            :label="t('system.permissions.groupCount', { count: row.subRows.length })"
+            :label="t('system.permissions.groupCount', { count: formatNumber(row.subRows.length) })"
             data-testid="permissions-group-count"
           />
         </div>

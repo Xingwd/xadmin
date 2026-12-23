@@ -213,6 +213,7 @@ const currentTab = computed(() =>
             color="neutral"
             variant="ghost"
             :aria-label="locale"
+            data-testid="shell-locale-switcher"
           />
         </UDropdownMenu>
 

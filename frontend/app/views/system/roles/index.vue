@@ -65,7 +65,8 @@ type DeleteTarget
     | { kind: 'batch', ids: string[] }
     | null
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { formatDateTime, formatNumber } = useFormatters()
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
@@ -404,14 +405,6 @@ async function confirmDelete() {
     await refresh()
   }
 }
-
-// 日期列统一格式化。
-function formatDateTime(value: string | null | undefined): string {
-  if (!value) return '—'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '—'
-  return date.toLocaleString(locale.value, { hour12: false })
-}
 </script>
 
 <template>
@@ -437,7 +430,7 @@ function formatDateTime(value: string | null | undefined): string {
           v-if="canDelete && selectedCount > 0"
           icon="i-lucide-trash-2"
           color="error"
-          :label="`${t('system.roles.batchDelete')} (${selectedCount})`"
+          :label="`${t('system.roles.batchDelete')} (${formatNumber(selectedCount)})`"
           @click="openBatchDelete"
         />
       </div>
@@ -585,7 +578,7 @@ function formatDateTime(value: string | null | undefined): string {
           v-if="row.original.permissions?.length"
           data-testid="roles-permission-count"
           :data-count="row.original.permissions.length"
-        >{{ t('system.roles.permissionCount', { count: row.original.permissions.length }) }}</span>
+        >{{ t('system.roles.permissionCount', { count: formatNumber(row.original.permissions.length) }) }}</span>
         <span
           v-else
           class="text-muted"
@@ -599,7 +592,7 @@ function formatDateTime(value: string | null | undefined): string {
           v-if="row.original.users?.length"
           data-testid="roles-user-count"
           :data-count="row.original.users.length"
-        >{{ t('system.roles.userCount', { count: row.original.users.length }) }}</span>
+        >{{ t('system.roles.userCount', { count: formatNumber(row.original.users.length) }) }}</span>
         <span
           v-else
           class="text-muted"

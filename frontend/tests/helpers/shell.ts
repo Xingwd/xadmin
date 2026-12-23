@@ -12,6 +12,18 @@ export async function setLocaleCookie(page: Page, locale = 'zh-cn'): Promise<voi
   }])
 }
 
+/** 通过登录页的语言下拉切换语言（不刷新页面）。 */
+export async function switchLoginLocale(page: Page, name: 'English' | '中文简体'): Promise<void> {
+  await page.getByTestId('login-locale-switcher').click()
+  await page.getByRole('menuitem', { name }).click()
+}
+
+/** 通过后台顶栏的语言下拉切换语言（不刷新页面）。 */
+export async function switchLocale(page: Page, name: 'English' | '中文简体'): Promise<void> {
+  await page.getByTestId('shell-locale-switcher').click()
+  await page.getByRole('menuitem', { name }).click()
+}
+
 export async function login(
   page: Page,
   email: string = FIRST_SUPERUSER,

@@ -57,8 +57,8 @@ export default defineNuxtConfig({
       { code: 'zh-cn', language: 'zh-CN', name: '中文简体', file: 'zh-cn.ts' },
       { code: 'en', language: 'en', name: 'English', file: 'en.ts' },
     ],
-    // 语言包里有 <domain> 这类尖括号时，严格校验会让构建失败。
-    compilation: { strictMessage: false },
+    // 文案里的尖括号占位符必须使用 literal interpolation 转义，严格校验保证漏转义在构建期失败。
+    compilation: { strictMessage: true },
     detectBrowserLanguage: {
       useCookie: true,
       cookieKey: 'xadmin_i18n_locale',
