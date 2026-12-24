@@ -2,14 +2,13 @@
     "recommendations": [
         "FastAPILabs.fastapi-vscode",
         "astral-sh.ty",
+        "biomejs.biome",
+        "bradlc.vscode-tailwindcss",
         "charliermarsh.ruff",
         "docker.docker",
-        "mjmlio.vscode-mjml",
+        "github.vscode-github-actions",
         "ms-playwright.playwright",
         "ms-python.python",
-        "tombi-toml.tombi",
-        "Vue.volar",
-        "esbenp.prettier-vscode",
-        "dbaeumer.vscode-eslint"
+        "tombi-toml.tombi"
     ]
 }

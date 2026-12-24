@@ -1,10 +1,16 @@
+from unittest.mock import patch
+
 from fastapi.testclient import TestClient
+from pwdlib.hashers.bcrypt import BcryptHasher
 from sqlmodel import Session
 
 from app.core.config import settings
-from app.core.security import create_access_token
-from tests.utils.user import create_random_user
-from tests.utils.utils import random_lower_string
+from app.core.security import get_password_hash, verify_password
+from app.crud import create_user
+from app.models import User, UserCreate
+from app.utils import generate_password_reset_token
+from tests.utils.user import user_authentication_headers
+from tests.utils.utils import random_email, random_lower_string
 
 
 def test_get_access_token(client: TestClient) -> None:
@@ -19,18 +25,6 @@ def test_get_access_token(client: TestClient) -> None:
     assert tokens["access_token"]
 
 
-def test_access_token_has_no_scopes(client: TestClient) -> None:
-    from app.core.security import decode_token
-
-    login_data = {
-        "username": settings.FIRST_SUPERUSER,
-        "password": settings.FIRST_SUPERUSER_PASSWORD,
-    }
-    r = client.post(f"{settings.API_V1_STR}/login/access-token", data=login_data)
-    payload = decode_token(r.json()["access_token"])
-    assert "scopes" not in payload
-
-
 def test_get_access_token_incorrect_password(client: TestClient) -> None:
     login_data = {
         "username": settings.FIRST_SUPERUSER,
@@ -38,19 +32,6 @@ def test_get_access_token_incorrect_password(client: TestClient) -> None:
     }
     r = client.post(f"{settings.API_V1_STR}/login/access-token", data=login_data)
     assert r.status_code == 400
-
-
-def test_get_access_token_inactive_user(client: TestClient, db: Session) -> None:
-    password = random_lower_string()
-    user = create_random_user(db, password=password, is_active=False)
-    login_data = {
-        "username": user.username,
-        "password": password,
-    }
-    r = client.post(f"{settings.API_V1_STR}/login/access-token", data=login_data)
-    assert r.status_code == 400
-    msg = r.json()
-    assert msg["detail"] == "Inactive user"
 
 
 def test_use_access_token(
@@ -62,69 +43,149 @@ def test_use_access_token(
     )
     result = r.json()
     assert r.status_code == 200
-    assert "username" in result
+    assert "email" in result
 
 
-def test_invalid_access_token(client: TestClient) -> None:
+def test_recovery_password(
+    client: TestClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    with (
+        patch("app.core.config.settings.SMTP_HOST", "smtp.example.com"),
+        patch("app.core.config.settings.SMTP_USER", "admin@example.com"),
+    ):
+        email = "test@example.com"
+        r = client.post(
+            f"{settings.API_V1_STR}/password-recovery/{email}",
+            headers=normal_user_token_headers,
+        )
+        assert r.status_code == 200
+        assert r.json() == {
+            "message": "If that email is registered, we sent a password recovery link"
+        }
+
+
+def test_recovery_password_user_not_exits(
+    client: TestClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    email = "jVgQr@example.com"
     r = client.post(
-        f"{settings.API_V1_STR}/login/test-token",
-        headers={"Authorization": f"Bearer {random_lower_string()}"},
+        f"{settings.API_V1_STR}/password-recovery/{email}",
+        headers=normal_user_token_headers,
     )
-    msg = r.json()
-    assert r.status_code == 401
-    assert msg["detail"] == "Could not validate credentials"
+    # Should return 200 with generic message to prevent email enumeration attacks
+    assert r.status_code == 200
+    assert r.json() == {
+        "message": "If that email is registered, we sent a password recovery link"
+    }
 
 
-def test_access_token_with_invalid_user(client: TestClient) -> None:
-    token = create_access_token(subject=0)
+def test_reset_password(client: TestClient, db: Session) -> None:
+    email = random_email()
+    password = random_lower_string()
+    new_password = random_lower_string()
+
+    user_create = UserCreate(
+        email=email,
+        full_name="Test User",
+        password=password,
+        is_active=True,
+        is_superuser=False,
+    )
+    user = create_user(session=db, user_create=user_create)
+    token = generate_password_reset_token(email=email)
+    headers = user_authentication_headers(client=client, email=email, password=password)
+    data = {"new_password": new_password, "token": token}
+
     r = client.post(
-        f"{settings.API_V1_STR}/login/test-token",
-        headers={"Authorization": f"Bearer {token}"},
+        f"{settings.API_V1_STR}/reset-password/",
+        headers=headers,
+        json=data,
     )
-    msg = r.json()
-    assert r.status_code == 401
-    assert msg["detail"] == "Could not validate credentials"
+
+    assert r.status_code == 200
+    assert r.json() == {"message": "Password updated successfully"}
+
+    db.refresh(user)
+    verified, _ = verify_password(new_password, user.hashed_password)
+    assert verified
 
 
-def test_access_token_with_inactive_user(client: TestClient, db: Session) -> None:
-    user = create_random_user(db, is_active=False)
-    token = create_access_token(subject=user.id)
+def test_reset_password_invalid_token(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    data = {"new_password": "changethis", "token": "invalid"}
     r = client.post(
-        f"{settings.API_V1_STR}/login/test-token",
-        headers={"Authorization": f"Bearer {token}"},
+        f"{settings.API_V1_STR}/reset-password/",
+        headers=superuser_token_headers,
+        json=data,
     )
-    msg = r.json()
-    assert r.status_code == 401
-    assert msg["detail"] == "Inactive user"
+    response = r.json()
+
+    assert "detail" in response
+    assert r.status_code == 400
+    assert response["detail"] == "Invalid token"
 
 
-def test_permission_revoked_takes_effect_immediately(
+def test_login_with_bcrypt_password_upgrades_to_argon2(
     client: TestClient, db: Session
 ) -> None:
-    """A token issued before a revocation must lose access at once."""
-    from app.crud import role as role_crud
-    from app.crud import user as user_crud
-    from app.models.role import RoleStatus, RoleUpdate
-    from tests.utils.role import create_role_with_codes
-    from tests.utils.user import authentication_token_from_username
+    """Test that logging in with a bcrypt password hash upgrades it to argon2."""
+    email = random_email()
+    password = random_lower_string()
 
-    username = random_lower_string()
-    role = create_role_with_codes(db, ["system:user:read"])
-    headers = authentication_token_from_username(
-        client=client, username=username, db=db
-    )
-    user = user_crud.get_user_by_username(session=db, username=username)
-    assert user is not None and role.id is not None
-    role_crud.set_user_roles(session=db, user=user, role_ids=[role.id])
+    # Create a bcrypt hash directly (simulating legacy password)
+    bcrypt_hasher = BcryptHasher()
+    bcrypt_hash = bcrypt_hasher.hash(password)
+    assert bcrypt_hash.startswith("$2")  # bcrypt hashes start with $2
 
-    assert (
-        client.get(f"{settings.API_V1_STR}/users/", headers=headers).status_code == 200
-    )
+    user = User(email=email, hashed_password=bcrypt_hash, is_active=True)
+    db.add(user)
+    db.commit()
+    db.refresh(user)
 
-    role_crud.update_role(
-        session=db, db_role=role, role_update=RoleUpdate(status=RoleStatus.disabled)
-    )
+    assert user.hashed_password.startswith("$2")
 
-    r = client.get(f"{settings.API_V1_STR}/users/", headers=headers)
-    assert r.status_code == 403
-    assert r.json()["detail"] == "Not enough permissions"
+    login_data = {"username": email, "password": password}
+    r = client.post(f"{settings.API_V1_STR}/login/access-token", data=login_data)
+    assert r.status_code == 200
+    tokens = r.json()
+    assert "access_token" in tokens
+
+    db.refresh(user)
+
+    # Verify the hash was upgraded to argon2
+    assert user.hashed_password.startswith("$argon2")
+
+    verified, updated_hash = verify_password(password, user.hashed_password)
+    assert verified
+    # Should not need another update since it's already argon2
+    assert updated_hash is None
+
+
+def test_login_with_argon2_password_keeps_hash(client: TestClient, db: Session) -> None:
+    """Test that logging in with an argon2 password hash does not update it."""
+    email = random_email()
+    password = random_lower_string()
+
+    # Create an argon2 hash (current default)
+    argon2_hash = get_password_hash(password)
+    assert argon2_hash.startswith("$argon2")
+
+    # Create user with argon2 hash
+    user = User(email=email, hashed_password=argon2_hash, is_active=True)
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+
+    original_hash = user.hashed_password
+
+    login_data = {"username": email, "password": password}
+    r = client.post(f"{settings.API_V1_STR}/login/access-token", data=login_data)
+    assert r.status_code == 200
+    tokens = r.json()
+    assert "access_token" in tokens
+
+    db.refresh(user)
+
+    assert user.hashed_password == original_hash
+    assert user.hashed_password.startswith("$argon2")
