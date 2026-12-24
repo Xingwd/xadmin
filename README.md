@@ -17,7 +17,7 @@ reaches parity.
   - 💃 Using Vue 3, TypeScript, Pinia, `@nuxtjs/i18n`, and Tailwind CSS 4.
   - 🤖 An automatically generated frontend client.
   - 🧪 [Playwright](https://playwright.dev) for end-to-end testing.
-  - 🦇 Dark mode support via Nuxt UI and `@nuxtjs/color-mode`.
+  - 🦇 Dark mode support via Nuxt UI.
 - 🐋 [Docker Compose](https://www.docker.com) for local services and self-hosted deployment.
   - 📞 [Traefik](https://traefik.io) as a reverse proxy with automatic HTTPS.
 - 🔒 Secure password hashing by default.

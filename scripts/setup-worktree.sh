@@ -4,7 +4,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-MAIN_ROOT="$(dirname "$(cd "$ROOT" && git rev-parse --git-common-dir)")"
+COMMON_DIR="$(cd "$ROOT" && cd "$(git rev-parse --git-common-dir)" && pwd)"
+MAIN_ROOT="$(dirname "$COMMON_DIR")"
 
 for f in .env frontend/.env; do
     if [ ! -f "$ROOT/$f" ] && [ -f "$MAIN_ROOT/$f" ]; then
@@ -20,6 +21,11 @@ if [ ! -e "$ROOT/node_modules" ]; then
     else
         (cd "$ROOT" && bun install)
     fi
+fi
+
+if [ ! -e "$ROOT/frontend/node_modules" ] && [ -d "$MAIN_ROOT/frontend/node_modules" ]; then
+    ln -s "$MAIN_ROOT/frontend/node_modules" "$ROOT/frontend/node_modules"
+    echo "linked frontend/node_modules -> $MAIN_ROOT/frontend/node_modules"
 fi
 
 (cd "$ROOT/backend" && uv sync --all-packages)

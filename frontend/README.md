@@ -63,7 +63,7 @@ Start the Docker Compose stack, then run the tests:
 ```bash
 docker compose run --rm backend bash scripts/prestart.sh
 docker compose up -d --wait backend
-cd frontend && bunx playwright test
+cd frontend && PLAYWRIGHT_BASE_URL=http://localhost:8000 bunx playwright test
 ```
 
 You can also run your tests in UI mode:

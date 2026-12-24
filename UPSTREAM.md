@@ -3,8 +3,8 @@
 The initial commit of the long-lived `rebuild/fastapi-nuxt` branch is a verbatim copy of the
 local `full-stack-fastapi-template` checkout.
 
-- Source: local clone of `fastapi/full-stack-fastapi-template` at
-  `/Users/xingweidong/workspace/work/projects/full-stack-fastapi-template`
+- Source: local clone of `fastapi/full-stack-fastapi-template` (path below uses
+  `$UPSTREAM_CLONE`)
 - Upstream commit: `7578e890e346fad139e34ce8900fd6b72ef7ccb1` (2026-12-21, "📝 Update release notes")
 - Upstream tree hash: `9eab8bf15f31b24090f1f34aa41a112c1e2be470`
 - Baseline commit in this repo: `67f595e0c523d0481c68f48ec6b2936dd5cc3404`
@@ -17,12 +17,15 @@ tracking branch. Do not add an `upstream` remote.
 
 Verify the baseline commit tree matches the upstream commit:
 
+Set `UPSTREAM_CLONE` to the local clone path of the upstream template, then:
+
 ```bash
+export UPSTREAM_CLONE=/path/to/full-stack-fastapi-template
+
 git rev-parse 67f595e^{tree}
 # 9eab8bf15f31b24090f1f34aa41a112c1e2be470
 
-git -C /Users/xingweidong/workspace/work/projects/full-stack-fastapi-template \
-  rev-parse 7578e89^{tree}
+git -C "$UPSTREAM_CLONE" rev-parse 7578e89^{tree}
 # 9eab8bf15f31b24090f1f34aa41a112c1e2be470
 ```
 
@@ -35,6 +38,5 @@ git diff --stat 67f595e..HEAD
 Compare against the upstream commit directly (when a local clone of upstream is available):
 
 ```bash
-git -C /Users/xingweidong/workspace/work/projects/full-stack-fastapi-template \
-  diff --stat 7578e89..HEAD
+git -C "$UPSTREAM_CLONE" diff --stat 7578e89..HEAD
 ```

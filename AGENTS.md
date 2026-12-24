@@ -50,11 +50,11 @@ in `frontend/public`. The built SPA is written to `backend/app/frontend` and ser
 
 The project uses `prek` (a modern pre-commit alternative). Install it once:
 
-- `cd backend && uv run prek install -f`
+- `uv run prek install -f`
 
 Run manually on all files:
 
-- `cd backend && uv run prek run --all-files`
+- `uv run prek run --all-files`
 
 ## Environment Prerequisites
 
@@ -72,8 +72,7 @@ For new contributors:
 bun install
 cd backend && uv sync
 
-# 2. Configure environment
-cp .env .env.local  # Edit secrets in .env.local
+# 2. Configure environment (edit local defaults in .env)
 
 # 3. Start the full stack
 docker compose watch
