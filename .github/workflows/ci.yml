@@ -128,5 +128,6 @@ jobs:
       - name: Check health endpoint
         run: curl -fsS http://localhost:8000/api/v1/utils/health-check/
       - name: Check served frontend
-        run: curl -fsS -H "Accept: text/html" http://localhost:8000/ | grep -q "__nuxt"
+        run: |
+          curl -fsS -H "Accept: text/html" http://localhost:8000/ | grep -q "__nuxt"
       - run: docker compose down -v --remove-orphans
