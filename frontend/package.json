@@ -14,6 +14,7 @@
     "test:ui": "bunx playwright test --ui"
   },
   "dependencies": {
+    "@iconify-json/lucide": "^1.2.169",
     "@nuxt/ui": "^4.13.3",
     "@nuxtjs/i18n": "^10.8.0",
     "@pinia/nuxt": "^1.0.4",

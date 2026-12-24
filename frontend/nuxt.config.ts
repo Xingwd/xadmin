@@ -33,6 +33,7 @@ export default defineNuxtConfig({
     ],
     strategy: 'no_prefix',
     langDir: 'locales',
+    detectBrowserLanguage: false,
   },
 
   compatibilityDate: '2026-12-24',

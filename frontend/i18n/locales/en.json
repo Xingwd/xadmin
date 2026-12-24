@@ -1,6 +1,77 @@
 {
   "app": {
-    "title": "XAdmin",
-    "skeleton": "The frontend skeleton is ready; feature pages will be implemented in later tasks."
+    "title": "XAdmin"
+  },
+  "home": {
+    "welcome": "Welcome back, {name}",
+    "logout": "Log out"
+  },
+  "auth": {
+    "login": {
+      "title": "Log in to your account",
+      "description": "Enter your email and password to log in",
+      "email": "Email",
+      "emailPlaceholder": "user{'@'}example.com",
+      "password": "Password",
+      "passwordPlaceholder": "Password",
+      "forgotPassword": "Forgot your password?",
+      "submit": "Log In",
+      "noAccount": "Don't have an account yet?",
+      "signUpLink": "Sign up"
+    },
+    "signup": {
+      "title": "Create an account",
+      "description": "Fill in the details below to sign up",
+      "fullName": "Full Name",
+      "fullNamePlaceholder": "User",
+      "email": "Email",
+      "emailPlaceholder": "user{'@'}example.com",
+      "password": "Password",
+      "passwordPlaceholder": "Password",
+      "confirmPassword": "Confirm Password",
+      "confirmPasswordPlaceholder": "Confirm Password",
+      "submit": "Sign Up",
+      "hasAccount": "Already have an account?",
+      "logInLink": "Log In"
+    },
+    "recover": {
+      "title": "Password Recovery",
+      "description": "Enter your email and we will send you a reset link",
+      "email": "Email",
+      "emailPlaceholder": "user{'@'}example.com",
+      "submit": "Continue",
+      "rememberPassword": "Remember your password?",
+      "logInLink": "Log in"
+    },
+    "reset": {
+      "title": "Reset Password",
+      "description": "Enter your new password",
+      "newPassword": "New Password",
+      "newPasswordPlaceholder": "New Password",
+      "confirmPassword": "Confirm Password",
+      "confirmPasswordPlaceholder": "Confirm Password",
+      "submit": "Reset Password"
+    },
+    "validation": {
+      "emailInvalid": "Invalid email address",
+      "passwordRequired": "Password is required",
+      "passwordMin": "Password must be at least 8 characters",
+      "fullNameRequired": "Full Name is required",
+      "confirmRequired": "Password confirmation is required",
+      "passwordMismatch": "The passwords don't match"
+    },
+    "errors": {
+      "invalidCredentials": "Incorrect email or password",
+      "inactiveUser": "Inactive user",
+      "invalidToken": "Invalid token",
+      "emailExists": "The user with this email already exists in the system",
+      "sessionExpired": "Session expired, please log in again",
+      "unknown": "Something went wrong, please try again later"
+    },
+    "messages": {
+      "signUpSuccess": "Sign up successful, please log in",
+      "recoverySent": "If that email is registered, we sent a password recovery link",
+      "passwordUpdated": "Password updated successfully"
+    }
   }
 }

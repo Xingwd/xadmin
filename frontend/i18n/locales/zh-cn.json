@@ -1,6 +1,77 @@
 {
   "app": {
-    "title": "XAdmin",
-    "skeleton": "前端骨架已就绪，业务页面将在后续任务中实现。"
+    "title": "XAdmin"
+  },
+  "home": {
+    "welcome": "欢迎回来，{name}",
+    "logout": "退出登录"
+  },
+  "auth": {
+    "login": {
+      "title": "登录账号",
+      "description": "请输入邮箱和密码登录",
+      "email": "邮箱",
+      "emailPlaceholder": "user{'@'}example.com",
+      "password": "密码",
+      "passwordPlaceholder": "密码",
+      "forgotPassword": "忘记密码？",
+      "submit": "登录",
+      "noAccount": "还没有账号？",
+      "signUpLink": "注册"
+    },
+    "signup": {
+      "title": "创建账号",
+      "description": "填写以下信息完成注册",
+      "fullName": "姓名",
+      "fullNamePlaceholder": "用户名",
+      "email": "邮箱",
+      "emailPlaceholder": "user{'@'}example.com",
+      "password": "密码",
+      "passwordPlaceholder": "密码",
+      "confirmPassword": "确认密码",
+      "confirmPasswordPlaceholder": "再次输入密码",
+      "submit": "注册",
+      "hasAccount": "已有账号？",
+      "logInLink": "登录"
+    },
+    "recover": {
+      "title": "找回密码",
+      "description": "输入注册邮箱，我们将发送重置密码的链接",
+      "email": "邮箱",
+      "emailPlaceholder": "user{'@'}example.com",
+      "submit": "继续",
+      "rememberPassword": "想起密码了？",
+      "logInLink": "登录"
+    },
+    "reset": {
+      "title": "重置密码",
+      "description": "请输入新密码",
+      "newPassword": "新密码",
+      "newPasswordPlaceholder": "新密码",
+      "confirmPassword": "确认密码",
+      "confirmPasswordPlaceholder": "再次输入新密码",
+      "submit": "重置密码"
+    },
+    "validation": {
+      "emailInvalid": "请输入有效的邮箱地址",
+      "passwordRequired": "请输入密码",
+      "passwordMin": "密码至少需要 8 个字符",
+      "fullNameRequired": "请输入姓名",
+      "confirmRequired": "请再次输入密码",
+      "passwordMismatch": "两次输入的密码不一致"
+    },
+    "errors": {
+      "invalidCredentials": "邮箱或密码错误",
+      "inactiveUser": "账号已被禁用",
+      "invalidToken": "重置令牌无效或已过期",
+      "emailExists": "该邮箱已被注册",
+      "sessionExpired": "登录已过期，请重新登录",
+      "unknown": "操作失败，请稍后重试"
+    },
+    "messages": {
+      "signUpSuccess": "注册成功，请登录",
+      "recoverySent": "如果该邮箱已注册，我们已发送密码找回链接",
+      "passwordUpdated": "密码已更新，请使用新密码登录"
+    }
   }
 }

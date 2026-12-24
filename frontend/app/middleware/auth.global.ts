@@ -1,0 +1,35 @@
+const PUBLIC_PATHS = new Set(['/login', '/signup', '/recover-password'])
+const RESET_PASSWORD_PATH = '/reset-password'
+
+function normalizePath(path: string): string {
+  if (path.length > 1 && path.endsWith('/')) {
+    return path.replace(/\/+$/, '') || '/'
+  }
+  return path
+}
+
+export default defineNuxtRouteMiddleware(async (to) => {
+  const auth = useAuthStore()
+  auth.restore()
+
+  const path = normalizePath(to.path)
+  const user = auth.token ? await auth.ensureUser() : null
+
+  if (path === RESET_PASSWORD_PATH) {
+    if (user) {
+      return navigateTo('/')
+    }
+    if (!to.query.token) {
+      return navigateTo('/login')
+    }
+    return
+  }
+
+  if (PUBLIC_PATHS.has(path)) {
+    return user ? navigateTo('/') : undefined
+  }
+
+  if (!user) {
+    return navigateTo('/login')
+  }
+})
