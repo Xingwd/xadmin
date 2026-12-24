@@ -1,4 +1,6 @@
 <script setup lang="ts">
+definePageMeta({ layout: 'default' })
+
 const { t } = useI18n()
 const auth = useAuthStore()
 
@@ -6,33 +8,14 @@ const displayName = computed(
   () => auth.user?.full_name || auth.user?.email || '',
 )
 
-async function onLogout() {
-  auth.logout()
-  await navigateTo('/login')
-}
+useSeoMeta({ title: () => `${t('shell.nav.dashboard')} - ${t('app.title')}` })
 </script>
 
 <template>
-  <UContainer class="py-16">
-    <UCard>
-      <template #header>
-        <div class="flex items-center justify-between gap-4">
-          <h1 class="text-xl font-semibold">{{ t('app.title') }}</h1>
-          <div class="flex items-center gap-2">
-            <UColorModeButton />
-            <UButton
-              color="neutral"
-              variant="outline"
-              icon="i-lucide-log-out"
-              :label="t('home.logout')"
-              @click="onLogout"
-            />
-          </div>
-        </div>
-      </template>
-      <p data-testid="welcome-message" class="text-muted">
-        {{ t('home.welcome', { name: displayName }) }}
-      </p>
-    </UCard>
-  </UContainer>
+  <div class="space-y-1">
+    <h1 data-testid="welcome-message" class="truncate text-2xl font-semibold text-highlighted">
+      Hi, {{ displayName }} 👋
+    </h1>
+    <p class="text-muted">{{ t('home.subtitle') }}</p>
+  </div>
 </template>

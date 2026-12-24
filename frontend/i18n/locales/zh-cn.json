@@ -4,6 +4,7 @@
   },
   "home": {
     "welcome": "欢迎回来，{name}",
+    "subtitle": "欢迎回来，很高兴再次见到你！",
     "logout": "退出登录"
   },
   "auth": {
@@ -73,5 +74,180 @@
       "recoverySent": "如果该邮箱已注册，我们已发送密码找回链接",
       "passwordUpdated": "密码已更新，请使用新密码登录"
     }
+  },
+  "shell": {
+    "nav": {
+      "label": "主导航",
+      "dashboard": "仪表盘",
+      "items": "条目",
+      "admin": "管理"
+    },
+    "user": {
+      "menuLabel": "用户菜单",
+      "settings": "用户设置",
+      "logout": "退出登录"
+    }
+  },
+  "settings": {
+    "title": "用户设置",
+    "description": "管理账户设置与偏好",
+    "tabs": {
+      "profile": "我的资料",
+      "password": "修改密码",
+      "danger": "危险区域"
+    },
+    "profile": {
+      "heading": "用户信息",
+      "fullName": "姓名",
+      "email": "邮箱",
+      "edit": "编辑",
+      "save": "保存",
+      "cancel": "取消",
+      "success": "用户资料更新成功"
+    },
+    "password": {
+      "heading": "修改密码",
+      "current": "当前密码",
+      "new": "新密码",
+      "confirm": "确认密码",
+      "submit": "更新密码",
+      "success": "密码已更新"
+    },
+    "danger": {
+      "heading": "删除账户",
+      "description": "永久删除你的账户及所有关联数据。",
+      "button": "删除账户",
+      "confirmTitle": "需要确认",
+      "confirmDescription": "你的账户数据将被永久删除。如果确定，请点击“删除”继续，此操作不可撤销。",
+      "cancel": "取消",
+      "confirm": "删除",
+      "success": "你的账户已成功删除"
+    },
+    "errors": {
+      "incorrectPassword": "当前密码不正确",
+      "samePassword": "新密码不能与当前密码相同",
+      "emailTaken": "该邮箱已被占用",
+      "superuserDelete": "超级用户不允许删除自己的账户",
+      "fullNameMax": "姓名不能超过 30 个字符"
+    }
+  },
+  "items": {
+    "add": "新增条目",
+    "pageDescription": "创建并管理你的条目",
+    "loadError": "加载条目失败",
+    "retry": "重试",
+    "empty": {
+      "title": "还没有任何条目",
+      "description": "点击“新增条目”开始创建"
+    },
+    "columns": {
+      "id": "ID",
+      "title": "标题",
+      "description": "描述",
+      "noDescription": "无描述"
+    },
+    "fields": {
+      "title": "标题",
+      "titlePlaceholder": "标题",
+      "description": "描述",
+      "descriptionPlaceholder": "描述"
+    },
+    "create": {
+      "title": "新增条目",
+      "description": "填写以下信息以创建新条目"
+    },
+    "edit": {
+      "title": "编辑条目",
+      "description": "修改条目信息"
+    },
+    "delete": {
+      "title": "删除条目",
+      "description": "该条目将被永久删除，确定继续吗？此操作无法撤销。",
+      "confirm": "删除"
+    },
+    "actions": {
+      "label": "操作",
+      "edit": "编辑条目",
+      "delete": "删除条目",
+      "save": "保存",
+      "cancel": "取消"
+    },
+    "messages": {
+      "created": "条目创建成功",
+      "updated": "条目更新成功",
+      "deleted": "条目删除成功"
+    },
+    "errors": {
+      "operationFailed": "操作失败，请稍后重试",
+      "deleteFailed": "删除条目失败",
+      "createFailed": "创建条目失败",
+      "updateFailed": "更新条目失败"
+    },
+    "validation": {
+      "titleRequired": "请输入标题"
+    }
+  },
+  "admin": {
+    "pageDescription": "管理用户账号与权限",
+    "add": "新增用户",
+    "table": {
+      "fullName": "姓名",
+      "email": "邮箱",
+      "role": "角色",
+      "status": "状态",
+      "you": "你",
+      "superuser": "超级管理员",
+      "user": "普通用户",
+      "active": "启用",
+      "inactive": "禁用",
+      "na": "N/A",
+      "noUsers": "暂无用户"
+    },
+    "fields": {
+      "email": "邮箱",
+      "fullName": "姓名",
+      "password": "设置密码",
+      "confirmPassword": "确认密码",
+      "isSuperuser": "超级管理员",
+      "isActive": "启用账号"
+    },
+    "create": {
+      "title": "新增用户",
+      "description": "填写以下信息以添加新用户。"
+    },
+    "edit": {
+      "title": "编辑用户",
+      "description": "更新用户信息。"
+    },
+    "delete": {
+      "title": "删除用户",
+      "description": "该用户关联的所有条目也将被永久删除，确定继续吗？此操作无法撤销。",
+      "confirm": "删除"
+    },
+    "actions": {
+      "label": "操作",
+      "edit": "编辑用户",
+      "delete": "删除用户",
+      "save": "保存",
+      "cancel": "取消"
+    },
+    "messages": {
+      "created": "用户创建成功",
+      "updated": "用户更新成功",
+      "deleted": "用户删除成功"
+    },
+    "errors": {
+      "operationFailed": "操作失败，请稍后重试",
+      "deleteFailed": "删除用户失败"
+    },
+    "validation": {
+      "fullNameMax": "姓名不能超过 30 个字符"
+    }
+  },
+  "notFound": {
+    "title": "页面不存在",
+    "heading": "哎呀！",
+    "description": "你访问的页面不存在。",
+    "backHome": "返回首页"
   }
 }

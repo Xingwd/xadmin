@@ -38,6 +38,23 @@ export async function logInUser(page: Page, email: string, password: string) {
   await expect(page.getByTestId('welcome-message')).toBeVisible()
 }
 
+export async function createUser(
+  request: APIRequestContext,
+  { email, password, fullName = 'Test User' }: { email: string; password: string; fullName?: string },
+) {
+  const headers = await getSuperuserHeaders(request)
+  const response = await request.post('/api/v1/users/', {
+    headers,
+    data: { email, password, full_name: fullName },
+  })
+  if (!response.ok()) {
+    throw new Error(
+      `Could not create user ${email}: ${response.status()} ${await response.text()}`,
+    )
+  }
+  return (await response.json()) as { id: string; email: string; full_name: string | null }
+}
+
 export async function createInactiveUser(request: APIRequestContext) {
   const headers = await getSuperuserHeaders(request)
 

@@ -6,6 +6,7 @@ import {
   type NewPassword,
   type UserPublic,
   type UserRegister,
+  type UserUpdateMe,
 } from '~/client'
 
 const TOKEN_KEY = 'access_token'
@@ -100,6 +101,31 @@ export const useAuthStore = defineStore('auth', () => {
     return data
   }
 
+  async function updateMe(payload: UserUpdateMe) {
+    const data = await unwrap(
+      UsersService.updateUserMe({ body: payload }),
+      'Failed to update user',
+    )
+    user.value = data
+    return data
+  }
+
+  async function updatePassword(currentPassword: string, newPassword: string) {
+    return unwrap(
+      UsersService.updatePasswordMe({
+        body: {
+          current_password: currentPassword,
+          new_password: newPassword,
+        },
+      }),
+      'Failed to update password',
+    )
+  }
+
+  async function deleteMe() {
+    return unwrap(UsersService.deleteUserMe(), 'Failed to delete account')
+  }
+
   async function ensureUser() {
     if (!token.value) {
       return null
@@ -131,6 +157,9 @@ export const useAuthStore = defineStore('auth', () => {
     recoverPassword,
     resetPassword,
     fetchMe,
+    updateMe,
+    updatePassword,
+    deleteMe,
     ensureUser,
     logout,
   }

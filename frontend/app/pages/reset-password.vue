@@ -2,6 +2,8 @@
 import { z } from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
 
+definePageMeta({ layout: false })
+
 const { t } = useI18n()
 const auth = useAuthStore()
 const route = useRoute()

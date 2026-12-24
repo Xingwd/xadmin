@@ -1,5 +1,6 @@
 const PUBLIC_PATHS = new Set(['/login', '/signup', '/recover-password'])
 const RESET_PASSWORD_PATH = '/reset-password'
+const SUPERUSER_PATHS = new Set(['/admin'])
 
 function normalizePath(path: string): string {
   if (path.length > 1 && path.endsWith('/')) {
@@ -31,5 +32,9 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
   if (!user) {
     return navigateTo('/login')
+  }
+
+  if (SUPERUSER_PATHS.has(path) && !user.is_superuser) {
+    return navigateTo('/')
   }
 })

@@ -50,9 +50,18 @@ Commit the changes. The generated client is written to `frontend/app/client`.
 
 ## Code Structure
 
-- `frontend/app` - The Nuxt application: `pages`, `app.vue`, `assets/css`, and the generated
-  `client`.
-- `frontend/i18n/locales` - Locale message files.
+- `frontend/app` - The Nuxt application:
+  - `pages` - File-based routes: auth pages (`login`, `signup`, `recover-password`,
+    `reset-password`), the authenticated pages (`index` dashboard, `items`, `admin`, `settings`),
+    and the catch-all 404 page.
+  - `layouts/default.vue` - Authenticated app shell (`UDashboardGroup` with `AppSidebar` and a
+    navbar); auth pages and the 404 page opt out with `definePageMeta({ layout: false })`.
+  - `components` - `AppSidebar`, `UserMenu`, and per-feature components under `Items/`, `Admin/`,
+    and `UserSettings/`.
+  - `middleware/auth.global.ts` - Login guard and superuser-only route guard for `/admin`.
+  - `stores/auth.ts` - Token persistence and auth/user API wrappers.
+  - `client` - Generated API client (do not hand-edit).
+- `frontend/i18n/locales` - Locale message files (`zh-cn` default, `en`).
 - `frontend/public` - Static assets.
 - `frontend/tests` - Playwright end-to-end tests.
 

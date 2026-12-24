@@ -110,7 +110,8 @@ test('successful log out clears token and redirects to login', async ({
   await page.getByRole('button', { name: '登录' }).click()
   await page.waitForURL('/')
 
-  await page.getByRole('button', { name: '退出登录' }).click()
+  await page.getByTestId('user-menu').click()
+  await page.getByRole('menuitem', { name: '退出登录' }).click()
   await page.waitForURL('/login')
 
   const token = await page.evaluate(() => localStorage.getItem('access_token'))
