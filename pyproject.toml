@@ -16,7 +16,11 @@ extend-exclude = [
     "backend/coverage/",
     "backend/htmlcov/",
     "backend/app/frontend/",
+    "backend/app/email-templates/",
     "frontend/dist/",
+    "frontend/.nuxt/",
+    "frontend/.output/",
+    "frontend/app/client/",
     "frontend/public/assets/images/",
 ]
 
