@@ -56,12 +56,15 @@ services:
           action: rebuild
           ignore:
             - ./frontend/node_modules
+            - ./frontend/.nuxt
+            - ./frontend/.output
             - ./frontend/dist
             - ./frontend/blob-report
             - ./frontend/test-results
     # TODO: remove once coverage is done locally
     volumes:
       - ./backend/htmlcov:/app/backend/htmlcov
+      - ./backend/tests:/app/backend/tests:ro
     environment:
       FASTAPI_ENV: "development"
       SMTP_HOST: "mailpit"
@@ -88,7 +91,7 @@ services:
       - FIRST_SUPERUSER=${FIRST_SUPERUSER:?Variable not set}
       - FIRST_SUPERUSER_PASSWORD=${FIRST_SUPERUSER_PASSWORD:?Variable not set}
       - PLAYWRIGHT_BASE_URL=http://backend:8000
-      - VITE_API_URL=http://backend:8000
+      - NUXT_PUBLIC_API_BASE=
       - MAILPIT_HOST=http://mailpit:8025
       # For the reports when run locally
       - PLAYWRIGHT_HTML_HOST=0.0.0.0

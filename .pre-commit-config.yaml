@@ -12,11 +12,11 @@ repos:
       - id: end-of-file-fixer
         exclude: |
             (?x)^(
-                frontend/src/client/.*|
+                frontend/app/client/.*|
                 backend/app/email-templates/.*
             )$
       - id: trailing-whitespace
-        exclude: ^frontend/src/client/.*
+        exclude: ^frontend/app/client/.*
   - repo: https://github.com/crate-ci/typos
     rev: 276087d9a4f06398b3e04825487805e2d7375888 # frozen: v1.52.2
     hooks:
@@ -24,11 +24,19 @@ repos:
         args: [--force-exclude]
   - repo: local
     hooks:
-      - id: local-biome-check
-        name: biome check
-        entry: npm run lint
+      - id: local-eslint-lint
+        name: eslint lint
+        entry: bash -c 'cd frontend && bun run lint'
         pass_filenames: false
-        language: system
+        language: unsupported
+        types: [text]
+        files: ^frontend/
+
+      - id: local-nuxt-typecheck
+        name: nuxt typecheck
+        entry: bash -c 'cd frontend && bun run typecheck'
+        pass_filenames: false
+        language: unsupported
         types: [text]
         files: ^frontend/
 
@@ -66,18 +74,3 @@ repos:
         pass_filenames: false
         language: unsupported
         files: ^backend/app/.*\.py$|^backend/pyproject\.toml$|^uv\.lock$|^frontend/openapi-ts\.config\.ts$|^scripts/generate-client\.sh$
-
-      - id: add-release-date
-        language: unsupported
-        name: add date to latest release header
-        entry: uv run python scripts/add_latest_release_date.py
-        files: ^release-notes\.md$
-        pass_filenames: false
-
-      - id: zizmor
-        name: zizmor
-        language: python
-        entry: uv run zizmor .
-        files: ^\.github\/workflows\/
-        require_serial: true
-        pass_filenames: false

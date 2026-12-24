@@ -1,4 +1,4 @@
-FROM oven/bun:1 AS frontend-build
+FROM oven/bun:1.5.0 AS frontend-build
 
 WORKDIR /app
 
@@ -10,8 +10,6 @@ WORKDIR /app/frontend
 RUN bun install
 
 COPY ./frontend /app/frontend
-
-ARG VITE_API_URL=
 
 RUN bun run build
 
