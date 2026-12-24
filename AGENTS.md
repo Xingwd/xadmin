@@ -115,7 +115,12 @@ changes. Locally run `cd backend && uv run pytest tests -q` against the `db` ser
 `FASTAPI_ENV=development` when no frontend build is present); teardown restores the seeded baseline.
 
 Frontend end-to-end tests use Playwright from `frontend/playwright.config.ts`. Keep specs focused on
-user workflows and run `bun run test` before submitting UI changes.
+user workflows and run `bun run test` before submitting UI changes. Locally the e2e run needs the
+backend (`bun run dev:backend`) and Mailpit (`bun run dev:db`); `bun run test` starts the Nuxt dev
+server itself. Before submitting, also run the suite against the production build the way CI does:
+`bun run build`, then `PLAYWRIGHT_BASE_URL=http://localhost:8000 bun run test` against the served
+app. Specs that create users import `test` from `tests/fixtures.ts` and push the email into
+`createdUsers`, which deletes those rows on teardown.
 
 ## Commit & Pull Request Guidelines
 
@@ -140,6 +145,13 @@ client code.
 - Pre-commit hooks use `prek` (not the traditional `pre-commit` package). After installing with
   `uv run prek install -f`, hooks run automatically on `git commit`.
 - Git worktrees do not check out ignored `node_modules`; run `scripts/setup-worktree.sh`.
+- In i18n locale files, escape `@` in message text as `{'@'}` (e.g. `user{'@'}example.com`);
+  vue-i18n treats a bare `@` as linked-message syntax and fails compilation.
+- The frontend stays on the default locale (`zh-cn`) rather than following the browser: `i18n`
+  sets `detectBrowserLanguage: false`. Keep it off so a user with an English browser still opens
+  the Chinese UI.
+- `bun run typecheck` prints a `vue-router/volar/sfc-route-blocks` module-not-found stack to stderr
+  from vue-tsc; ignore the noise and check the exit code.
 
 ## Security & Configuration Tips
 
