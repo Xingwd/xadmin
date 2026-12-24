@@ -130,7 +130,9 @@ client code.
 
 - The backend lint script runs both `mypy` and `ty` (a newer Python type checker). Both must pass.
 - FastAPI's `app.frontend()` checks for the built frontend directory unless the process environment
-  has `FASTAPI_ENV=development`; backend tests run with that set.
+  has `FASTAPI_ENV=development`; `backend/tests/conftest.py` sets that for pytest.
+- Backend pytest inside the Compose stack: `docker compose exec backend bash scripts/tests-start.sh`
+  (tests are mounted read-only by `compose.override.yml`, not baked into the image).
 - The Nuxt dev server runs on port 3000 and proxies `/api` to `http://localhost:8000`.
 - `sentry-sdk` 3.x removed `enable_tracing`; tracing is configured with `traces_sample_rate`.
 - The template's React Email workspace was removed; edit `backend/app/email-templates/*.html`

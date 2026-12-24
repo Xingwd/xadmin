@@ -1,4 +1,9 @@
+import os
 from collections.abc import Generator
+
+# FastAPI's app.frontend() checks the process environment (not settings) for the
+# frontend build directory unless FASTAPI_ENV=development; tests run without a build.
+os.environ.setdefault("FASTAPI_ENV", "development")
 
 import pytest
 from fastapi.testclient import TestClient
