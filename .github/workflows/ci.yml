@@ -38,6 +38,9 @@ jobs:
         working-directory: backend
       - run: uv run python app/initial_data.py
         working-directory: backend
+      - name: Verify initial_data is idempotent
+        working-directory: backend
+        run: uv run python app/initial_data.py
       - run: uv run coverage run -m pytest tests/ -q
         working-directory: backend
       - run: uv run coverage report --fail-under=90
@@ -112,3 +115,18 @@ jobs:
       - name: Stop backend
         if: always()
         run: pkill -f "uvicorn app.main:app" || true
+
+  docker-compose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build
+      - run: docker compose down -v --remove-orphans
+      - run: docker compose run --rm backend bash scripts/prestart.sh
+      - run: docker compose up -d --wait backend
+      - name: Check health endpoint
+        run: curl -fsS http://localhost:8000/api/v1/utils/health-check/
+      - name: Check served frontend
+        run: curl -fsS -H "Accept: text/html" http://localhost:8000/ | grep -q "__nuxt"
+      - run: docker compose down -v --remove-orphans
