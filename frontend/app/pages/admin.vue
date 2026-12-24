@@ -132,11 +132,11 @@ useSeoMeta({ title: () => `${t('shell.nav.admin')} - ${t('app.title')}` })
     <UCard v-else-if="hasError">
       <UEmpty
         icon="i-lucide-circle-alert"
-        :title="t('admin.errors.operationFailed')"
-        :description="error?.message ?? ''"
+        :title="t('admin.loadError')"
+        :description="error?.message ?? t('admin.errors.operationFailed')"
       >
         <template #actions>
-          <UButton :label="t('items.retry')" icon="i-lucide-refresh-ccw" @click="refresh()" />
+          <UButton :label="t('admin.retry')" icon="i-lucide-refresh-ccw" @click="refresh()" />
         </template>
       </UEmpty>
     </UCard>

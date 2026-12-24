@@ -3,9 +3,8 @@
     "title": "XAdmin"
   },
   "home": {
-    "welcome": "Welcome back, {name}",
-    "subtitle": "Welcome back, nice to see you again!!!",
-    "logout": "Log out"
+    "greeting": "Hi, {name} 👋",
+    "subtitle": "Welcome back, nice to see you again!!!"
   },
   "auth": {
     "login": {
@@ -80,7 +79,8 @@
       "label": "Main navigation",
       "dashboard": "Dashboard",
       "items": "Items",
-      "admin": "Admin"
+      "admin": "Admin",
+      "settings": "Settings"
     },
     "user": {
       "menuLabel": "User menu",
@@ -103,7 +103,8 @@
       "edit": "Edit",
       "save": "Save",
       "cancel": "Cancel",
-      "success": "User updated successfully"
+      "success": "User updated successfully",
+      "na": "N/A"
     },
     "password": {
       "heading": "Change Password",
@@ -242,12 +243,19 @@
     },
     "validation": {
       "fullNameMax": "Full name must be at most 30 characters"
-    }
+    },
+    "loadError": "Failed to load users",
+    "retry": "Retry"
   },
   "notFound": {
     "title": "Page Not Found",
     "heading": "Oops!",
     "description": "The page you are looking for was not found.",
     "backHome": "Go Back"
+  },
+  "error": {
+    "title": "Error",
+    "heading": "Something went wrong",
+    "description": "An error occurred while loading the page. Please try again."
   }
 }

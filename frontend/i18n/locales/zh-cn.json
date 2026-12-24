@@ -3,9 +3,8 @@
     "title": "XAdmin"
   },
   "home": {
-    "welcome": "欢迎回来，{name}",
-    "subtitle": "欢迎回来，很高兴再次见到你！",
-    "logout": "退出登录"
+    "greeting": "Hi, {name} 👋",
+    "subtitle": "欢迎回来，很高兴再次见到你！"
   },
   "auth": {
     "login": {
@@ -80,7 +79,8 @@
       "label": "主导航",
       "dashboard": "仪表盘",
       "items": "条目",
-      "admin": "管理"
+      "admin": "管理",
+      "settings": "设置"
     },
     "user": {
       "menuLabel": "用户菜单",
@@ -103,7 +103,8 @@
       "edit": "编辑",
       "save": "保存",
       "cancel": "取消",
-      "success": "用户资料更新成功"
+      "success": "用户资料更新成功",
+      "na": "暂无"
     },
     "password": {
       "heading": "修改密码",
@@ -242,12 +243,19 @@
     },
     "validation": {
       "fullNameMax": "姓名不能超过 30 个字符"
-    }
+    },
+    "loadError": "加载用户列表失败",
+    "retry": "重试"
   },
   "notFound": {
     "title": "页面不存在",
     "heading": "哎呀！",
     "description": "你访问的页面不存在。",
     "backHome": "返回首页"
+  },
+  "error": {
+    "title": "发生错误",
+    "heading": "出错了",
+    "description": "页面加载时发生错误，请稍后重试。"
   }
 }

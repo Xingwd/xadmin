@@ -79,7 +79,7 @@ async function onSubmit(event: FormSubmitEvent<z.output<typeof schema>>) {
       </UFormField>
       <UFormField v-else :label="t('settings.profile.fullName')">
         <p class="truncate py-2 text-highlighted" :class="{ 'text-muted': !state.full_name }">
-          {{ state.full_name || 'N/A' }}
+          {{ state.full_name || t('settings.profile.na') }}
         </p>
       </UFormField>
 

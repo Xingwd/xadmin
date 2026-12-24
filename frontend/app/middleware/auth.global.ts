@@ -10,6 +10,11 @@ function normalizePath(path: string): string {
 }
 
 export default defineNuxtRouteMiddleware(async (to) => {
+  // The catch-all 404 page stays public; show it instead of redirecting to login.
+  if (to.name === 'slug') {
+    return
+  }
+
   const auth = useAuthStore()
   auth.restore()
 

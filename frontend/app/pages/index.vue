@@ -14,7 +14,7 @@ useSeoMeta({ title: () => `${t('shell.nav.dashboard')} - ${t('app.title')}` })
 <template>
   <div class="space-y-1">
     <h1 data-testid="welcome-message" class="truncate text-2xl font-semibold text-highlighted">
-      Hi, {{ displayName }} 👋
+      {{ t('home.greeting', { name: displayName }) }}
     </h1>
     <p class="text-muted">{{ t('home.subtitle') }}</p>
   </div>

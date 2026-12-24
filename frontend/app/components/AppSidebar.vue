@@ -22,6 +22,12 @@ const navItems = computed<NavItem[]>(() => {
       exact: true,
     })
   }
+  items.push({
+    label: t('shell.nav.settings'),
+    icon: 'i-lucide-settings',
+    to: '/settings',
+    exact: true,
+  })
   return items
 })
 </script>

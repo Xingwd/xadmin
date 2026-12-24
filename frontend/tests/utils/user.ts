@@ -1,7 +1,7 @@
 import { expect, type APIRequestContext, type Page } from '@playwright/test'
 import { firstSuperuser, firstSuperuserPassword } from '../config'
 
-async function getSuperuserHeaders(request: APIRequestContext) {
+export async function getSuperuserHeaders(request: APIRequestContext) {
   const tokenResponse = await request.post('/api/v1/login/access-token', {
     form: {
       username: firstSuperuser,

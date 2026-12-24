@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { NuxtError } from '#app'
+import { getApiErrorDetail } from '~/utils/api-error'
 
 const { error } = defineProps<{
   error: NuxtError
@@ -7,33 +8,33 @@ const { error } = defineProps<{
 
 const { t } = useI18n()
 const statusCode = computed(() => error?.statusCode ?? 404)
+const isNotFound = computed(() => statusCode.value === 404)
+const title = computed(() => (isNotFound.value ? t('notFound.title') : t('error.title')))
+const heading = computed(() => (isNotFound.value ? t('notFound.heading') : t('error.heading')))
+const description = computed(() =>
+  isNotFound.value ? t('notFound.description') : t('error.description'),
+)
+const detail = computed(() => {
+  if (isNotFound.value) return undefined
+  const message = error?.statusMessage || error?.message
+  return message ? getApiErrorDetail({ detail: message }) ?? message : undefined
+})
 
 async function goHome() {
   await clearError({ redirect: '/' })
 }
 
-useSeoMeta({ title: () => `${t('notFound.title')} - ${t('app.title')}` })
+useSeoMeta({ title: () => `${title.value} - ${t('app.title')}` })
 </script>
 
 <template>
   <UApp>
-    <div
-      data-testid="not-found"
-      class="flex min-h-svh flex-col items-center justify-center p-4 text-center"
-    >
-      <span class="text-6xl font-bold leading-none text-highlighted md:text-8xl">
-        {{ statusCode }}
-      </span>
-      <span class="mt-2 text-2xl font-bold text-highlighted">{{ t('notFound.heading') }}</span>
-
-      <p class="mt-4 max-w-sm text-lg text-muted">{{ t('notFound.description') }}</p>
-
-      <UButton
-        class="mt-6"
-        icon="i-lucide-house"
-        :label="t('notFound.backHome')"
-        @click="goHome"
-      />
-    </div>
+    <NotFound
+      :status-code="statusCode"
+      :heading="heading"
+      :description="description"
+      :detail="detail"
+      @home="goHome"
+    />
   </UApp>
 </template>

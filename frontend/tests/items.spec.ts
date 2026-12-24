@@ -1,4 +1,3 @@
-import type { APIRequestContext } from '@playwright/test'
 import { expect, test } from './fixtures'
 import { firstSuperuser, firstSuperuserPassword } from './config'
 import {
@@ -7,20 +6,9 @@ import {
   randomItemTitle,
   randomPassword,
 } from './utils/random'
-import { createUser, logInUser } from './utils/user'
+import { createUser, getSuperuserHeaders, logInUser } from './utils/user'
 
 test.use({ storageState: { cookies: [], origins: [] } })
-
-async function superuserHeaders(request: APIRequestContext) {
-  const tokenResponse = await request.post('/api/v1/login/access-token', {
-    form: {
-      username: firstSuperuser,
-      password: firstSuperuserPassword,
-    },
-  })
-  const { access_token } = await tokenResponse.json()
-  return { Authorization: `Bearer ${access_token}` }
-}
 
 test.describe('Items page', () => {
   test.beforeEach(async ({ page, request, createdUsers }) => {
@@ -178,7 +166,7 @@ test.describe('Items visibility across users', () => {
 test.describe('Items loading and error states', () => {
   test('shows a loading indicator while items are loading', async ({ page }) => {
     await logInUser(page, firstSuperuser, firstSuperuserPassword)
-    const headers = await superuserHeaders(page.request)
+    const headers = await getSuperuserHeaders(page.request)
     const existing = await page.request.get('/api/v1/items/', {
       headers,
       params: { skip: 0, limit: 1 },

@@ -4,12 +4,17 @@ import { logInUser } from './utils/user'
 
 test.use({ storageState: { cookies: [], origins: [] } })
 
-test('logged-out visitor on an unknown route sees the login page', async ({
+test('logged-out visitor on an unknown route sees the 404 page and is sent to login from home', async ({
   page,
 }) => {
   await page.goto('/this-page-does-not-exist')
+
+  await expect(page.getByTestId('not-found')).toBeVisible()
+  await expect(page.getByText('404')).toBeVisible()
+  await expect(page.getByText('你访问的页面不存在。')).toBeVisible()
+
+  await page.getByRole('link', { name: '返回首页' }).click()
   await page.waitForURL('/login')
-  await expect(page.getByRole('heading', { name: '登录账号' })).toBeVisible()
 })
 
 test('logged-in user sees the 404 page and can go back home', async ({
