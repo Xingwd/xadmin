@@ -10,7 +10,8 @@ from app.models import User, UserCreate, UserUpdate, UserUpdateMe
 DUMMY_HASH = "$argon2id$v=19$m=65536,t=3,p=4$MjQyZWE1MzBjYjJlZTI0Yw$YTU4NGM5ZTZmYjE2NzZlZjY0ZWY3ZGRkY2U2OWFjNjk"
 
 
-def _default_username(email: str) -> str:
+def default_username(email: str) -> str:
+    """Derive a valid username from an email when none was supplied."""
     return email if len(email) <= 50 else email[:50]
 
 
@@ -24,7 +25,7 @@ def _with_password_hash(data: dict[str, Any]) -> dict[str, Any]:
 def create_user(*, session: Session, user_create: UserCreate) -> User:
     data = user_create.model_dump()
     if not data.get("username"):
-        data["username"] = _default_username(data["email"])
+        data["username"] = default_username(data["email"])
     data = _with_password_hash(data)
     # User 表模型带有 items 关系，dict 的 items 方法会干扰 SQLModel.model_validate
     db_obj = User(**data)

@@ -251,16 +251,15 @@ def test_system_permission_sync_is_idempotent_and_keeps_metadata(
     assert permission.origin == PermissionOrigin.system
     assert permission.is_active is True
 
-    count = len(
+    # 同步是幂等的：系统权限数量不随重复同步增长
+    from app.core.permissions import SYSTEM_PERMISSIONS
+
+    system_count = len(
         db.exec(
             select(Permission).where(Permission.origin == PermissionOrigin.system)
         ).all()
     )
-    assert count == len(
-        db.exec(
-            select(Permission).where(Permission.origin == PermissionOrigin.system)
-        ).all()
-    )
+    assert system_count == len(SYSTEM_PERMISSIONS)
     # restore seeded title
     permission.title = "查看用户"
     db.add(permission)

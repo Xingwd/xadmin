@@ -215,13 +215,12 @@ test.describe('Roles page (superuser)', () => {
       await expect(page.getByText('角色更新成功', { exact: true })).toBeVisible()
       await expect(toggle).toHaveAttribute('aria-checked', 'false')
 
-      const headers = await getSuperuserHeaders(request)
-      const list = await request.get('/api/v1/roles/', {
-        headers,
-        params: { quick_search: code, skip: 0, limit: 10 },
-      })
-      const saved = (await list.json()) as { data: { status: string }[] }
-      expect(saved.data[0]?.status).toBe('disabled')
+      // 刷新后仍为禁用状态
+      await page.reload()
+      await expect(page.getByTestId(`role-status-switch-${code}`)).toHaveAttribute(
+        'aria-checked',
+        'false',
+      )
     } finally {
       await deleteRolesByCode(request, [code])
     }
@@ -305,10 +304,19 @@ test.describe('Roles page (superuser)', () => {
       await page.getByRole('button', { name: '保存' }).click()
       await expect(page.getByText('角色更新成功', { exact: true })).toBeVisible()
 
-      // 已有授权没有被清空
-      const detail = await request.get(`/api/v1/roles/${role.id}`, { headers })
-      const saved = (await detail.json()) as { permissions: { code: string }[] }
-      expect(saved.permissions.map((item) => item.code)).toEqual(['system:user:read'])
+      // 已有授权没有被清空：重新打开编辑（权限目录恢复正常）时回显原授权
+      await page.unroute('**/api/v1/permissions/options')
+      await row.getByTestId(`role-actions-${code}`).click()
+      await page.getByRole('menuitem', { name: '编辑角色' }).click()
+      await expect(page.getByTestId('permission-system:user:read')).toHaveAttribute(
+        'aria-checked',
+        'true',
+      )
+      await expect(page.getByTestId('permission-system:user:create')).toHaveAttribute(
+        'aria-checked',
+        'false',
+      )
+      await page.getByRole('button', { name: '取消' }).click()
     } finally {
       await page.unroute('**/api/v1/permissions/options')
       await deleteRolesByCode(request, [code])
@@ -356,15 +364,80 @@ test.describe('Role permissions enforcement', () => {
       await expect(page.getByTestId('role-add-button')).toHaveCount(0)
       await expect(page.getByTestId('role-batch-delete-button')).toHaveCount(0)
 
-      // 禁用角色后，无需重新登录，下一次导航即失效
+      // 禁用角色后，无需重新登录，不刷新页面直接导航即失效
       const disable = await request.put(`/api/v1/roles/${role.id}`, {
         headers,
         data: { status: 'disabled' },
       })
       expect(disable.ok()).toBeTruthy()
 
-      await page.reload()
+      await page.getByRole('link', { name: '仪表盘', exact: true }).click()
       await expect(page).toHaveURL(/\/$/)
+      // 侧边栏的角色管理入口随之消失
+      await expect(
+        page.getByRole('navigation', { name: '主导航' }).getByRole('link', {
+          name: '角色管理',
+          exact: true,
+        }),
+      ).toHaveCount(0)
+      // 直接访问仍被拒绝
+      await page.goto('/system/roles')
+      await expect(page).toHaveURL(/\/$/)
+    } finally {
+      await deleteRolesByCode(request, [roleCode])
+    }
+  })
+
+  test('revoking a permission takes effect on the next navigation without re-login', async ({
+    page,
+    request,
+    createdUsers,
+  }) => {
+    const suffix = randomSuffix()
+    const roleCode = `test_role_revoke_${suffix}`
+    const email = randomEmail()
+    const password = randomPassword()
+    createdUsers.push(email)
+
+    const headers = await getSuperuserHeaders(request)
+    const options = await getPermissionOptions(request)
+    const readPermission = options.find((item) => item.code === 'system:role:read')!
+    const createRole = await request.post('/api/v1/roles/', {
+      headers,
+      data: { name: `撤权测试角色${suffix}`, code: roleCode },
+    })
+    const role = (await createRole.json()) as { id: string }
+    await request.put(`/api/v1/roles/${role.id}/permissions`, {
+      headers,
+      data: { permission_ids: [readPermission.id] },
+    })
+
+    const user = await createUser(request, { email, password })
+    await request.put(`/api/v1/users/${user.id}/roles`, {
+      headers,
+      data: { role_ids: [role.id] },
+    })
+
+    try {
+      await logInUser(page, email, password)
+      await page.goto('/system/roles')
+      await expect(page.getByRole('heading', { name: '角色管理' })).toBeVisible()
+
+      // 整体替换为空，撤销权限后无需重新登录
+      const revoke = await request.put(
+        `/api/v1/roles/${role.id}/permissions`,
+        { headers, data: { permission_ids: [] } },
+      )
+      expect(revoke.ok()).toBeTruthy()
+
+      await page.getByRole('link', { name: '仪表盘', exact: true }).click()
+      await expect(page).toHaveURL(/\/$/)
+      await expect(
+        page.getByRole('navigation', { name: '主导航' }).getByRole('link', {
+          name: '角色管理',
+          exact: true,
+        }),
+      ).toHaveCount(0)
     } finally {
       await deleteRolesByCode(request, [roleCode])
     }

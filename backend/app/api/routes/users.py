@@ -87,8 +87,14 @@ def read_users(
     dependencies=[Depends(require_permission(PermissionCode.SYSTEM_USER_CREATE.value))],
     response_model=UserPublic,
 )
-def create_user(*, session: SessionDep, user_in: UserCreate) -> Any:
-    """Create new user."""
+def create_user(
+    *, session: SessionDep, current_user: CurrentUser, user_in: UserCreate
+) -> Any:
+    """Create new user. Only superusers may grant the superuser flag."""
+    if user_in.is_superuser and not is_superuser(current_user):
+        raise HTTPException(
+            status_code=403, detail="Only superusers can create superusers"
+        )
     user = crud.get_user_by_email(session=session, email=user_in.email)
     if user:
         raise HTTPException(
@@ -221,10 +227,15 @@ def read_user_by_id(
 def update_user(
     *,
     session: SessionDep,
+    current_user: CurrentUser,
     user_id: uuid.UUID,
     user_in: UserUpdate,
 ) -> Any:
-    """Update a user."""
+    """Update a user. Only superusers may change the superuser flag."""
+    if user_in.is_superuser is not None and not is_superuser(current_user):
+        raise HTTPException(
+            status_code=403, detail="Only superusers can change the superuser flag"
+        )
     db_user = session.get(User, user_id)
     if not db_user:
         raise HTTPException(

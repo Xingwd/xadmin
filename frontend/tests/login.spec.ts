@@ -91,7 +91,7 @@ test('log in with incorrect password shows credential error', async ({
   await fillForm(page, firstSuperuser, randomPassword())
   await page.getByRole('button', { name: '登录' }).click()
 
-  await expect(page.getByTestId('form-error')).toHaveText('邮箱或密码错误')
+  await expect(page.getByTestId('form-error')).toHaveText('用户名/邮箱或密码错误')
 })
 
 test('log in with inactive account shows disabled error', async ({

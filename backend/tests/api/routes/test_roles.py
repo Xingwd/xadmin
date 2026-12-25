@@ -279,3 +279,18 @@ def test_role_manager_can_manage_roles_without_user_permission(
         ).status_code
         == 200
     )
+
+
+def test_replace_role_permissions_rejects_unknown_permission(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    import uuid
+
+    role = create_random_role(db)
+    r = client.put(
+        f"{settings.API_V1_STR}/roles/{role.id}/permissions",
+        headers=superuser_token_headers,
+        json={"permission_ids": [str(uuid.uuid4())]},
+    )
+    assert r.status_code == 400
+    assert r.json()["detail"] == "Permission not found"

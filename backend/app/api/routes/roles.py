@@ -7,6 +7,7 @@ from sqlmodel import SQLModel
 from app.api.common import check_order_field
 from app.api.deps import SessionDep, require_permission
 from app.core.permissions import PermissionCode
+from app.crud import permission as permission_crud
 from app.crud import role as crud
 from app.models import Message
 from app.models.query import OrderDirection
@@ -145,6 +146,14 @@ def replace_role_permissions(
     role = session.get(Role, id)
     if not role:
         raise HTTPException(status_code=404, detail="Role not found")
+    missing = [
+        permission_id
+        for permission_id in body.permission_ids
+        if permission_crud.get_permission_by_id(session=session, id=permission_id)
+        is None
+    ]
+    if missing:
+        raise HTTPException(status_code=400, detail="Permission not found")
     crud.set_role_permissions(
         session=session, role=role, permission_ids=body.permission_ids
     )

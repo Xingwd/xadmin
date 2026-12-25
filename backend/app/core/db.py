@@ -133,9 +133,12 @@ def init_db(session: Session) -> None:
         select(User).where(User.email == settings.FIRST_SUPERUSER)
     ).first()
     if not user:
+        # 延迟导入避免循环依赖
+        from app.crud.user import default_username
+
         user_in = UserCreate(
             email=settings.FIRST_SUPERUSER,
-            username=settings.FIRST_SUPERUSER,
+            username=default_username(str(settings.FIRST_SUPERUSER)),
             password=settings.FIRST_SUPERUSER_PASSWORD,
             is_superuser=True,
         )

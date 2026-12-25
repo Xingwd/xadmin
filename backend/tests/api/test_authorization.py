@@ -4,7 +4,7 @@ from sqlmodel import Session, select
 from app.core.config import settings
 from app.crud import role as role_crud
 from app.models import Permission, RoleStatus
-from tests.utils.user import authentication_token_from_username, create_random_user
+from tests.utils.user import authentication_token_from_username
 from tests.utils.utils import random_lower_string
 
 
@@ -133,17 +133,27 @@ def test_user_without_permission_gets_403(
     assert r.json()["detail"] == "Not enough permissions"
 
 
-def test_requires_both_permissions_when_multiple_requested(db: Session) -> None:
-    from app.api.deps import require_permission
+def test_requires_both_permissions_when_multiple_requested(
+    client: TestClient, db: Session
+) -> None:
     from app.core.authorization import has_all_permissions
+    from app.crud import user as user_crud
 
-    user = create_random_user(db)
+    username = random_lower_string()[:20]
+    authentication_token_from_username(
+        client=client,
+        username=username,
+        permission_codes=["system:role:read"],
+        db=db,
+    )
+    user = user_crud.get_user_by_username(session=db, username=username)
+    assert user is not None
+    assert has_all_permissions(session=db, user=user, codes=["system:role:read"])
     assert not has_all_permissions(
         session=db,
         user=user,
         codes=["system:role:read", "system:role:update"],
     )
-    assert callable(require_permission("system:role:read"))
 
 
 def test_unknown_role_is_not_granted_permissions(db: Session) -> None:

@@ -126,13 +126,9 @@ export const useAuthStore = defineStore('auth', () => {
     return unwrap(UsersService.deleteUserMe(), 'Failed to delete account')
   }
 
-  async function ensureUser() {
-    if (!token.value) {
-      return null
-    }
-    if (user.value) {
-      return user.value
-    }
+  let pendingUser: Promise<UserMePublic | null> | null = null
+
+  async function loadUser(): Promise<UserMePublic | null> {
     let result = await UsersService.readUserMe()
     // 刷新/导航可能中止在途请求（response 为空），重试后再决定是否跳登录
     for (let attempt = 0; attempt < 2 && !result.response; attempt += 1) {
@@ -149,6 +145,20 @@ export const useAuthStore = defineStore('auth', () => {
       clearSession()
     }
     return null
+  }
+
+  async function ensureUser() {
+    if (!token.value) {
+      return null
+    }
+    // 权限每次从服务端解析：撤权/禁用角色后下一次导航即生效，无需重新登录。
+    // 并发调用（中间件与布局同时触发）复用同一个在途请求。
+    if (!pendingUser) {
+      pendingUser = loadUser().finally(() => {
+        pendingUser = null
+      })
+    }
+    return pendingUser
   }
 
   function logout() {

@@ -64,7 +64,7 @@
       "identifierRequired": "请输入用户名或邮箱"
     },
     "errors": {
-      "invalidCredentials": "邮箱或密码错误",
+      "invalidCredentials": "用户名/邮箱或密码错误",
       "inactiveUser": "账号已被禁用",
       "invalidToken": "重置令牌无效或已过期",
       "emailExists": "该邮箱已被注册",

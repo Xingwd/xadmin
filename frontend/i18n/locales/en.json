@@ -64,7 +64,7 @@
       "identifierRequired": "Username or email is required"
     },
     "errors": {
-      "invalidCredentials": "Incorrect email or password",
+      "invalidCredentials": "Incorrect username/email or password",
       "inactiveUser": "Inactive user",
       "invalidToken": "Invalid token",
       "emailExists": "The user with this email already exists in the system",

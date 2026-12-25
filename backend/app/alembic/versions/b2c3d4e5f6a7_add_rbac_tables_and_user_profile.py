@@ -104,6 +104,18 @@ def upgrade():
     op.add_column('user', sa.Column('mobile', sqlmodel.sql.sqltypes.AutoString(length=30), nullable=True))
     op.add_column('user', sa.Column('motto', sqlmodel.sql.sqltypes.AutoString(length=255), nullable=True))
     op.execute('UPDATE "user" SET username = LEFT(email, 50) WHERE username IS NULL')
+    # 长邮箱截断后可能重名；冲突行改用带 id 后缀的唯一值，保证唯一索引可建立
+    op.execute(
+        """
+        UPDATE "user" SET username = LEFT(email, 30) || '_' || LEFT(id::text, 8)
+        WHERE id IN (
+            SELECT id FROM (
+                SELECT id, ROW_NUMBER() OVER (PARTITION BY LEFT(email, 50) ORDER BY id) AS rn
+                FROM "user"
+            ) dup WHERE rn > 1
+        )
+        """
+    )
     op.alter_column('user', 'username', existing_type=sqlmodel.sql.sqltypes.AutoString(length=50), nullable=False)
     op.create_index(op.f('ix_user_username'), 'user', ['username'], unique=True)
 

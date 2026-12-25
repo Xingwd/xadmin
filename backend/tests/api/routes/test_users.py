@@ -636,3 +636,55 @@ def test_replace_user_roles(
     assert r.status_code == 200
     db.refresh(user)
     assert user.roles == []
+
+
+def test_non_superuser_cannot_create_superuser(client: TestClient, db: Session) -> None:
+    headers = authentication_token_from_username(
+        client=client,
+        username=random_lower_string()[:20],
+        permission_codes=["system:user:create", "system:user:update"],
+        db=db,
+    )
+    r = client.post(
+        f"{settings.API_V1_STR}/users/",
+        headers=headers,
+        json={
+            "email": random_email(),
+            "password": random_lower_string(),
+            "is_superuser": True,
+        },
+    )
+    assert r.status_code == 403
+    assert r.json()["detail"] == "Only superusers can create superusers"
+
+
+def test_non_superuser_cannot_grant_superuser_flag(
+    client: TestClient, db: Session
+) -> None:
+    headers = authentication_token_from_username(
+        client=client,
+        username=random_lower_string()[:20],
+        permission_codes=["system:user:update"],
+        db=db,
+    )
+    target = create_random_user(db)
+    r = client.patch(
+        f"{settings.API_V1_STR}/users/{target.id}",
+        headers=headers,
+        json={"is_superuser": True},
+    )
+    assert r.status_code == 403
+    assert r.json()["detail"] == "Only superusers can change the superuser flag"
+
+
+def test_superuser_can_grant_superuser_flag(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    target = create_random_user(db)
+    r = client.patch(
+        f"{settings.API_V1_STR}/users/{target.id}",
+        headers=superuser_token_headers,
+        json={"is_superuser": True},
+    )
+    assert r.status_code == 200
+    assert r.json()["is_superuser"] is True
