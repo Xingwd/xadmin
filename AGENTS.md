@@ -128,20 +128,14 @@ user workflows and run `bun run test` before submitting UI changes. Locally the 
 backend (`bun run dev:backend`) and Mailpit (`bun run dev:db`); `bun run test` starts the Nuxt dev
 server itself. Before submitting, also run the suite against the production build the way CI does:
 `bun run build`, then `PLAYWRIGHT_BASE_URL=http://localhost:8000 bun run test` against the served
-app. Specs that create users import `test` from `tests/fixtures.ts` and push the email into
-`createdUsers`, which deletes those rows on teardown. Mailpit-delivered emails (the new-account
-email sent when an admin creates a user, and password recovery) are asserted in
-`tests/emails.spec.ts` and `tests/reset-password.spec.ts`. Public signup (`POST /users/signup`)
-sends no email, matching the upstream template; the test-email endpoint is covered by backend
-pytest.
-
-## Phase One Acceptance
-
-Phase one (parity with `full-stack-fastapi-template` on `rebuild/fastapi-nuxt`) is closed and
-recorded in issue #96; phase two tickets start from this baseline. The accepted baseline covers
-empty-database Compose startup, Mailpit email delivery (new-account, password recovery, test email),
-backend pytest/lint/coverage gate, frontend lint/typecheck/build/e2e, and the documentation set
-(`AGENTS.md`, `GLOSSARY.md`, ADR-0002 plus the ADR-0001 erratum).
+app. To serve the build locally, run `cd backend && uv run uvicorn app.main:app --port 8000` (leave
+`FASTAPI_ENV` as configured in `.env`; settings only accepts `development` or unset, and
+`app.frontend()` serves `backend/app/frontend` either way). Specs that create users import `test`
+from `tests/fixtures.ts` and push the email into `createdUsers`, which deletes those rows on
+teardown. Mailpit-delivered emails (the new-account email sent when an admin creates a user, and
+password recovery) are asserted in `tests/emails.spec.ts` and `tests/reset-password.spec.ts`.
+Public signup (`POST /users/signup`) sends no email, matching the upstream template; the test-email
+endpoint is covered by backend pytest.
 
 ## Commit & Pull Request Guidelines
 
@@ -171,7 +165,11 @@ client code.
   `uv run prek install -f`, hooks run automatically on `git commit`.
 - Git worktrees do not check out ignored `node_modules`; run `scripts/setup-worktree.sh`.
 - In i18n locale files, escape `@` in message text as `{'@'}` (e.g. `user{'@'}example.com`);
-  vue-i18n treats a bare `@` as linked-message syntax and fails compilation.
+  vue-i18n treats a bare `@` as linked-message syntax and fails compilation. Escape `<` and `>` as
+  `{'<'}...{'>'}` too: `i18n.compilation.strictMessage` is `true`, so a bare `<tag>` fails the build.
+- Nuxt UI `USelect` items cannot use `""` as a value (reka-ui reserves it for clearing; opening the
+  menu crashes with `Cannot set properties of null (setting '__vnode')`). Use a sentinel like
+  `__ungrouped__` and map it to `null` on submit.
 - The frontend stays on the default locale (`zh-cn`) rather than following the browser: `i18n`
   sets `detectBrowserLanguage: false`. Keep it off so a user with an English browser still opens
   the Chinese UI.

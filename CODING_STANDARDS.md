@@ -14,6 +14,8 @@ Nuxt typecheck, and CI.
 - Assertions must derive expected values from an independent source (a literal, the registry), not
   by recomputing them the way the code under test does; a test name must describe the behavior it
   actually exercises.
+- Paginated tables: search for the target row before asserting on it; do not assume a seeded row
+  appears on page 1 under the default sort.
 
 ## Frontend
 
