@@ -5,6 +5,8 @@ Nuxt typecheck, and CI.
 
 ## Tests
 
+- Frontend Playwright specs drive the UI through `page`; pure API assertions belong in backend
+  pytest.
 - Frontend Playwright specs cover user workflows; clean up rows they create when those rows would
   affect other suites, or restore the seeded baseline. Backend pytest restores the seed on teardown.
 

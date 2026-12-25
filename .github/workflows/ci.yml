@@ -43,7 +43,7 @@ jobs:
         run: uv run python app/initial_data.py
       - run: uv run coverage run -m pytest tests/ -q
         working-directory: backend
-      - run: uv run coverage report --precision=2 --fail-under=93.51
+      - run: uv run coverage report
         working-directory: backend
 
   frontend:

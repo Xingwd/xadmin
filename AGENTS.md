@@ -107,17 +107,8 @@ TypeScript is pinned to 6.0.3 because `vue-tsc` is not yet compatible with TypeS
 
 ## Dependency Versions
 
-Core framework versions were verified as the latest stable releases on 2026-12-25:
-
-- Backend: FastAPI 0.168.4, SQLModel 0.0.51, Pydantic 2.14.4, pydantic-settings 2.16.4,
-  Alembic 1.20.1, psycopg 3.3.11, pytest 9.2.0, mypy 2.5.0, ty 1.5.0, Ruff 0.17.8.
-- Frontend: Nuxt 4.7.1, `@nuxt/ui` 4.13.3, Vue 3.5.48, Pinia 4.1.1, `@pinia/nuxt` 1.0.4,
-  `@nuxtjs/i18n` 10.8.0, Tailwind CSS 4.3.5, Zod 4.6.7, `@iconify-json/lucide` 1.2.169,
-  `@hey-api/openapi-ts` 0.99.0, `@playwright/test` 1.66.1, TypeScript 6.0.3 (pinned; 7.1.2 is
-  latest but incompatible with `vue-tsc`), `vue-tsc` 3.4.4, ESLint 10.17.0.
-- Runtime/images: Python 3.14, Node 26.15.1 LTS (local toolchain; images use bun/Playwright),
-  bun 1.5.0, uv 0.14.0, PostgreSQL 18, Mailpit (unpinned `latest`), Traefik v3.7, Playwright image
-  v1.66.1-noble.
+Core framework versions were verified as the latest stable releases on 2026-12-25; see
+[`docs/dependency-versions.md`](./docs/dependency-versions.md) for the full list.
 
 Review-time judgement rules live in `CODING_STANDARDS.md`.
 
@@ -125,10 +116,10 @@ Review-time judgement rules live in `CODING_STANDARDS.md`.
 
 Backend tests use pytest and coverage. Place tests under `backend/tests/<area>/test_*.py`,
 matching the module being exercised. Update API route, CRUD, and model tests when backend behavior
-changes. Locally run `cd backend && uv run pytest tests -q` against the `db` service (with
-`FASTAPI_ENV=development` when no frontend build is present); teardown restores the seeded baseline.
-CI enforces the coverage gate with `uv run coverage report --precision=2 --fail-under=93.51` (the
-measured phase-one value).
+changes. Locally start the database first (`docker compose up -d --wait db`) and run
+`cd backend && uv run pytest tests -q` against it (with `FASTAPI_ENV=development` when no frontend
+build is present); teardown restores the seeded baseline. The coverage gate (`fail_under = 93.51`,
+`precision = 2`) lives in `backend/pyproject.toml`; CI runs plain `uv run coverage report`.
 
 Frontend end-to-end tests use Playwright from `frontend/playwright.config.ts`. Keep specs focused on
 user workflows and run `bun run test` before submitting UI changes. Locally the e2e run needs the
@@ -144,16 +135,11 @@ pytest.
 
 ## Phase One Acceptance
 
-Phase one (parity with `full-stack-fastapi-template` on `rebuild/fastapi-nuxt`) is closed when:
-
-- Empty-database `docker compose up` + `prestart.sh` (migrations + `initial_data.py`) yields a
-  healthy stack with a working superuser login and the Nuxt SPA served by FastAPI.
-- Mailpit receives new-account, password-recovery, and test emails.
-- Backend pytest, coverage gate (93.51%), and lint (mypy + ty + ruff) pass.
-- Frontend typecheck, lint, build, and all Playwright e2e specs pass.
-- `AGENTS.md`, `GLOSSARY.md`, and `docs/adr/` (ADR-0002 plus the ADR-0001 erratum) are updated.
-
-Phase two tickets start only after this phase-one checklist is complete.
+Phase one (parity with `full-stack-fastapi-template` on `rebuild/fastapi-nuxt`) is closed and
+recorded in issue #96; phase two tickets start from this baseline. The accepted baseline covers
+empty-database Compose startup, Mailpit email delivery (new-account, password recovery, test email),
+backend pytest/lint/coverage gate, frontend lint/typecheck/build/e2e, and the documentation set
+(`AGENTS.md`, `GLOSSARY.md`, ADR-0002 plus the ADR-0001 erratum).
 
 ## Commit & Pull Request Guidelines
 
@@ -171,6 +157,10 @@ client code.
   has `FASTAPI_ENV=development`; `backend/tests/conftest.py` sets that for pytest.
 - Backend pytest inside the Compose stack: `docker compose exec backend bash scripts/tests-start.sh`
   (tests are mounted read-only by `compose.override.yml`, not baked into the image).
+- `docker compose build` can take several minutes on a cold cache (`bun install` alone is ~2 min,
+  then `uv sync` downloads). Run it with `--progress=plain` into a log file and in the background,
+  and build just the `backend` service first when verifying the stack; a silent terminal is
+  usually a slow network, not a deadlock.
 - The Nuxt dev server runs on port 3000 and proxies `/api` to `http://localhost:8000`.
 - `sentry-sdk` 3.x removed `enable_tracing`; tracing is configured with `traces_sample_rate`.
 - The template's React Email workspace was removed; edit `backend/app/email-templates/*.html`

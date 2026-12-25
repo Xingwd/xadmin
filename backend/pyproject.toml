@@ -71,6 +71,8 @@ dynamic_context = "test_function"
 [tool.coverage.report]
 show_missing = true
 sort = "-Cover"
+precision = 2
+fail_under = 93.51
 
 [tool.coverage.html]
 show_contexts = true
