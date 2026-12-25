@@ -9,12 +9,19 @@ Nuxt typecheck, and CI.
   pytest.
 - Frontend Playwright specs cover user workflows; clean up rows they create when those rows would
   affect other suites, or restore the seeded baseline. Backend pytest restores the seed on teardown.
+- Playwright locators must resolve to exactly one element: prefer `exact: true` or a `data-testid`
+  over substring matches that also hit a heading, toast, or sibling label.
+- Assertions must derive expected values from an independent source (a literal, the registry), not
+  by recomputing them the way the code under test does; a test name must describe the behavior it
+  actually exercises.
 
 ## Frontend
 
 - Use Nuxt UI native components and semantic tokens; do not build custom table/form frameworks.
 - Use exact permission codes for button and menu gating; never derive permission semantics from
   route names or menu labels.
+- Keep frontend permission codes in one shared constants module aligned with the backend
+  `PermissionCode` registry; do not scatter raw code strings across pages and components.
 - Do not hand-edit `frontend/app/client`; regenerate it from the OpenAPI schema.
 
 ## Documentation

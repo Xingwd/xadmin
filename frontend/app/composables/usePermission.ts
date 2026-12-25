@@ -1,3 +1,5 @@
+import { hasPermissionCode } from '~/utils/permissions'
+
 /**
  * Single entry point for permission-based UI gating.
  *
@@ -11,8 +13,7 @@ export function usePermission() {
   const permissions = computed(() => auth.user?.permissions ?? [])
 
   function hasPermission(code: string): boolean {
-    const granted = permissions.value
-    return granted.includes('*') || granted.includes(code)
+    return hasPermissionCode(permissions.value, code)
   }
 
   function hasAnyPermission(codes: string[]): boolean {

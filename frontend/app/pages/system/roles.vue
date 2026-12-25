@@ -2,15 +2,16 @@
 import type { TableColumn } from '@nuxt/ui'
 import { UBadge, UButton, UCheckbox, USwitch } from '#components'
 import { RolesService, type RolePublic } from '~/client'
+import { PERMISSIONS } from '~/utils/permissions'
 
 definePageMeta({ layout: 'default' })
 
 const { t } = useI18n()
 const { hasPermission } = usePermission()
 
-const canCreate = computed(() => hasPermission('system:role:create'))
-const canUpdate = computed(() => hasPermission('system:role:update'))
-const canDelete = computed(() => hasPermission('system:role:delete'))
+const canCreate = computed(() => hasPermission(PERMISSIONS.SYSTEM_ROLE_CREATE))
+const canUpdate = computed(() => hasPermission(PERMISSIONS.SYSTEM_ROLE_UPDATE))
+const canDelete = computed(() => hasPermission(PERMISSIONS.SYSTEM_ROLE_DELETE))
 
 const page = ref(1)
 const limit = ref(10)

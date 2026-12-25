@@ -1,9 +1,12 @@
+import { hasPermissionCode, PERMISSIONS } from '~/utils/permissions'
+
 const PUBLIC_PATHS = new Set(['/login', '/signup', '/recover-password'])
 const RESET_PASSWORD_PATH = '/reset-password'
+
 // 路由级权限门槛使用精确权限码；页面内按钮仍由 usePermission() 控制
 const ROUTE_PERMISSIONS: Record<string, string> = {
-  '/admin': 'system:user:read',
-  '/system/roles': 'system:role:read',
+  '/admin': PERMISSIONS.SYSTEM_USER_READ,
+  '/system/roles': PERMISSIONS.SYSTEM_ROLE_READ,
 }
 
 function normalizePath(path: string): string {
@@ -44,12 +47,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   }
 
   const requiredPermission = ROUTE_PERMISSIONS[path]
-  if (requiredPermission) {
-    const permissions = user.permissions ?? []
-    const allowed =
-      permissions.includes('*') || permissions.includes(requiredPermission)
-    if (!allowed) {
-      return navigateTo('/')
-    }
+  if (requiredPermission && !hasPermissionCode(user.permissions, requiredPermission)) {
+    return navigateTo('/')
   }
 })

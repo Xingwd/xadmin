@@ -4,8 +4,10 @@
 
 XAdmin is a full-stack admin app built on a forked `full-stack-fastapi-template` baseline
 (see `UPSTREAM.md`). Backend code lives in `backend/app`: FastAPI routes in `api/routes`,
-SQLModel models in `models.py`, CRUD helpers in `crud.py`, configuration in `core`, and
-Alembic migrations in `alembic`. Backend tests mirror these areas under `backend/tests`.
+SQLModel models in the `models/` package (one module per entity, re-exported from
+`models/__init__.py`), CRUD helpers in the `crud/` package (one module per entity),
+configuration in `core`, and Alembic migrations in `alembic`. Backend tests mirror these areas
+under `backend/tests`.
 
 Frontend code lives in `frontend/app`: pages under `pages`, the root shell in `app.vue`,
 generated API client files in `client`, and styles in `assets/css`. Nuxt configuration is in
@@ -178,6 +180,13 @@ client code.
 - Nuxt DevTools stays off by default (`devtools.enabled` reads `NUXT_DEVTOOLS === 'true'`); without
   that flag Nuxt's onboarding dialog intercepts clicks in dev, breaking Playwright. Run
   `NUXT_DEVTOOLS=true bun run dev` when you actually need the panel.
+- `User.model_validate(dict)` fails when the table model has an `items` relationship
+  (`TypeError: Incompatible collection type: builtin_function_or_method is not list-like`):
+  SQLModel's update wrapper reads `dict.items` as the relationship. Construct the table model
+  with `User(**data)` in CRUD helpers instead of `model_validate(dict)`.
+- Playwright locators must resolve uniquely: substring matches like `heading { name: '条目' }`
+  also match "还没有任何条目" and `getByText('...')` can hit both a toast and its title. Use
+  `exact: true` or a `data-testid` so parallel runs don't flake (CI's `retries: 2` can hide it).
 
 ## Security & Configuration Tips
 

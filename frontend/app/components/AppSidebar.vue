@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { PERMISSIONS } from '~/utils/permissions'
+
 type NavItem = {
   label: string
   icon: string
@@ -14,7 +16,7 @@ const navItems = computed<NavItem[]>(() => {
     { label: t('shell.nav.dashboard'), icon: 'i-lucide-house', to: '/', exact: true },
     { label: t('shell.nav.items'), icon: 'i-lucide-briefcase', to: '/items', exact: true },
   ]
-  if (hasPermission('system:role:read')) {
+  if (hasPermission(PERMISSIONS.SYSTEM_ROLE_READ)) {
     items.push({
       label: t('shell.nav.roles'),
       icon: 'i-lucide-shield',
@@ -22,7 +24,7 @@ const navItems = computed<NavItem[]>(() => {
       exact: true,
     })
   }
-  if (hasPermission('system:user:read')) {
+  if (hasPermission(PERMISSIONS.SYSTEM_USER_READ)) {
     items.push({
       label: t('shell.nav.admin'),
       icon: 'i-lucide-users',
