@@ -1,6 +1,6 @@
 # XAdmin
 
-后台管理应用。后端 FastAPI + SQLModel，前端 Vue 3。本词汇表定义访问控制领域的语言。
+后台管理应用。后端 FastAPI + SQLModel，前端 Nuxt 4 + Nuxt UI。本词汇表定义访问控制、导航、身份与基座领域的语言。
 
 ## Language
 
@@ -41,14 +41,22 @@ _Avoid_: 绑定、关联、分配记录
 _Avoid_: 规则（Rule）、路由权限、节点
 
 **Menu Item Type**:
-Menu 的呈现方式之一：`tab`（注册为前端路由并渲染组件）、`iframe`（内嵌页面）、`link`（站外链接）。后两者没有对应的后端接口。
+Menu 的呈现方式之一：`tab`（渲染前端页面组件）、`iframe`（内嵌页面）、`link`（站外链接）。后两者没有对应的后端接口。
 _Avoid_: 菜单类型、跳转类型
 
 **Menu Visibility Permission**:
 Menu 上的可空引用，指向一个 Permission。有值时要求访问者持有该权限才可见；为空时对全部已登录用户可见。iframe 与 link 菜单通常依赖 UI-only Permission。
 _Avoid_: 菜单权限、可见角色
 
+**逻辑组件名**（Logical Component Name）:
+Menu 的 `component` 字段值，标识 `tab` 菜单要渲染的前端页面组件；约定等于菜单 `code`（省略时由服务端自动填入）。后端只保存字符串，前端通过静态组件映射表解析为页面组件。
+_Avoid_: 页面路径、组件路径、前端路径
+
 ### 身份
+
+**User**:
+账号主体。阶段一以 email 唯一标识；阶段二新增 `username`（唯一）作为额外登录标识。用户通过加入 Role 获得 Permission。
+_Avoid_: 账号名
 
 **Superuser**:
 绕过全部 Permission 校验的内置标记，由 `User.is_superuser` 表示。绕过行为只允许发生在唯一的鉴权入口中。
@@ -58,9 +66,17 @@ _Avoid_: 管理员、root、超管角色
 仅要求有效令牌、不要求任何 Permission 的请求。自助接口（本人资料、本人菜单、本人首页数据、本人日志）属于此类。
 _Avoid_: 匿名接口、公开接口
 
+### 基座
+
+**上游基线**（Upstream Baseline）:
+复制为新基座时 pin 的上游 `full-stack-fastapi-template` commit，记录在 `UPSTREAM.md`。之后有意分叉，不长期跟踪上游。
+_Avoid_: 上游版本、模板版本
+
 ## Relationships
 
 - 一个 User 加入多个 Role；一个 Role 持有多个 Grant。
 - 一个 Grant 指向一个 Permission；Permission 不直接指向 User。
+- 一个 User 以 email 唯一标识。
 - 一个 Menu 至多引用一个 Permission 作为可见性门槛。
+- 一个 `tab` Menu 的逻辑组件名缺省等于其 `code`，由前端静态组件映射表解析为页面组件。
 - System Permission 由代码注册表同步；UI-only Permission 由后台创建。两者都存在 Permission Catalog 中。

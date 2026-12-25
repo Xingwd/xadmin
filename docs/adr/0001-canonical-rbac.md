@@ -18,6 +18,8 @@
 
 - 权限变更立即生效，无需重新登录；token 不再随权限数量膨胀。
 - 菜单可见性与接口授权解耦；iframe / 站外链接菜单通过 UI-only 权限控制可见性。
-- 前端 `v-auth` 的 `index/add/edit/del` 后缀约定被 `v-permission` 精确码匹配取代；动态路由只注册服务端返回的菜单。
+- 前端 `v-auth` 的 `index/add/edit/del` 后缀约定被 `v-permission` 精确码匹配取代；动态路由只注册服务端返回的菜单。[^erratum]
 - 旧 `rule`、`rolerulelink`、`ApiPermissions`、`oauth2_scopes` 及相关 CRUD/路由全部删除；初始 Alembic 迁移 squash 为最终模型，部署时必须删库重建。
 - 新增 `system:permission:*` 权限用于维护 UI-only 权限；系统权限只能由代码注册表同步。
+
+[^erratum]: 勘误：见 ADR-0002——`v-permission` 从未被使用，此描述与旧代码不符；且换基座后旧 RBAC 实现已整体移除。canonical RBAC 的其余结论保留为阶段二目标，新前端门控唯一入口为阶段二引入的 `usePermission()`。

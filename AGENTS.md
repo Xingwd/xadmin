@@ -105,6 +105,20 @@ ESLint. Prefer PascalCase for Vue components, camelCase for TypeScript symbols, 
 names that match the feature area. Do not hand-edit `frontend/app/client`; regenerate it.
 TypeScript is pinned to 6.0.3 because `vue-tsc` is not yet compatible with TypeScript 7.
 
+## Dependency Versions
+
+Core framework versions were verified as the latest stable releases on 2026-12-25:
+
+- Backend: FastAPI 0.168.4, SQLModel 0.0.51, Pydantic 2.14.4, pydantic-settings 2.16.4,
+  Alembic 1.20.1, psycopg 3.3.11, pytest 9.2.0, mypy 2.5.0, ty 1.5.0, Ruff 0.17.8.
+- Frontend: Nuxt 4.7.1, `@nuxt/ui` 4.13.3, Vue 3.5.48, Pinia 4.1.1, `@pinia/nuxt` 1.0.4,
+  `@nuxtjs/i18n` 10.8.0, Tailwind CSS 4.3.5, Zod 4.6.7, `@iconify-json/lucide` 1.2.169,
+  `@hey-api/openapi-ts` 0.99.0, `@playwright/test` 1.66.1, TypeScript 6.0.3 (pinned; 7.1.2 is
+  latest but incompatible with `vue-tsc`), `vue-tsc` 3.4.4, ESLint 10.17.0.
+- Runtime/images: Python 3.14, Node 26.15.1 LTS (local toolchain; images use bun/Playwright),
+  bun 1.5.0, uv 0.14.0, PostgreSQL 18, Mailpit (unpinned `latest`), Traefik v3.7, Playwright image
+  v1.66.1-noble.
+
 Review-time judgement rules live in `CODING_STANDARDS.md`.
 
 ## Testing Guidelines
@@ -113,6 +127,8 @@ Backend tests use pytest and coverage. Place tests under `backend/tests/<area>/t
 matching the module being exercised. Update API route, CRUD, and model tests when backend behavior
 changes. Locally run `cd backend && uv run pytest tests -q` against the `db` service (with
 `FASTAPI_ENV=development` when no frontend build is present); teardown restores the seeded baseline.
+CI enforces the coverage gate with `uv run coverage report --precision=2 --fail-under=93.51` (the
+measured phase-one value).
 
 Frontend end-to-end tests use Playwright from `frontend/playwright.config.ts`. Keep specs focused on
 user workflows and run `bun run test` before submitting UI changes. Locally the e2e run needs the
@@ -120,7 +136,24 @@ backend (`bun run dev:backend`) and Mailpit (`bun run dev:db`); `bun run test` s
 server itself. Before submitting, also run the suite against the production build the way CI does:
 `bun run build`, then `PLAYWRIGHT_BASE_URL=http://localhost:8000 bun run test` against the served
 app. Specs that create users import `test` from `tests/fixtures.ts` and push the email into
-`createdUsers`, which deletes those rows on teardown.
+`createdUsers`, which deletes those rows on teardown. Mailpit-delivered emails (the new-account
+email sent when an admin creates a user, and password recovery) are asserted in
+`tests/emails.spec.ts` and `tests/reset-password.spec.ts`. Public signup (`POST /users/signup`)
+sends no email, matching the upstream template; the test-email endpoint is covered by backend
+pytest.
+
+## Phase One Acceptance
+
+Phase one (parity with `full-stack-fastapi-template` on `rebuild/fastapi-nuxt`) is closed when:
+
+- Empty-database `docker compose up` + `prestart.sh` (migrations + `initial_data.py`) yields a
+  healthy stack with a working superuser login and the Nuxt SPA served by FastAPI.
+- Mailpit receives new-account, password-recovery, and test emails.
+- Backend pytest, coverage gate (93.51%), and lint (mypy + ty + ruff) pass.
+- Frontend typecheck, lint, build, and all Playwright e2e specs pass.
+- `AGENTS.md`, `GLOSSARY.md`, and `docs/adr/` (ADR-0002 plus the ADR-0001 erratum) are updated.
+
+Phase two tickets start only after this phase-one checklist is complete.
 
 ## Commit & Pull Request Guidelines
 

@@ -43,7 +43,7 @@ jobs:
         run: uv run python app/initial_data.py
       - run: uv run coverage run -m pytest tests/ -q
         working-directory: backend
-      - run: uv run coverage report --fail-under=90
+      - run: uv run coverage report --precision=2 --fail-under=93.51
         working-directory: backend
 
   frontend:
@@ -129,10 +129,28 @@ jobs:
       - run: docker compose build
       - run: docker compose down -v --remove-orphans
       - run: docker compose run --rm backend bash scripts/prestart.sh
-      - run: docker compose up -d --wait backend
+      - run: docker compose up -d --wait backend mailpit
       - name: Check health endpoint
         run: curl -fsS http://localhost:8000/api/v1/utils/health-check/
       - name: Check served frontend
         run: |
           curl -fsS -H "Accept: text/html" http://localhost:8000/ | grep -q "__nuxt"
+      - name: Check superuser can log in and send mail to Mailpit
+        run: |
+          set -a; . ./.env; set +a
+          token=$(curl -fsS -X POST http://localhost:8000/api/v1/login/access-token \
+            --data-urlencode "username=${FIRST_SUPERUSER}" \
+            --data-urlencode "password=${FIRST_SUPERUSER_PASSWORD}" | python3 -c 'import sys,json; print(json.load(sys.stdin)["access_token"])')
+          test -n "$token"
+          to="compose-check@example.com"
+          curl -fsS -X POST "http://localhost:8000/api/v1/utils/test-email/?email_to=${to}" \
+            -H "Authorization: Bearer ${token}" >/dev/null
+          for i in $(seq 1 30); do
+            if curl -fsS "http://localhost:8025/api/v1/search?query=to:${to}" | grep -q '"messages":\[{'; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Mailpit did not receive the test email"
+          exit 1
       - run: docker compose down -v --remove-orphans

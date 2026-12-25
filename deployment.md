@@ -1,6 +1,8 @@
 # FastAPI Project - Deployment
 
-Deploy the project to [FastAPI Cloud](https://fastapicloud.com) with the included GitHub Actions workflow.
+Deploy the project to [FastAPI Cloud](https://fastapicloud.com). The template's automatic GitHub
+Actions deploy workflow was removed on the `rebuild/fastapi-nuxt` branch; run the preparation and
+deploy steps manually or wire your own workflow to them.
 
 ## Create the FastAPI Cloud Application
 
@@ -44,6 +46,9 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"
 
 ## Configure Continuous Deployment
 
+The automatic GitHub Actions deploy workflow was removed on `rebuild/fastapi-nuxt`. The steps below
+describe how to set up a deploy token and what a deployment must do if you wire your own workflow.
+
 Log in to FastAPI Cloud and configure the [deploy token](https://fastapicloud.com/docs/advanced-features/deploy-tokens/) and application ID as GitHub repository secrets:
 
 ```bash
@@ -53,7 +58,7 @@ uv run fastapi cloud setup-ci --secrets-only --app-id <your-app-id>
 
 If the GitHub CLI is installed and authenticated, the command configures `FASTAPI_CLOUD_TOKEN` and `FASTAPI_CLOUD_APP_ID` automatically. Otherwise, it prints the values so you can add them in your repository under **Settings** > **Secrets and variables** > **Actions**.
 
-The deployment setup runs database migrations and creates the first superuser before deploying. In the repository's **Settings** > **Secrets and variables** > **Actions** page, add these repository variables:
+Your deployment workflow must run database migrations and create the first superuser before deploying. In the repository's **Settings** > **Secrets and variables** > **Actions** page, add these repository variables:
 
 * `PROJECT_NAME`
 * `FIRST_SUPERUSER`
@@ -66,7 +71,7 @@ Add these repository secrets:
 
 Use the same values configured in FastAPI Cloud. For `DATABASE_URL`, use the connection URL from your database provider. The database must be reachable from GitHub-hosted runners so the preparation step can connect to it.
 
-A deployment performs these steps:
+A deployment must perform these steps:
 
 1. Installs and builds the frontend into `backend/app/frontend` (`bun install && bun run build`).
 2. Runs `backend/scripts/prestart.sh` to apply database migrations and create the first superuser.
