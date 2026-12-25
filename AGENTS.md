@@ -152,6 +152,9 @@ client code.
   the Chinese UI.
 - `bun run typecheck` prints a `vue-router/volar/sfc-route-blocks` module-not-found stack to stderr
   from vue-tsc; ignore the noise and check the exit code.
+- Nuxt DevTools stays off by default (`devtools.enabled` reads `NUXT_DEVTOOLS === 'true'`); without
+  that flag Nuxt's onboarding dialog intercepts clicks in dev, breaking Playwright. Run
+  `NUXT_DEVTOOLS=true bun run dev` when you actually need the panel.
 
 ## Security & Configuration Tips
 

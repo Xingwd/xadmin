@@ -5,7 +5,7 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
-  devtools: { enabled: false },
+  devtools: { enabled: process.env.NUXT_DEVTOOLS === 'true' },
 
   colorMode: {
     classSuffix: '',
