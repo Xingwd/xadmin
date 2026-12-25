@@ -7,6 +7,7 @@ const RESET_PASSWORD_PATH = '/reset-password'
 const ROUTE_PERMISSIONS: Record<string, string> = {
   '/admin': PERMISSIONS.SYSTEM_USER_READ,
   '/system/roles': PERMISSIONS.SYSTEM_ROLE_READ,
+  '/system/permissions': PERMISSIONS.SYSTEM_PERMISSION_READ,
 }
 
 function normalizePath(path: string): string {

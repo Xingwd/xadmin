@@ -24,6 +24,14 @@ const navItems = computed<NavItem[]>(() => {
       exact: true,
     })
   }
+  if (hasPermission(PERMISSIONS.SYSTEM_PERMISSION_READ)) {
+    items.push({
+      label: t('shell.nav.permissions'),
+      icon: 'i-lucide-lock',
+      to: '/system/permissions',
+      exact: true,
+    })
+  }
   if (hasPermission(PERMISSIONS.SYSTEM_USER_READ)) {
     items.push({
       label: t('shell.nav.admin'),

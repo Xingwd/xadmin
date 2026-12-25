@@ -140,3 +140,45 @@ def test_me_menus_show_parent_chain_for_visible_child(
     r = client.get(f"{settings.API_V1_STR}/users/me", headers=headers)
     root = next(item for item in r.json()["menus"] if item["code"] == parent.code)
     assert _menu_codes(root["children"]) == [child.code]
+
+
+def test_read_menu_options(
+    client: TestClient, superuser_token_headers: dict[str, str], db: Session
+) -> None:
+    menu = menu_crud.create_menu(
+        session=db,
+        menu_in=MenuCreate(code=random_lower_string(), title="Options Menu"),
+    )
+    r = client.get(
+        f"{settings.API_V1_STR}/menus/options", headers=superuser_token_headers
+    )
+    assert r.status_code == 200
+    options = r.json()
+    option = next(item for item in options if item["id"] == str(menu.id))
+    assert option["code"] == menu.code
+    assert option["title"] == "Options Menu"
+    assert option["parent_id"] is None
+
+
+def test_menu_options_accessible_to_permission_manager(
+    client: TestClient, db: Session
+) -> None:
+    """权限管理员配置菜单分组时需要菜单选项。"""
+    headers = authentication_token_from_username(
+        client=client,
+        username=random_lower_string()[:20],
+        permission_codes=["system:permission:read"],
+        db=db,
+    )
+    r = client.get(f"{settings.API_V1_STR}/menus/options", headers=headers)
+    assert r.status_code == 200
+    assert any(item["code"] == "system.users" for item in r.json())
+
+
+def test_menu_options_require_related_permission(
+    client: TestClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    r = client.get(
+        f"{settings.API_V1_STR}/menus/options", headers=normal_user_token_headers
+    )
+    assert r.status_code == 403

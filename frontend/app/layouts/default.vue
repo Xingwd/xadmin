@@ -8,6 +8,7 @@ const pageTitle = computed(() => {
     '/items': t('shell.nav.items'),
     '/admin': t('shell.nav.admin'),
     '/system/roles': t('shell.nav.roles'),
+    '/system/permissions': t('shell.nav.permissions'),
     '/settings': t('shell.user.settings'),
   }
   return titles[route.path] ?? t('app.title')

@@ -84,7 +84,8 @@
       "items": "条目",
       "admin": "管理",
       "settings": "设置",
-      "roles": "角色管理"
+      "roles": "角色管理",
+      "permissions": "权限管理"
     },
     "user": {
       "menuLabel": "用户菜单",
@@ -350,5 +351,88 @@
     },
     "search": "搜索",
     "reset": "重置"
+  },
+  "permissions": {
+    "pageDescription": "管理权限目录：系统权限由后端代码定义，UI-only 权限可在后台维护",
+    "add": "新增权限",
+    "searchPlaceholder": "搜索权限码、名称或描述",
+    "search": "搜索",
+    "reset": "重置",
+    "refresh": "刷新",
+    "loadError": "加载权限列表失败",
+    "retry": "重试",
+    "originFilter": {
+      "label": "按来源筛选",
+      "all": "全部来源",
+      "system": "系统权限",
+      "custom": "UI-only 权限"
+    },
+    "origin": {
+      "system": "系统权限",
+      "custom": "UI-only 权限"
+    },
+    "status": {
+      "active": "启用",
+      "inactive": "禁用"
+    },
+    "table": {
+      "code": "权限码",
+      "title": "名称",
+      "description": "描述",
+      "origin": "来源",
+      "menu": "所属菜单",
+      "status": "状态",
+      "ungrouped": "未分组",
+      "noDescription": "—",
+      "noPermissions": "暂无权限",
+      "noPermissionsDescription": "调整筛选条件或新增 UI-only 权限",
+      "total": "共 {count} 条"
+    },
+    "fields": {
+      "code": "权限码",
+      "codePlaceholder": "如 ui:report:view",
+      "codeHelp": "格式为 {'<'}domain{'>'}:{'<'}resource{'>'}:{'<'}action{'>'}。权限码创建后不可修改",
+      "title": "名称",
+      "description": "描述",
+      "menu": "所属菜单",
+      "menuHelp": "仅用于角色权限树的分组展示，不参与鉴权",
+      "ungrouped": "未分组"
+    },
+    "create": {
+      "title": "新增权限",
+      "description": "创建一个 UI-only 权限，用于控制菜单可见性或前端按钮。"
+    },
+    "edit": {
+      "title": "编辑权限",
+      "description": "修改权限的展示属性。权限码创建后不可修改。"
+    },
+    "delete": {
+      "title": "删除权限",
+      "description": "该权限将被永久删除，已授予角色的授权也会一并移除。确定继续吗？此操作无法撤销。",
+      "confirm": "删除"
+    },
+    "actions": {
+      "label": "操作",
+      "edit": "编辑权限",
+      "delete": "删除权限",
+      "save": "保存",
+      "cancel": "取消"
+    },
+    "messages": {
+      "created": "权限创建成功",
+      "updated": "权限更新成功",
+      "deleted": "权限删除成功"
+    },
+    "errors": {
+      "operationFailed": "操作失败，请稍后重试",
+      "deleteFailed": "删除权限失败",
+      "menuOptionsFailed": "菜单选项加载失败，保存时将保留原有所属菜单。",
+      "retry": "重试"
+    },
+    "validation": {
+      "codeRequired": "请输入权限码",
+      "codePattern": "权限码格式为 {'<'}domain{'>'}:{'<'}resource{'>'}:{'<'}action{'>'}，例如 ui:report:view",
+      "titleRequired": "请输入名称"
+    }
   }
 }

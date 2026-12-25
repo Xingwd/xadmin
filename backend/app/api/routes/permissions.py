@@ -4,6 +4,7 @@ from collections.abc import Sequence
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
+from app.api.common import check_order_field
 from app.api.deps import SessionDep, require_any_permission, require_permission
 from app.core.permissions import SYSTEM_PERMISSION_CODES, PermissionCode
 from app.crud import menu as menu_crud
@@ -18,6 +19,7 @@ from app.models.permission import (
     PermissionsPublic,
     PermissionUpdate,
 )
+from app.models.query import OrderDirection
 
 router = APIRouter()
 
@@ -89,31 +91,30 @@ def read_permission_options(session: SessionDep) -> Sequence[PermissionOption]:
 )
 def read_permissions(
     session: SessionDep,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=1000),
+    order_by: str | None = Query(None),
+    order_direction: OrderDirection = Query(OrderDirection.asc),
     origin: PermissionOrigin | None = Query(None, description="Filter by origin"),
     active_only: bool = Query(True, description="Only return active permissions"),
     quick_search: str | None = Query(None, description="Quick search"),
 ) -> PermissionsPublic:
-    """Read the permission catalog."""
-    permissions = (
-        crud.get_active_permissions(session=session)
-        if active_only
-        else crud.get_permissions(session=session)
+    """Read the permission catalog with quick search, sorting and pagination."""
+    check_order_field(Permission, order_by)
+    permissions, count = crud.get_permission_catalog(
+        session=session,
+        skip=skip,
+        limit=limit,
+        order_by=order_by or "code",
+        order_direction=order_direction,
+        quick_search=quick_search,
+        origin=origin,
+        active_only=active_only,
     )
-    if origin is not None:
-        permissions = [item for item in permissions if item.origin == origin]
-    if quick_search:
-        keyword = quick_search.lower()
-        permissions = [
-            item
-            for item in permissions
-            if keyword in item.code.lower()
-            or keyword in item.title.lower()
-            or (item.description is not None and keyword in item.description.lower())
-        ]
     titles = _menu_titles(session)
     return PermissionsPublic(
         data=[_to_public(permission, titles) for permission in permissions],
-        count=len(permissions),
+        count=count,
     )
 
 

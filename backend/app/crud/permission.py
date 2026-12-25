@@ -2,10 +2,12 @@ import uuid
 from collections.abc import Sequence
 from datetime import UTC, datetime
 
-from sqlmodel import Session, col, select, update
+from sqlmodel import Session, col, func, select, update
 
 from app.core.permissions import SYSTEM_PERMISSION_CODES, SYSTEM_PERMISSIONS
+from app.crud.common import handle_quick_search
 from app.models import Menu, Permission, PermissionOrigin
+from app.models.query import OrderDirection
 
 
 def clear_menu_grouping(*, session: Session, menu_id: uuid.UUID) -> None:
@@ -17,13 +19,6 @@ def clear_menu_grouping(*, session: Session, menu_id: uuid.UUID) -> None:
     )
 
 
-def get_permissions(*, session: Session) -> Sequence[Permission]:
-    statement = select(Permission).order_by(
-        col(Permission.origin), col(Permission.code)
-    )
-    return session.exec(statement).all()
-
-
 def get_active_permissions(*, session: Session) -> Sequence[Permission]:
     statement = (
         select(Permission)
@@ -31,6 +26,44 @@ def get_active_permissions(*, session: Session) -> Sequence[Permission]:
         .order_by(col(Permission.origin), col(Permission.code))
     )
     return session.exec(statement).all()
+
+
+def get_permission_catalog(
+    *,
+    session: Session,
+    skip: int,
+    limit: int,
+    order_by: str,
+    order_direction: OrderDirection,
+    quick_search: str | None,
+    origin: PermissionOrigin | None,
+    active_only: bool,
+) -> tuple[Sequence[Permission], int]:
+    """Return one page of the permission catalog with its total count."""
+    where_clause = list(
+        handle_quick_search(Permission, quick_search, ["code", "title", "description"])
+    )
+    if origin is not None:
+        where_clause.append(col(Permission.origin) == origin)
+    if active_only:
+        where_clause.append(col(Permission.is_active).is_(True))
+
+    total_statement = select(func.count()).select_from(Permission).where(*where_clause)
+    total = session.exec(total_statement).one()
+
+    order_column = getattr(Permission, order_by)
+    statement = (
+        select(Permission)
+        .where(*where_clause)
+        .order_by(
+            order_column.desc()
+            if order_direction == OrderDirection.desc
+            else order_column.asc()
+        )
+        .offset(skip)
+        .limit(limit)
+    )
+    return session.exec(statement).all(), total
 
 
 def get_permission_by_code(*, session: Session, code: str) -> Permission | None:

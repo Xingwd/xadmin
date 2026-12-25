@@ -84,7 +84,8 @@
       "items": "Items",
       "admin": "Admin",
       "settings": "Settings",
-      "roles": "Roles"
+      "roles": "Roles",
+      "permissions": "Permissions"
     },
     "user": {
       "menuLabel": "User menu",
@@ -350,5 +351,88 @@
     },
     "search": "Search",
     "reset": "Reset"
+  },
+  "permissions": {
+    "pageDescription": "Manage the permission catalog: system permissions are code-defined, UI-only permissions are maintained here",
+    "add": "Add Permission",
+    "searchPlaceholder": "Search permission code, title or description",
+    "search": "Search",
+    "reset": "Reset",
+    "refresh": "Refresh",
+    "loadError": "Failed to load permissions",
+    "retry": "Retry",
+    "originFilter": {
+      "label": "Filter by origin",
+      "all": "All origins",
+      "system": "System",
+      "custom": "UI-only"
+    },
+    "origin": {
+      "system": "System",
+      "custom": "UI-only"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "table": {
+      "code": "Permission Code",
+      "title": "Title",
+      "description": "Description",
+      "origin": "Origin",
+      "menu": "Menu",
+      "status": "Status",
+      "ungrouped": "Ungrouped",
+      "noDescription": "—",
+      "noPermissions": "No permissions",
+      "noPermissionsDescription": "Adjust the filters or add a UI-only permission",
+      "total": "{count} total"
+    },
+    "fields": {
+      "code": "Permission Code",
+      "codePlaceholder": "e.g. ui:report:view",
+      "codeHelp": "Format: {'<'}domain{'>'}:{'<'}resource{'>'}:{'<'}action{'>'}. The code cannot be changed after creation",
+      "title": "Title",
+      "description": "Description",
+      "menu": "Menu",
+      "menuHelp": "Only groups permissions in the role permission tree; it does not take part in authorization",
+      "ungrouped": "Ungrouped"
+    },
+    "create": {
+      "title": "Add Permission",
+      "description": "Create a UI-only permission for controlling menu visibility or frontend buttons."
+    },
+    "edit": {
+      "title": "Edit Permission",
+      "description": "Update the display attributes. The code cannot be changed after creation."
+    },
+    "delete": {
+      "title": "Delete Permission",
+      "description": "This permission will be permanently deleted and any role grants to it will be removed. Are you sure? You will not be able to undo this action.",
+      "confirm": "Delete"
+    },
+    "actions": {
+      "label": "Actions",
+      "edit": "Edit Permission",
+      "delete": "Delete Permission",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "messages": {
+      "created": "Permission created successfully",
+      "updated": "Permission updated successfully",
+      "deleted": "Permission deleted successfully"
+    },
+    "errors": {
+      "operationFailed": "Something went wrong, please try again",
+      "deleteFailed": "Failed to delete the permission",
+      "menuOptionsFailed": "Failed to load menu options. Saving keeps the existing menu group.",
+      "retry": "Retry"
+    },
+    "validation": {
+      "codeRequired": "Permission code is required",
+      "codePattern": "Permission code must look like {'<'}domain{'>'}:{'<'}resource{'>'}:{'<'}action{'>'}, e.g. ui:report:view",
+      "titleRequired": "Title is required"
+    }
   }
 }

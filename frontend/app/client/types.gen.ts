@@ -136,6 +136,28 @@ export type ItemsPublic = {
 export type MenuItemType = 'tab' | 'iframe' | 'link';
 
 /**
+ * MenuOption
+ */
+export type MenuOption = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Parent Id
+     */
+    parent_id?: string | null;
+};
+
+/**
  * Message
  */
 export type Message = {
@@ -1530,6 +1552,24 @@ export type rolesReplaceRolePermissionsResponses = {
 
 export type rolesReplaceRolePermissionsResponse = rolesReplaceRolePermissionsResponses[keyof rolesReplaceRolePermissionsResponses];
 
+export type menusReadMenuOptionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/menus/options';
+};
+
+export type menusReadMenuOptionsResponses = {
+    /**
+     * Response Menus-Read Menu Options
+     *
+     * Successful Response
+     */
+    200: Array<MenuOption>;
+};
+
+export type menusReadMenuOptionsResponse = menusReadMenuOptionsResponses[keyof menusReadMenuOptionsResponses];
+
 export type permissionsReadPermissionOptionsData = {
     body?: never;
     path?: never;
@@ -1552,6 +1592,19 @@ export type permissionsReadPermissionsData = {
     body?: never;
     path?: never;
     query?: {
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Order By
+         */
+        order_by?: string | null;
+        order_direction?: OrderDirection;
         /**
          * Origin
          *
