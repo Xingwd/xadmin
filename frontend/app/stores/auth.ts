@@ -4,7 +4,7 @@ import {
   UsersService,
   type Body_login_login_access_token,
   type NewPassword,
-  type UserPublic,
+  type UserMePublic,
   type UserRegister,
   type UserUpdateMe,
 } from '~/client'
@@ -31,7 +31,7 @@ function writeStoredToken(token: string | null) {
 
 export const useAuthStore = defineStore('auth', () => {
   const token = ref<string | null>(null)
-  const user = ref<UserPublic | null>(null)
+  const user = ref<UserMePublic | null>(null)
 
   const isAuthenticated = computed(() => Boolean(token.value))
 
@@ -61,9 +61,9 @@ export const useAuthStore = defineStore('auth', () => {
     writeStoredToken(null)
   }
 
-  async function login(email: string, password: string) {
+  async function login(identifier: string, password: string) {
     const body: Body_login_login_access_token = {
-      username: email,
+      username: identifier,
       password,
     }
     const data = await unwrap(
@@ -133,12 +133,22 @@ export const useAuthStore = defineStore('auth', () => {
     if (user.value) {
       return user.value
     }
-    try {
-      return await fetchMe()
-    } catch {
-      clearSession()
-      return null
+    let result = await UsersService.readUserMe()
+    // 刷新/导航可能中止在途请求（response 为空），重试后再决定是否跳登录
+    for (let attempt = 0; attempt < 2 && !result.response; attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      result = await UsersService.readUserMe()
     }
+    if (result.response?.ok && result.data) {
+      user.value = result.data
+      return result.data
+    }
+    // 仅在服务端明确拒绝会话时清理 token；中止/网络错误不应把已登录用户踢回登录页。
+    const status = result.response?.status
+    if (status === 401 || status === 403) {
+      clearSession()
+    }
+    return null
   }
 
   function logout() {

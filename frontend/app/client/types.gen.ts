@@ -35,6 +35,24 @@ export type Body_login_login_access_token = {
 };
 
 /**
+ * GrantedPermission
+ */
+export type GrantedPermission = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
  * HTTPValidationError
  */
 export type HTTPValidationError = {
@@ -113,6 +131,11 @@ export type ItemsPublic = {
 };
 
 /**
+ * MenuItemType
+ */
+export type MenuItemType = 'tab' | 'iframe' | 'link';
+
+/**
  * Message
  */
 export type Message = {
@@ -137,6 +160,146 @@ export type NewPassword = {
 };
 
 /**
+ * OrderDirection
+ */
+export type OrderDirection = 'asc' | 'desc';
+
+/**
+ * PermissionCreate
+ */
+export type PermissionCreate = {
+    /**
+     * Code
+     *
+     * 稳定的三段式权限码，格式为 <domain>:<resource>:<action>
+     */
+    code: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Description
+     */
+    description?: string | null;
+    /**
+     * Menu Id
+     */
+    menu_id?: string | null;
+};
+
+/**
+ * PermissionOption
+ *
+ * Lightweight permission entry for selector controls.
+ */
+export type PermissionOption = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Title
+     */
+    title: string;
+    origin: PermissionOrigin;
+    /**
+     * Menu Id
+     */
+    menu_id?: string | null;
+    /**
+     * Menu Title
+     */
+    menu_title?: string | null;
+};
+
+/**
+ * PermissionOrigin
+ */
+export type PermissionOrigin = 'system' | 'custom';
+
+/**
+ * PermissionPublic
+ */
+export type PermissionPublic = {
+    /**
+     * Code
+     *
+     * 稳定的三段式权限码，格式为 <domain>:<resource>:<action>
+     */
+    code: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Description
+     */
+    description?: string | null;
+    /**
+     * Menu Id
+     */
+    menu_id?: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    origin: PermissionOrigin;
+    /**
+     * Is Active
+     */
+    is_active: boolean;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Menu Title
+     */
+    menu_title?: string | null;
+};
+
+/**
+ * PermissionUpdate
+ */
+export type PermissionUpdate = {
+    /**
+     * Title
+     */
+    title?: string | null;
+    /**
+     * Description
+     */
+    description?: string | null;
+    /**
+     * Menu Id
+     */
+    menu_id?: string | null;
+};
+
+/**
+ * PermissionsPublic
+ */
+export type PermissionsPublic = {
+    /**
+     * Data
+     */
+    data: Array<PermissionPublic>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
  * PrivateUserCreate
  */
 export type PrivateUserCreate = {
@@ -156,6 +319,148 @@ export type PrivateUserCreate = {
      * Is Verified
      */
     is_verified?: boolean;
+};
+
+/**
+ * RoleBatchDelete
+ */
+export type RoleBatchDelete = {
+    /**
+     * Ids
+     */
+    ids?: Array<string>;
+};
+
+/**
+ * RoleCreate
+ */
+export type RoleCreate = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Description
+     */
+    description?: string | null;
+    status?: RoleStatus;
+    /**
+     * Sort
+     */
+    sort?: number;
+};
+
+/**
+ * RolePermissionsUpdate
+ */
+export type RolePermissionsUpdate = {
+    /**
+     * Permission Ids
+     */
+    permission_ids?: Array<string>;
+};
+
+/**
+ * RolePublic
+ */
+export type RolePublic = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Description
+     */
+    description?: string | null;
+    status?: RoleStatus;
+    /**
+     * Sort
+     */
+    sort?: number;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Permissions
+     */
+    permissions?: Array<GrantedPermission> | null;
+    /**
+     * Users
+     */
+    users?: Array<RoleUser> | null;
+};
+
+/**
+ * RoleStatus
+ */
+export type RoleStatus = 'enabled' | 'disabled';
+
+/**
+ * RoleUpdate
+ */
+export type RoleUpdate = {
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * Code
+     */
+    code?: string | null;
+    /**
+     * Description
+     */
+    description?: string | null;
+    status?: RoleStatus | null;
+    /**
+     * Sort
+     */
+    sort?: number | null;
+};
+
+/**
+ * RoleUser
+ */
+export type RoleUser = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Username
+     */
+    username: string;
+};
+
+/**
+ * RolesPublic
+ */
+export type RolesPublic = {
+    /**
+     * Data
+     */
+    data: Array<RolePublic>;
+    /**
+     * Count
+     */
+    count: number;
 };
 
 /**
@@ -195,6 +500,14 @@ export type UserCreate = {
      */
     email: string;
     /**
+     * Username
+     */
+    username?: string | null;
+    /**
+     * Password
+     */
+    password: string;
+    /**
      * Is Active
      */
     is_active?: boolean;
@@ -207,9 +520,150 @@ export type UserCreate = {
      */
     full_name?: string | null;
     /**
-     * Password
+     * Nickname
      */
-    password: string;
+    nickname?: string | null;
+    /**
+     * Avatar
+     */
+    avatar?: string | null;
+    /**
+     * Mobile
+     */
+    mobile?: string | null;
+    /**
+     * Motto
+     */
+    motto?: string | null;
+};
+
+/**
+ * UserMePublic
+ */
+export type UserMePublic = {
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Username
+     */
+    username: string;
+    /**
+     * Is Active
+     */
+    is_active?: boolean;
+    /**
+     * Is Superuser
+     */
+    is_superuser?: boolean;
+    /**
+     * Full Name
+     */
+    full_name?: string | null;
+    /**
+     * Nickname
+     */
+    nickname?: string | null;
+    /**
+     * Avatar
+     */
+    avatar?: string | null;
+    /**
+     * Mobile
+     */
+    mobile?: string | null;
+    /**
+     * Motto
+     */
+    motto?: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Created At
+     */
+    created_at?: string | null;
+    /**
+     * Roles
+     */
+    roles?: Array<UserRole> | null;
+    /**
+     * Permissions
+     */
+    permissions?: Array<string>;
+    /**
+     * Menus
+     */
+    menus?: Array<UserMenuTreePublic>;
+};
+
+/**
+ * UserMenuTreePublic
+ */
+export type UserMenuTreePublic = {
+    /**
+     * Parent Id
+     */
+    parent_id?: string | null;
+    /**
+     * Code
+     *
+     * 菜单的稳定标识，用于前端路由名与操作日志
+     */
+    code: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Path
+     */
+    path?: string | null;
+    /**
+     * Icon
+     */
+    icon?: string | null;
+    menu_item_type?: MenuItemType | null;
+    /**
+     * Url
+     */
+    url?: string | null;
+    /**
+     * Component
+     */
+    component?: string | null;
+    /**
+     * Remark
+     */
+    remark?: string | null;
+    /**
+     * Cache
+     */
+    cache?: boolean;
+    /**
+     * Weight
+     */
+    weight?: number;
+    /**
+     * Status
+     */
+    status?: boolean;
+    /**
+     * Visibility Permission Id
+     *
+     * 可见性门槛。为空时对全部已登录用户可见
+     */
+    visibility_permission_id?: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Children
+     */
+    children?: Array<UserMenuTreePublic>;
 };
 
 /**
@@ -221,6 +675,10 @@ export type UserPublic = {
      */
     email: string;
     /**
+     * Username
+     */
+    username: string;
+    /**
      * Is Active
      */
     is_active?: boolean;
@@ -233,6 +691,22 @@ export type UserPublic = {
      */
     full_name?: string | null;
     /**
+     * Nickname
+     */
+    nickname?: string | null;
+    /**
+     * Avatar
+     */
+    avatar?: string | null;
+    /**
+     * Mobile
+     */
+    mobile?: string | null;
+    /**
+     * Motto
+     */
+    motto?: string | null;
+    /**
      * Id
      */
     id: string;
@@ -240,6 +714,10 @@ export type UserPublic = {
      * Created At
      */
     created_at?: string | null;
+    /**
+     * Roles
+     */
+    roles?: Array<UserRole> | null;
 };
 
 /**
@@ -251,6 +729,10 @@ export type UserRegister = {
      */
     email: string;
     /**
+     * Username
+     */
+    username?: string | null;
+    /**
      * Password
      */
     password: string;
@@ -261,6 +743,34 @@ export type UserRegister = {
 };
 
 /**
+ * UserRole
+ */
+export type UserRole = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Code
+     */
+    code: string;
+};
+
+/**
+ * UserRolesUpdate
+ */
+export type UserRolesUpdate = {
+    /**
+     * Role Ids
+     */
+    role_ids?: Array<string>;
+};
+
+/**
  * UserUpdate
  */
 export type UserUpdate = {
@@ -268,6 +778,10 @@ export type UserUpdate = {
      * Email
      */
     email?: string | null;
+    /**
+     * Username
+     */
+    username?: string | null;
     /**
      * Is Active
      */
@@ -281,6 +795,22 @@ export type UserUpdate = {
      */
     full_name?: string | null;
     /**
+     * Nickname
+     */
+    nickname?: string | null;
+    /**
+     * Avatar
+     */
+    avatar?: string | null;
+    /**
+     * Mobile
+     */
+    mobile?: string | null;
+    /**
+     * Motto
+     */
+    motto?: string | null;
+    /**
      * Password
      */
     password?: string | null;
@@ -291,13 +821,33 @@ export type UserUpdate = {
  */
 export type UserUpdateMe = {
     /**
+     * Email
+     */
+    email?: string | null;
+    /**
      * Full Name
      */
     full_name?: string | null;
     /**
-     * Email
+     * Nickname
      */
-    email?: string | null;
+    nickname?: string | null;
+    /**
+     * Avatar
+     */
+    avatar?: string | null;
+    /**
+     * Mobile
+     */
+    mobile?: string | null;
+    /**
+     * Motto
+     */
+    motto?: string | null;
+    /**
+     * Password
+     */
+    password?: string | null;
 };
 
 /**
@@ -480,6 +1030,17 @@ export type usersReadUsersData = {
          * Limit
          */
         limit?: number;
+        /**
+         * Order By
+         */
+        order_by?: string | null;
+        order_direction?: OrderDirection;
+        /**
+         * Quick Search
+         *
+         * Quick search
+         */
+        quick_search?: string | null;
     };
     url: '/api/v1/users/';
 };
@@ -554,7 +1115,7 @@ export type usersReadUserMeResponses = {
     /**
      * Successful Response
      */
-    200: UserPublic;
+    200: UserMePublic;
 };
 
 export type usersReadUserMeResponse = usersReadUserMeResponses[keyof usersReadUserMeResponses];
@@ -579,7 +1140,7 @@ export type usersUpdateUserMeResponses = {
     /**
      * Successful Response
      */
-    200: UserPublic;
+    200: UserMePublic;
 };
 
 export type usersUpdateUserMeResponse = usersUpdateUserMeResponses[keyof usersUpdateUserMeResponses];
@@ -723,6 +1284,398 @@ export type usersUpdateUserResponses = {
 };
 
 export type usersUpdateUserResponse = usersUpdateUserResponses[keyof usersUpdateUserResponses];
+
+export type usersReplaceUserRolesData = {
+    body: UserRolesUpdate;
+    path: {
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/api/v1/users/{user_id}/roles';
+};
+
+export type usersReplaceUserRolesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type usersReplaceUserRolesError = usersReplaceUserRolesErrors[keyof usersReplaceUserRolesErrors];
+
+export type usersReplaceUserRolesResponses = {
+    /**
+     * Successful Response
+     */
+    200: Message;
+};
+
+export type usersReplaceUserRolesResponse = usersReplaceUserRolesResponses[keyof usersReplaceUserRolesResponses];
+
+export type rolesReadRolesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Order By
+         */
+        order_by?: string | null;
+        order_direction?: OrderDirection;
+        /**
+         * Quick Search
+         *
+         * Quick search
+         */
+        quick_search?: string | null;
+    };
+    url: '/api/v1/roles/';
+};
+
+export type rolesReadRolesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type rolesReadRolesError = rolesReadRolesErrors[keyof rolesReadRolesErrors];
+
+export type rolesReadRolesResponses = {
+    /**
+     * Successful Response
+     */
+    200: RolesPublic;
+};
+
+export type rolesReadRolesResponse = rolesReadRolesResponses[keyof rolesReadRolesResponses];
+
+export type rolesCreateRoleData = {
+    body: RoleCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/roles/';
+};
+
+export type rolesCreateRoleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type rolesCreateRoleError = rolesCreateRoleErrors[keyof rolesCreateRoleErrors];
+
+export type rolesCreateRoleResponses = {
+    /**
+     * Successful Response
+     */
+    201: RolePublic;
+};
+
+export type rolesCreateRoleResponse = rolesCreateRoleResponses[keyof rolesCreateRoleResponses];
+
+export type rolesDeleteRoleData = {
+    body?: never;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/roles/{id}';
+};
+
+export type rolesDeleteRoleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type rolesDeleteRoleError = rolesDeleteRoleErrors[keyof rolesDeleteRoleErrors];
+
+export type rolesDeleteRoleResponses = {
+    /**
+     * Successful Response
+     */
+    200: Message;
+};
+
+export type rolesDeleteRoleResponse = rolesDeleteRoleResponses[keyof rolesDeleteRoleResponses];
+
+export type rolesReadRoleData = {
+    body?: never;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/roles/{id}';
+};
+
+export type rolesReadRoleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type rolesReadRoleError = rolesReadRoleErrors[keyof rolesReadRoleErrors];
+
+export type rolesReadRoleResponses = {
+    /**
+     * Successful Response
+     */
+    200: RolePublic;
+};
+
+export type rolesReadRoleResponse = rolesReadRoleResponses[keyof rolesReadRoleResponses];
+
+export type rolesUpdateRoleData = {
+    body: RoleUpdate;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/roles/{id}';
+};
+
+export type rolesUpdateRoleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type rolesUpdateRoleError = rolesUpdateRoleErrors[keyof rolesUpdateRoleErrors];
+
+export type rolesUpdateRoleResponses = {
+    /**
+     * Successful Response
+     */
+    200: RolePublic;
+};
+
+export type rolesUpdateRoleResponse = rolesUpdateRoleResponses[keyof rolesUpdateRoleResponses];
+
+export type rolesDeleteRolesBatchData = {
+    body: RoleBatchDelete;
+    path?: never;
+    query?: never;
+    url: '/api/v1/roles/batch-delete';
+};
+
+export type rolesDeleteRolesBatchErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type rolesDeleteRolesBatchError = rolesDeleteRolesBatchErrors[keyof rolesDeleteRolesBatchErrors];
+
+export type rolesDeleteRolesBatchResponses = {
+    /**
+     * Successful Response
+     */
+    200: Message;
+};
+
+export type rolesDeleteRolesBatchResponse = rolesDeleteRolesBatchResponses[keyof rolesDeleteRolesBatchResponses];
+
+export type rolesReplaceRolePermissionsData = {
+    body: RolePermissionsUpdate;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/roles/{id}/permissions';
+};
+
+export type rolesReplaceRolePermissionsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type rolesReplaceRolePermissionsError = rolesReplaceRolePermissionsErrors[keyof rolesReplaceRolePermissionsErrors];
+
+export type rolesReplaceRolePermissionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: Message;
+};
+
+export type rolesReplaceRolePermissionsResponse = rolesReplaceRolePermissionsResponses[keyof rolesReplaceRolePermissionsResponses];
+
+export type permissionsReadPermissionOptionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/permissions/options';
+};
+
+export type permissionsReadPermissionOptionsResponses = {
+    /**
+     * Response Permissions-Read Permission Options
+     *
+     * Successful Response
+     */
+    200: Array<PermissionOption>;
+};
+
+export type permissionsReadPermissionOptionsResponse = permissionsReadPermissionOptionsResponses[keyof permissionsReadPermissionOptionsResponses];
+
+export type permissionsReadPermissionsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Origin
+         *
+         * Filter by origin
+         */
+        origin?: PermissionOrigin | null;
+        /**
+         * Active Only
+         *
+         * Only return active permissions
+         */
+        active_only?: boolean;
+        /**
+         * Quick Search
+         *
+         * Quick search
+         */
+        quick_search?: string | null;
+    };
+    url: '/api/v1/permissions/';
+};
+
+export type permissionsReadPermissionsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type permissionsReadPermissionsError = permissionsReadPermissionsErrors[keyof permissionsReadPermissionsErrors];
+
+export type permissionsReadPermissionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PermissionsPublic;
+};
+
+export type permissionsReadPermissionsResponse = permissionsReadPermissionsResponses[keyof permissionsReadPermissionsResponses];
+
+export type permissionsCreatePermissionData = {
+    body: PermissionCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/permissions/';
+};
+
+export type permissionsCreatePermissionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type permissionsCreatePermissionError = permissionsCreatePermissionErrors[keyof permissionsCreatePermissionErrors];
+
+export type permissionsCreatePermissionResponses = {
+    /**
+     * Successful Response
+     */
+    201: Message;
+};
+
+export type permissionsCreatePermissionResponse = permissionsCreatePermissionResponses[keyof permissionsCreatePermissionResponses];
+
+export type permissionsDeletePermissionData = {
+    body?: never;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/permissions/{id}';
+};
+
+export type permissionsDeletePermissionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type permissionsDeletePermissionError = permissionsDeletePermissionErrors[keyof permissionsDeletePermissionErrors];
+
+export type permissionsDeletePermissionResponses = {
+    /**
+     * Successful Response
+     */
+    200: Message;
+};
+
+export type permissionsDeletePermissionResponse = permissionsDeletePermissionResponses[keyof permissionsDeletePermissionResponses];
+
+export type permissionsUpdatePermissionData = {
+    body: PermissionUpdate;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/permissions/{id}';
+};
+
+export type permissionsUpdatePermissionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type permissionsUpdatePermissionError = permissionsUpdatePermissionErrors[keyof permissionsUpdatePermissionErrors];
+
+export type permissionsUpdatePermissionResponses = {
+    /**
+     * Successful Response
+     */
+    200: Message;
+};
+
+export type permissionsUpdatePermissionResponse = permissionsUpdatePermissionResponses[keyof permissionsUpdatePermissionResponses];
 
 export type utilsTestEmailData = {
     body?: never;

@@ -17,6 +17,8 @@ const ERROR_KEY_MAP = new Map<string, string>([
   ],
   ['Invalid token', 'auth.errors.invalidToken'],
   ['Inactive user', 'auth.errors.inactiveUser'],
+  ['The user with this username already exists in the system', 'auth.errors.emailExists'],
+  ['User with this username already exists', 'settings.errors.emailTaken'],
 ])
 
 export function accountErrorKey(error: unknown): string {

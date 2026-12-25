@@ -14,6 +14,7 @@ def test_create_user(db: Session) -> None:
     user_in = UserCreate(email=email, password=password)
     user = crud.create_user(session=db, user_create=user_in)
     assert user.email == email
+    assert user.username == email[:50]
     assert hasattr(user, "hashed_password")
 
 
@@ -22,15 +23,30 @@ def test_authenticate_user(db: Session) -> None:
     password = random_lower_string()
     user_in = UserCreate(email=email, password=password)
     user = crud.create_user(session=db, user_create=user_in)
-    authenticated_user = crud.authenticate(session=db, email=email, password=password)
+    authenticated_user = crud.authenticate(
+        session=db, username=email, password=password
+    )
     assert authenticated_user
     assert user.email == authenticated_user.email
+
+
+def test_authenticate_user_by_username(db: Session) -> None:
+    email = random_email()
+    username = random_lower_string()[:20]
+    password = random_lower_string()
+    user_in = UserCreate(email=email, username=username, password=password)
+    user = crud.create_user(session=db, user_create=user_in)
+    authenticated_user = crud.authenticate(
+        session=db, username=username, password=password
+    )
+    assert authenticated_user
+    assert user.id == authenticated_user.id
 
 
 def test_not_authenticate_user(db: Session) -> None:
     email = random_email()
     password = random_lower_string()
-    user = crud.authenticate(session=db, email=email, password=password)
+    user = crud.authenticate(session=db, username=email, password=password)
     assert user is None
 
 
@@ -59,17 +75,17 @@ def test_check_if_user_is_superuser(db: Session) -> None:
 
 
 def test_check_if_user_is_superuser_normal_user(db: Session) -> None:
-    username = random_email()
+    email = random_email()
     password = random_lower_string()
-    user_in = UserCreate(email=username, password=password)
+    user_in = UserCreate(email=email, password=password)
     user = crud.create_user(session=db, user_create=user_in)
     assert user.is_superuser is False
 
 
 def test_get_user(db: Session) -> None:
     password = random_lower_string()
-    username = random_email()
-    user_in = UserCreate(email=username, password=password, is_superuser=True)
+    email = random_email()
+    user_in = UserCreate(email=email, password=password, is_superuser=True)
     user = crud.create_user(session=db, user_create=user_in)
     user_2 = db.get(User, user.id)
     assert user_2
@@ -98,33 +114,33 @@ def test_authenticate_user_with_bcrypt_upgrades_to_argon2(db: Session) -> None:
     email = random_email()
     password = random_lower_string()
 
-    # Create a bcrypt hash directly (simulating legacy password)
     bcrypt_hasher = BcryptHasher()
     bcrypt_hash = bcrypt_hasher.hash(password)
-    assert bcrypt_hash.startswith("$2")  # bcrypt hashes start with $2
+    assert bcrypt_hash.startswith("$2")
 
-    # Create user with bcrypt hash directly in the database
-    user = User(email=email, hashed_password=bcrypt_hash)
+    user = User(
+        email=email,
+        username=random_lower_string()[:20],
+        hashed_password=bcrypt_hash,
+    )
     db.add(user)
     db.commit()
     db.refresh(user)
 
-    # Verify the hash is bcrypt before authentication
     assert user.hashed_password.startswith("$2")
 
-    # Authenticate - this should upgrade the hash to argon2
-    authenticated_user = crud.authenticate(session=db, email=email, password=password)
+    authenticated_user = crud.authenticate(
+        session=db, username=email, password=password
+    )
     assert authenticated_user
     assert authenticated_user.email == email
 
     db.refresh(authenticated_user)
 
-    # Verify the hash was upgraded to argon2
     assert authenticated_user.hashed_password.startswith("$argon2")
 
     verified, updated_hash = verify_password(
         password, authenticated_user.hashed_password
     )
     assert verified
-    # Should not need another update since it's already argon2
     assert updated_hash is None

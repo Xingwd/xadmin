@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, type Options as Options2, type RequestResult, type TDataShape, urlSearchParamsBodySerializer } from './client';
 import { client } from './client.gen';
-import type { itemsCreateItemData, itemsCreateItemErrors, itemsCreateItemResponses, itemsDeleteItemData, itemsDeleteItemErrors, itemsDeleteItemResponses, itemsReadItemData, itemsReadItemErrors, itemsReadItemResponses, itemsReadItemsData, itemsReadItemsErrors, itemsReadItemsResponses, itemsUpdateItemData, itemsUpdateItemErrors, itemsUpdateItemResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginRecoverPasswordData, loginRecoverPasswordErrors, loginRecoverPasswordHtmlContentData, loginRecoverPasswordHtmlContentErrors, loginRecoverPasswordHtmlContentResponses, loginRecoverPasswordResponses, loginResetPasswordData, loginResetPasswordErrors, loginResetPasswordResponses, loginTestTokenData, loginTestTokenResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserMeData, usersDeleteUserMeResponses, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersRegisterUserData, usersRegisterUserErrors, usersRegisterUserResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses, utilsHealthCheckData, utilsHealthCheckResponses, utilsTestEmailData, utilsTestEmailErrors, utilsTestEmailResponses } from './types.gen';
+import type { itemsCreateItemData, itemsCreateItemErrors, itemsCreateItemResponses, itemsDeleteItemData, itemsDeleteItemErrors, itemsDeleteItemResponses, itemsReadItemData, itemsReadItemErrors, itemsReadItemResponses, itemsReadItemsData, itemsReadItemsErrors, itemsReadItemsResponses, itemsUpdateItemData, itemsUpdateItemErrors, itemsUpdateItemResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginRecoverPasswordData, loginRecoverPasswordErrors, loginRecoverPasswordHtmlContentData, loginRecoverPasswordHtmlContentErrors, loginRecoverPasswordHtmlContentResponses, loginRecoverPasswordResponses, loginResetPasswordData, loginResetPasswordErrors, loginResetPasswordResponses, loginTestTokenData, loginTestTokenResponses, permissionsCreatePermissionData, permissionsCreatePermissionErrors, permissionsCreatePermissionResponses, permissionsDeletePermissionData, permissionsDeletePermissionErrors, permissionsDeletePermissionResponses, permissionsReadPermissionOptionsData, permissionsReadPermissionOptionsResponses, permissionsReadPermissionsData, permissionsReadPermissionsErrors, permissionsReadPermissionsResponses, permissionsUpdatePermissionData, permissionsUpdatePermissionErrors, permissionsUpdatePermissionResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, rolesCreateRoleData, rolesCreateRoleErrors, rolesCreateRoleResponses, rolesDeleteRoleData, rolesDeleteRoleErrors, rolesDeleteRoleResponses, rolesDeleteRolesBatchData, rolesDeleteRolesBatchErrors, rolesDeleteRolesBatchResponses, rolesReadRoleData, rolesReadRoleErrors, rolesReadRoleResponses, rolesReadRolesData, rolesReadRolesErrors, rolesReadRolesResponses, rolesReplaceRolePermissionsData, rolesReplaceRolePermissionsErrors, rolesReplaceRolePermissionsResponses, rolesUpdateRoleData, rolesUpdateRoleErrors, rolesUpdateRoleResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserMeData, usersDeleteUserMeResponses, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersRegisterUserData, usersRegisterUserErrors, usersRegisterUserResponses, usersReplaceUserRolesData, usersReplaceUserRolesErrors, usersReplaceUserRolesResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses, utilsHealthCheckData, utilsHealthCheckResponses, utilsTestEmailData, utilsTestEmailErrors, utilsTestEmailResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -22,7 +22,7 @@ export class LoginService {
     /**
      * Login Access Token
      *
-     * OAuth2 compatible token login, get an access token for future requests
+     * OAuth2 compatible token login. Accepts username or email plus password.
      */
     public static loginAccessToken<ThrowOnError extends boolean = false>(options: Options<loginLoginAccessTokenData, ThrowOnError>): RequestResult<loginLoginAccessTokenResponses, loginLoginAccessTokenErrors, ThrowOnError> {
         return (options.client ?? client).post<loginLoginAccessTokenResponses, loginLoginAccessTokenErrors, ThrowOnError>({
@@ -135,7 +135,7 @@ export class UsersService {
     /**
      * Read User Me
      *
-     * Get current user.
+     * Get current user with effective permissions and visible menu tree.
      */
     public static readUserMe<ThrowOnError extends boolean = false>(options?: Options<usersReadUserMeData, ThrowOnError>): RequestResult<usersReadUserMeResponses, unknown, ThrowOnError> {
         return (options?.client ?? client).get<usersReadUserMeResponses, unknown, ThrowOnError>({
@@ -211,7 +211,7 @@ export class UsersService {
     /**
      * Read User By Id
      *
-     * Get a specific user by id.
+     * Get a specific user by id. Self-access is an authenticated request.
      */
     public static readUserById<ThrowOnError extends boolean = false>(options: Options<usersReadUserByIdData, ThrowOnError>): RequestResult<usersReadUserByIdResponses, usersReadUserByIdErrors, ThrowOnError> {
         return (options.client ?? client).get<usersReadUserByIdResponses, usersReadUserByIdErrors, ThrowOnError>({
@@ -230,6 +230,207 @@ export class UsersService {
         return (options.client ?? client).patch<usersUpdateUserResponses, usersUpdateUserErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/api/v1/users/{user_id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Replace User Roles
+     *
+     * Replace the role membership of a user.
+     */
+    public static replaceUserRoles<ThrowOnError extends boolean = false>(options: Options<usersReplaceUserRolesData, ThrowOnError>): RequestResult<usersReplaceUserRolesResponses, usersReplaceUserRolesErrors, ThrowOnError> {
+        return (options.client ?? client).put<usersReplaceUserRolesResponses, usersReplaceUserRolesErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/users/{user_id}/roles',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+}
+
+export class RolesService {
+    /**
+     * Read Roles
+     *
+     * Read roles with quick search, sorting and offset pagination.
+     */
+    public static readRoles<ThrowOnError extends boolean = false>(options?: Options<rolesReadRolesData, ThrowOnError>): RequestResult<rolesReadRolesResponses, rolesReadRolesErrors, ThrowOnError> {
+        return (options?.client ?? client).get<rolesReadRolesResponses, rolesReadRolesErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/roles/',
+            ...options
+        });
+    }
+    
+    /**
+     * Create Role
+     *
+     * Create a role.
+     */
+    public static createRole<ThrowOnError extends boolean = false>(options: Options<rolesCreateRoleData, ThrowOnError>): RequestResult<rolesCreateRoleResponses, rolesCreateRoleErrors, ThrowOnError> {
+        return (options.client ?? client).post<rolesCreateRoleResponses, rolesCreateRoleErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/roles/',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Delete Role
+     *
+     * Delete a role.
+     */
+    public static deleteRole<ThrowOnError extends boolean = false>(options: Options<rolesDeleteRoleData, ThrowOnError>): RequestResult<rolesDeleteRoleResponses, rolesDeleteRoleErrors, ThrowOnError> {
+        return (options.client ?? client).delete<rolesDeleteRoleResponses, rolesDeleteRoleErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/roles/{id}',
+            ...options
+        });
+    }
+    
+    /**
+     * Read Role
+     *
+     * Read a role by id.
+     */
+    public static readRole<ThrowOnError extends boolean = false>(options: Options<rolesReadRoleData, ThrowOnError>): RequestResult<rolesReadRoleResponses, rolesReadRoleErrors, ThrowOnError> {
+        return (options.client ?? client).get<rolesReadRoleResponses, rolesReadRoleErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/roles/{id}',
+            ...options
+        });
+    }
+    
+    /**
+     * Update Role
+     *
+     * Update role attributes. Grants are managed through /{id}/permissions.
+     */
+    public static updateRole<ThrowOnError extends boolean = false>(options: Options<rolesUpdateRoleData, ThrowOnError>): RequestResult<rolesUpdateRoleResponses, rolesUpdateRoleErrors, ThrowOnError> {
+        return (options.client ?? client).put<rolesUpdateRoleResponses, rolesUpdateRoleErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/roles/{id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Delete Roles Batch
+     *
+     * Delete several roles in one request.
+     */
+    public static deleteRolesBatch<ThrowOnError extends boolean = false>(options: Options<rolesDeleteRolesBatchData, ThrowOnError>): RequestResult<rolesDeleteRolesBatchResponses, rolesDeleteRolesBatchErrors, ThrowOnError> {
+        return (options.client ?? client).post<rolesDeleteRolesBatchResponses, rolesDeleteRolesBatchErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/roles/batch-delete',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Replace Role Permissions
+     *
+     * Replace the permission set granted to a role.
+     */
+    public static replaceRolePermissions<ThrowOnError extends boolean = false>(options: Options<rolesReplaceRolePermissionsData, ThrowOnError>): RequestResult<rolesReplaceRolePermissionsResponses, rolesReplaceRolePermissionsErrors, ThrowOnError> {
+        return (options.client ?? client).put<rolesReplaceRolePermissionsResponses, rolesReplaceRolePermissionsErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/roles/{id}/permissions',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+}
+
+export class PermissionsService {
+    /**
+     * Read Permission Options
+     *
+     * Read active permissions for selector controls (role assignment, menu visibility).
+     */
+    public static readPermissionOptions<ThrowOnError extends boolean = false>(options?: Options<permissionsReadPermissionOptionsData, ThrowOnError>): RequestResult<permissionsReadPermissionOptionsResponses, unknown, ThrowOnError> {
+        return (options?.client ?? client).get<permissionsReadPermissionOptionsResponses, unknown, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/permissions/options',
+            ...options
+        });
+    }
+    
+    /**
+     * Read Permissions
+     *
+     * Read the permission catalog.
+     */
+    public static readPermissions<ThrowOnError extends boolean = false>(options?: Options<permissionsReadPermissionsData, ThrowOnError>): RequestResult<permissionsReadPermissionsResponses, permissionsReadPermissionsErrors, ThrowOnError> {
+        return (options?.client ?? client).get<permissionsReadPermissionsResponses, permissionsReadPermissionsErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/permissions/',
+            ...options
+        });
+    }
+    
+    /**
+     * Create Permission
+     *
+     * Create a UI-only permission. System permissions are code-defined.
+     */
+    public static createPermission<ThrowOnError extends boolean = false>(options: Options<permissionsCreatePermissionData, ThrowOnError>): RequestResult<permissionsCreatePermissionResponses, permissionsCreatePermissionErrors, ThrowOnError> {
+        return (options.client ?? client).post<permissionsCreatePermissionResponses, permissionsCreatePermissionErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/permissions/',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Delete Permission
+     *
+     * Delete a UI-only permission. System permissions cannot be deleted.
+     */
+    public static deletePermission<ThrowOnError extends boolean = false>(options: Options<permissionsDeletePermissionData, ThrowOnError>): RequestResult<permissionsDeletePermissionResponses, permissionsDeletePermissionErrors, ThrowOnError> {
+        return (options.client ?? client).delete<permissionsDeletePermissionResponses, permissionsDeletePermissionErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/permissions/{id}',
+            ...options
+        });
+    }
+    
+    /**
+     * Update Permission
+     *
+     * Update display metadata. System permissions only accept metadata changes.
+     */
+    public static updatePermission<ThrowOnError extends boolean = false>(options: Options<permissionsUpdatePermissionData, ThrowOnError>): RequestResult<permissionsUpdatePermissionResponses, permissionsUpdatePermissionErrors, ThrowOnError> {
+        return (options.client ?? client).put<permissionsUpdatePermissionResponses, permissionsUpdatePermissionErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/permissions/{id}',
             ...options,
             headers: {
                 'Content-Type': 'application/json',

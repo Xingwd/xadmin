@@ -240,7 +240,7 @@ test.describe('danger zone', () => {
     await page.getByRole('button', { name: '删除', exact: true }).click()
 
     await expect(
-      page.getByText('超级用户不允许删除自己的账户'),
+      page.getByText('超级用户不允许删除自己的账户', { exact: true }),
     ).toBeVisible()
     await expect(page).toHaveURL(/\/settings\/?$/)
     await expect(page.getByTestId('user-menu')).toBeVisible()

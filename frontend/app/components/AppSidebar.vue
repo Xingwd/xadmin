@@ -7,14 +7,22 @@ type NavItem = {
 }
 
 const { t } = useI18n()
-const auth = useAuthStore()
+const { hasPermission } = usePermission()
 
 const navItems = computed<NavItem[]>(() => {
   const items: NavItem[] = [
     { label: t('shell.nav.dashboard'), icon: 'i-lucide-house', to: '/', exact: true },
     { label: t('shell.nav.items'), icon: 'i-lucide-briefcase', to: '/items', exact: true },
   ]
-  if (auth.user?.is_superuser) {
+  if (hasPermission('system:role:read')) {
+    items.push({
+      label: t('shell.nav.roles'),
+      icon: 'i-lucide-shield',
+      to: '/system/roles',
+      exact: true,
+    })
+  }
+  if (hasPermission('system:user:read')) {
     items.push({
       label: t('shell.nav.admin'),
       icon: 'i-lucide-users',

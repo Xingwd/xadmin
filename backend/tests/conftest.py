@@ -12,8 +12,16 @@ from sqlmodel import Session, delete
 from app.core.config import settings
 from app.core.db import engine, init_db
 from app.main import app
-from app.models import Item, User
-from tests.utils.user import authentication_token_from_email
+from app.models import (
+    Item,
+    Menu,
+    Permission,
+    Role,
+    RoleGrantLink,
+    User,
+    UserRoleLink,
+)
+from tests.utils.user import authentication_token_from_username
 from tests.utils.utils import get_superuser_token_headers
 
 
@@ -22,10 +30,8 @@ def db() -> Generator[Session]:
     with Session(engine) as session:
         init_db(session)
         yield session
-        statement = delete(Item)
-        session.execute(statement)
-        statement = delete(User)
-        session.execute(statement)
+        for model in (RoleGrantLink, UserRoleLink, Item, Menu, Permission, Role, User):
+            session.execute(delete(model))
         session.commit()
         init_db(session)
 
@@ -43,6 +49,6 @@ def superuser_token_headers(client: TestClient) -> dict[str, str]:
 
 @pytest.fixture(scope="module")
 def normal_user_token_headers(client: TestClient, db: Session) -> dict[str, str]:
-    return authentication_token_from_email(
-        client=client, email=settings.EMAIL_TEST_USER, db=db
+    return authentication_token_from_username(
+        client=client, username=settings.EMAIL_TEST_USER, db=db
     )

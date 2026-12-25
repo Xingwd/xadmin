@@ -23,14 +23,16 @@ test.describe('authenticated shell', () => {
     page,
   }) => {
     const nav = page.getByRole('navigation', { name: '主导航' })
-    for (const label of ['仪表盘', '条目', '管理']) {
-      await expect(nav.getByRole('link', { name: label })).toBeVisible()
+    for (const label of ['仪表盘', '条目', '角色管理', '管理']) {
+      await expect(
+        nav.getByRole('link', { name: label, exact: true }),
+      ).toBeVisible()
     }
     await expect(
-      nav.getByRole('link', { name: '仪表盘' }),
+      nav.getByRole('link', { name: '仪表盘', exact: true }),
     ).toHaveAttribute('aria-current', 'page')
     await expect(
-      nav.getByRole('link', { name: '条目' }),
+      nav.getByRole('link', { name: '条目', exact: true }),
     ).not.toHaveAttribute('aria-current', 'page')
   })
 
@@ -77,9 +79,10 @@ test.describe('regular user shell', () => {
     await logInUser(page, email, password)
 
     const nav = page.getByRole('navigation', { name: '主导航' })
-    await expect(nav.getByRole('link', { name: '仪表盘' })).toBeVisible()
-    await expect(nav.getByRole('link', { name: '条目' })).toBeVisible()
-    await expect(nav.getByRole('link', { name: '管理' })).toHaveCount(0)
+    await expect(nav.getByRole('link', { name: '仪表盘', exact: true })).toBeVisible()
+    await expect(nav.getByRole('link', { name: '条目', exact: true })).toBeVisible()
+    await expect(nav.getByRole('link', { name: '角色管理', exact: true })).toHaveCount(0)
+    await expect(nav.getByRole('link', { name: '管理', exact: true })).toHaveCount(0)
 
     await page.goto('/admin')
     await page.waitForURL('/')

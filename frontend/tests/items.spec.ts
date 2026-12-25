@@ -23,7 +23,7 @@ test.describe('Items page', () => {
   test('shows the page heading, description and Add Item button', async ({
     page,
   }) => {
-    await expect(page.getByRole('heading', { name: '条目' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '条目', exact: true })).toBeVisible()
     await expect(page.getByText('创建并管理你的条目')).toBeVisible()
     await expect(page.getByRole('button', { name: '新增条目' })).toBeVisible()
   })

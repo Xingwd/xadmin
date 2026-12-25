@@ -50,13 +50,26 @@ test('log in with valid email and password', async ({ page }) => {
   )
 })
 
-test('log in with invalid email', async ({ page }) => {
+test('log in with empty identifier shows validation message', async ({
+  page,
+}) => {
   await page.goto('/login')
 
-  await fillForm(page, 'invalidemail', firstSuperuserPassword)
+  await page.getByTestId('email-input').fill('')
+  await page.getByTestId('password-input').fill(firstSuperuserPassword)
   await page.getByRole('button', { name: '登录' }).click()
 
-  await expect(page.getByText('请输入有效的邮箱地址')).toBeVisible()
+  await expect(page.getByText('请输入用户名或邮箱')).toBeVisible()
+})
+
+test('log in with username and password', async ({ page }) => {
+  await page.goto('/login')
+
+  await fillForm(page, firstSuperuser, firstSuperuserPassword)
+  await page.getByRole('button', { name: '登录' }).click()
+
+  await page.waitForURL('/')
+  await expect(page.getByTestId('welcome-message')).toBeVisible()
 })
 
 test('log in with weak password shows validation message', async ({

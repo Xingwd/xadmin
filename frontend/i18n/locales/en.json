@@ -9,7 +9,7 @@
   "auth": {
     "login": {
       "title": "Log in to your account",
-      "description": "Enter your email and password to log in",
+      "description": "Enter your username or email and password to log in",
       "email": "Email",
       "emailPlaceholder": "user{'@'}example.com",
       "password": "Password",
@@ -17,7 +17,9 @@
       "forgotPassword": "Forgot your password?",
       "submit": "Log In",
       "noAccount": "Don't have an account yet?",
-      "signUpLink": "Sign up"
+      "signUpLink": "Sign up",
+      "identifier": "Username or email",
+      "identifierPlaceholder": "Enter username or email"
     },
     "signup": {
       "title": "Create an account",
@@ -58,7 +60,8 @@
       "passwordMin": "Password must be at least 8 characters",
       "fullNameRequired": "Full Name is required",
       "confirmRequired": "Password confirmation is required",
-      "passwordMismatch": "The passwords don't match"
+      "passwordMismatch": "The passwords don't match",
+      "identifierRequired": "Username or email is required"
     },
     "errors": {
       "invalidCredentials": "Incorrect email or password",
@@ -80,7 +83,8 @@
       "dashboard": "Dashboard",
       "items": "Items",
       "admin": "Admin",
-      "settings": "Settings"
+      "settings": "Settings",
+      "roles": "Roles"
     },
     "user": {
       "menuLabel": "User menu",
@@ -257,5 +261,94 @@
     "title": "Error",
     "heading": "Something went wrong",
     "description": "An error occurred while loading the page. Please try again."
+  },
+  "roles": {
+    "pageDescription": "Manage roles and their permission grants",
+    "add": "Add Role",
+    "searchPlaceholder": "Search role name or code",
+    "refresh": "Refresh",
+    "batchDelete": "Batch Delete",
+    "selectedCount": "{count} selected",
+    "loadError": "Failed to load roles",
+    "retry": "Retry",
+    "table": {
+      "name": "Role Name",
+      "code": "Role Code",
+      "status": "Status",
+      "permissions": "Permissions",
+      "users": "Users",
+      "sort": "Sort",
+      "updatedAt": "Updated At",
+      "noRoles": "No roles",
+      "noRolesDescription": "Click \"Add Role\" to create one",
+      "noPermissions": "None",
+      "permissionsSummary": "{title} and {count} more",
+      "usersCount": "{count}",
+      "selectAll": "Select all on this page",
+      "selectRow": "Select role {name}",
+      "total": "{count} total",
+      "toggleStatus": "Toggle status of role {name}"
+    },
+    "status": {
+      "enabled": "Enabled",
+      "disabled": "Disabled"
+    },
+    "fields": {
+      "name": "Role Name",
+      "code": "Role Code",
+      "description": "Description",
+      "status": "Status",
+      "sort": "Sort",
+      "permissions": "Permissions"
+    },
+    "create": {
+      "title": "Add Role",
+      "description": "Fill in the details below to add a new role."
+    },
+    "edit": {
+      "title": "Edit Role",
+      "description": "Update the role details and permission grants."
+    },
+    "delete": {
+      "title": "Delete Role",
+      "description": "This role will be permanently deleted and users will lose its permissions. Are you sure? You will not be able to undo this action.",
+      "confirm": "Delete"
+    },
+    "batchDeleteConfirm": {
+      "title": "Delete Roles",
+      "description": "{count} selected roles will be permanently deleted. Are you sure? You will not be able to undo this action.",
+      "confirm": "Delete"
+    },
+    "actions": {
+      "label": "Actions",
+      "edit": "Edit Role",
+      "delete": "Delete Role",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "messages": {
+      "created": "Role created successfully",
+      "updated": "Role updated successfully",
+      "deleted": "Role deleted successfully",
+      "batchDeleted": "Roles deleted successfully"
+    },
+    "errors": {
+      "operationFailed": "Something went wrong, please try again",
+      "loadError": "Failed to load roles",
+      "deleteFailed": "Failed to delete the role"
+    },
+    "validation": {
+      "nameRequired": "Role name is required",
+      "codeRequired": "Role code is required"
+    },
+    "permissionTree": {
+      "ungrouped": "Ungrouped",
+      "loading": "Loading permission catalog…",
+      "catalogError": "Failed to load the permission catalog. Saving the role keeps its existing grants.",
+      "retry": "Retry",
+      "label": "Permission tree"
+    },
+    "search": "Search",
+    "reset": "Reset"
   }
 }

@@ -8,7 +8,9 @@ const { t } = useI18n()
 const auth = useAuthStore()
 
 const schema = z.object({
-  email: z.email({ message: t('auth.validation.emailInvalid') }),
+  identifier: z
+    .string()
+    .min(1, { message: t('auth.validation.identifierRequired') }),
   password: z
     .string()
     .min(1, { message: t('auth.validation.passwordRequired') })
@@ -16,7 +18,7 @@ const schema = z.object({
 })
 
 const state = reactive({
-  email: '',
+  identifier: '',
   password: '',
 })
 
@@ -28,7 +30,7 @@ async function onSubmit(event: FormSubmitEvent<z.output<typeof schema>>) {
   loading.value = true
   formError.value = null
   try {
-    await auth.login(event.data.email, event.data.password)
+    await auth.login(event.data.identifier, event.data.password)
     await navigateTo('/')
   } catch (error) {
     formError.value = t(authErrorKey(error))
@@ -64,14 +66,14 @@ useSeoMeta({ title: () => `${t('auth.login.title')} - ${t('app.title')}` })
       class="space-y-4"
       @submit="onSubmit"
     >
-      <UFormField :label="t('auth.login.email')" name="email">
+      <UFormField :label="t('auth.login.identifier')" name="identifier">
         <UInput
-          v-model="state.email"
+          v-model="state.identifier"
           data-testid="email-input"
-          type="email"
+          type="text"
           class="w-full"
-          :placeholder="t('auth.login.emailPlaceholder')"
-          autocomplete="email"
+          :placeholder="t('auth.login.identifierPlaceholder')"
+          autocomplete="username"
         />
       </UFormField>
 

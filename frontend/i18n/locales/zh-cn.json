@@ -9,7 +9,7 @@
   "auth": {
     "login": {
       "title": "登录账号",
-      "description": "请输入邮箱和密码登录",
+      "description": "请输入用户名/邮箱和密码登录",
       "email": "邮箱",
       "emailPlaceholder": "user{'@'}example.com",
       "password": "密码",
@@ -17,7 +17,9 @@
       "forgotPassword": "忘记密码？",
       "submit": "登录",
       "noAccount": "还没有账号？",
-      "signUpLink": "注册"
+      "signUpLink": "注册",
+      "identifier": "用户名/邮箱",
+      "identifierPlaceholder": "请输入用户名或邮箱"
     },
     "signup": {
       "title": "创建账号",
@@ -58,7 +60,8 @@
       "passwordMin": "密码至少需要 8 个字符",
       "fullNameRequired": "请输入姓名",
       "confirmRequired": "请再次输入密码",
-      "passwordMismatch": "两次输入的密码不一致"
+      "passwordMismatch": "两次输入的密码不一致",
+      "identifierRequired": "请输入用户名或邮箱"
     },
     "errors": {
       "invalidCredentials": "邮箱或密码错误",
@@ -80,7 +83,8 @@
       "dashboard": "仪表盘",
       "items": "条目",
       "admin": "管理",
-      "settings": "设置"
+      "settings": "设置",
+      "roles": "角色管理"
     },
     "user": {
       "menuLabel": "用户菜单",
@@ -257,5 +261,94 @@
     "title": "发生错误",
     "heading": "出错了",
     "description": "页面加载时发生错误，请稍后重试。"
+  },
+  "roles": {
+    "pageDescription": "管理角色及其权限分配",
+    "add": "新增角色",
+    "searchPlaceholder": "搜索角色名称或编码",
+    "refresh": "刷新",
+    "batchDelete": "批量删除",
+    "selectedCount": "已选 {count} 项",
+    "loadError": "加载角色列表失败",
+    "retry": "重试",
+    "table": {
+      "name": "角色名称",
+      "code": "角色编码",
+      "status": "状态",
+      "permissions": "权限",
+      "users": "用户数",
+      "sort": "排序",
+      "updatedAt": "更新时间",
+      "noRoles": "暂无角色",
+      "noRolesDescription": "点击“新增角色”开始创建",
+      "noPermissions": "未分配",
+      "permissionsSummary": "{title} 等 {count} 项",
+      "usersCount": "{count} 个",
+      "selectAll": "全选当前页",
+      "selectRow": "选择角色 {name}",
+      "total": "共 {count} 条",
+      "toggleStatus": "切换角色 {name} 状态"
+    },
+    "status": {
+      "enabled": "启用",
+      "disabled": "禁用"
+    },
+    "fields": {
+      "name": "角色名称",
+      "code": "角色编码",
+      "description": "描述",
+      "status": "状态",
+      "sort": "排序",
+      "permissions": "权限分配"
+    },
+    "create": {
+      "title": "新增角色",
+      "description": "填写以下信息以创建新角色。"
+    },
+    "edit": {
+      "title": "编辑角色",
+      "description": "修改角色信息并调整权限分配。"
+    },
+    "delete": {
+      "title": "删除角色",
+      "description": "该角色将被永久删除，已关联的用户将失去其权限。确定继续吗？此操作无法撤销。",
+      "confirm": "删除"
+    },
+    "batchDeleteConfirm": {
+      "title": "批量删除角色",
+      "description": "已选中的 {count} 个角色将被永久删除，确定继续吗？此操作无法撤销。",
+      "confirm": "删除"
+    },
+    "actions": {
+      "label": "操作",
+      "edit": "编辑角色",
+      "delete": "删除角色",
+      "save": "保存",
+      "cancel": "取消"
+    },
+    "messages": {
+      "created": "角色创建成功",
+      "updated": "角色更新成功",
+      "deleted": "角色删除成功",
+      "batchDeleted": "角色批量删除成功"
+    },
+    "errors": {
+      "operationFailed": "操作失败，请稍后重试",
+      "loadError": "加载角色列表失败",
+      "deleteFailed": "删除角色失败"
+    },
+    "validation": {
+      "nameRequired": "请输入角色名称",
+      "codeRequired": "请输入角色编码"
+    },
+    "permissionTree": {
+      "ungrouped": "未分组",
+      "loading": "加载权限目录中…",
+      "catalogError": "权限目录加载失败，保存角色时将保留原有授权。",
+      "retry": "重试",
+      "label": "权限树"
+    },
+    "search": "搜索",
+    "reset": "重置"
   }
 }
