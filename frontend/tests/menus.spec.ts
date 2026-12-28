@@ -8,22 +8,25 @@ test.use({ storageState: { cookies: [], origins: [] } })
 
 const randomSuffix = () => Math.random().toString(36).substring(2, 10)
 
+type MenuNode = { id: string; code: string; children?: MenuNode[] }
+type MenuListResponse = { data: MenuNode[] }
+
+function flattenMenuTree(nodes: MenuNode[]): MenuNode[] {
+  const flat: MenuNode[] = []
+  for (const node of nodes) {
+    flat.push(node)
+    if (node.children) flat.push(...flattenMenuTree(node.children))
+  }
+  return flat
+}
+
 async function deleteMenusByCode(request: APIRequestContext, codes: string[]) {
   if (codes.length === 0) return
   const headers = await getSuperuserHeaders(request)
   const response = await request.get('/api/v1/menus/', { headers })
   if (!response.ok()) return
-  const { data } = (await response.json()) as {
-    data: { id: string; code: string; children?: { id: string; code: string }[] }[]
-  }
-  const flat: { id: string; code: string }[] = []
-  const walk = (nodes: { id: string; code: string; children?: { id: string; code: string }[] }[]) => {
-    for (const node of nodes) {
-      flat.push(node)
-      if (node.children) walk(node.children)
-    }
-  }
-  walk(data)
+  const { data } = (await response.json()) as MenuListResponse
+  const flat = flattenMenuTree(data)
   // Delete children before parents so the delete order is predictable.
   for (const menu of [...flat].reverse()) {
     if (codes.includes(menu.code)) {
@@ -242,9 +245,7 @@ test.describe('Menu management page (superuser)', () => {
 
       const headers = await getSuperuserHeaders(request)
       const list = await request.get('/api/v1/menus/', { headers })
-      const { data } = (await list.json()) as {
-        data: { id: string; code: string; children?: { id: string; code: string }[] }[]
-      }
+      const { data } = (await list.json()) as MenuListResponse
       const dir = data.find((node) => node.code === `test.navdir_${suffix}`)
       expect(dir).toBeTruthy()
 
@@ -269,16 +270,9 @@ test.describe('Menu management page (superuser)', () => {
 
       // Disabling the menu hides it from the sidebar and makes its route unreachable.
       const menusResponse = await request.get('/api/v1/menus/', { headers })
-      const all = (await menusResponse.json()) as typeof data
-      const allFlat: { id: string; code: string; children?: { id: string; code: string }[] }[] = []
-      const walk = (nodes: typeof data) => {
-        for (const node of nodes) {
-          allFlat.push(node)
-          if (node.children) walk(node.children)
-        }
-      }
-      walk(all.data)
-      const child = allFlat.find((node) => node.code === code)
+      const all = (await menusResponse.json()) as MenuListResponse
+      const child = flattenMenuTree(all.data).find((node) => node.code === code)
+      expect(child).toBeTruthy()
       await request.put(`/api/v1/menus/${child!.id}`, {
         headers,
         data: { status: false },

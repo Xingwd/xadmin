@@ -11,6 +11,10 @@ Nuxt typecheck, and CI.
   affect other suites, or restore the seeded baseline. Backend pytest restores the seed on teardown.
 - Playwright locators must resolve to exactly one element: prefer `exact: true` or a `data-testid`
   over substring matches that also hit a heading, toast, or sibling label.
+- Toasts stack: after two consecutive saves of the same kind, two identical success toasts coexist
+  in the DOM and a second `getByText('...', { exact: true })` fails strict mode on slow runs (CI).
+  After the first toast assertion, assert the dialog closing or the target row instead of repeating
+  the toast assertion.
 - Assertions must derive expected values from an independent source (a literal, the registry), not
   by recomputing them the way the code under test does; a test name must describe the behavior it
   actually exercises.

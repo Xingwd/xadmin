@@ -9,10 +9,14 @@ SQLModel models in the `models/` package (one module per entity, re-exported fro
 configuration in `core`, and Alembic migrations in `alembic`. Backend tests mirror these areas
 under `backend/tests`.
 
-Frontend code lives in `frontend/app`: pages under `pages`, the root shell in `app.vue`,
-generated API client files in `client`, and styles in `assets/css`. Nuxt configuration is in
-`frontend/nuxt.config.ts`; i18n messages live in `frontend/i18n/locales`. Static assets are
-in `frontend/public`. The built SPA is written to `backend/app/frontend` and served by FastAPI.
+Frontend code lives in `frontend/app`: auth pages and the catch-all menu route under `pages`,
+page components under `views` (resolved by logical component name through
+`utils/view-registry.ts`), menu/navigation helpers in `utils/menus.ts` and `composables/useMenus.ts`,
+the root shell in `app.vue`, generated API client files in `client`, and styles in `assets/css`.
+Nuxt configuration is in `frontend/nuxt.config.ts`; local Nuxt modules live in `frontend/modules`
+(currently `lucide-icons.ts` for the locally bundled Lucide icon names); i18n messages live in
+`frontend/i18n/locales`. Static assets are in `frontend/public`. The built SPA is written to
+`backend/app/frontend` and served by FastAPI.
 
 ## Build, Test, and Development Commands
 
@@ -126,11 +130,14 @@ build is present); teardown restores the seeded baseline. The coverage gate (`fa
 Frontend end-to-end tests use Playwright from `frontend/playwright.config.ts`. Keep specs focused on
 user workflows and run `bun run test` before submitting UI changes. Locally the e2e run needs the
 backend (`bun run dev:backend`) and Mailpit (`bun run dev:db`); `bun run test` starts the Nuxt dev
-server itself. Before submitting, also run the suite against the production build the way CI does:
-`bun run build`, then `PLAYWRIGHT_BASE_URL=http://localhost:8000 bun run test` against the served
-app. To serve the build locally, run `cd backend && uv run uvicorn app.main:app --port 8000` (leave
-`FASTAPI_ENV` as configured in `.env`; settings only accepts `development` or unset, and
-`app.frontend()` serves `backend/app/frontend` either way). Specs that create users import `test`
+server itself, and that dev server **empties `backend/app/frontend`** on start. Before submitting,
+also run the suite against the production build the way CI does: `bun run build` (again after any
+dev-server run), then `PLAYWRIGHT_BASE_URL=http://localhost:8000 bun run test` against the served
+app. `bun run typecheck` also runs `tsc -p frontend/tsconfig.tests.json` over `frontend/tests`, so
+Playwright specs are typechecked too. To serve the build locally, run
+`cd backend && uv run uvicorn app.main:app --port 8000` (leave `FASTAPI_ENV` as configured in
+`.env`; settings only accepts `development` or unset, and `app.frontend()` serves
+`backend/app/frontend` either way). Specs that create users import `test`
 from `tests/fixtures.ts` and push the email into `createdUsers`, which deletes those rows on
 teardown. Mailpit-delivered emails (the new-account email sent when an admin creates a user, and
 password recovery) are asserted in `tests/emails.spec.ts` and `tests/reset-password.spec.ts`.
@@ -185,6 +192,17 @@ client code.
 - Playwright locators must resolve uniquely: substring matches like `heading { name: '条目' }`
   also match "还没有任何条目" and `getByText('...')` can hit both a toast and its title. Use
   `exact: true` or a `data-testid` so parallel runs don't flake (CI's `retries: 2` can hide it).
+  Toast stacking is covered in `CODING_STANDARDS.md`.
+- Menu icons come from the database, so `@nuxt/icon` cannot scan them at build time: `nuxt.config.ts`
+  sets `icon.provider: 'none'` and bundles the whole `@iconify-json/lucide` set locally via
+  `clientBundle.icons`, with `clientBundle.sizeLimitKb: 0` (about 2300 icons / 720KB). The remote
+  Iconify API is off. `frontend/modules/lucide-icons.ts` must import from `nuxt/kit` (`@nuxt/kit` is
+  not resolvable from `frontend/`), writes `lucide-icon-names.ts` with `write: true`, and keeps
+  `lucideIconNames` bare (`star`); `lucideCollectionIcons` adds the `lucide:` prefix for the bundle.
+- `bun run dev` (and Playwright's `webServer`, which runs it when `PLAYWRIGHT_BASE_URL` is unset)
+  empties `backend/app/frontend` on start. A backend started earlier then serves 500
+  (`RuntimeError: Frontend fallback file 'index.html' does not exist`). Run `bun run build` again
+  before serving or testing the production build.
 
 ## Security & Configuration Tips
 

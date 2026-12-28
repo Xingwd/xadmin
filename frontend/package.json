@@ -8,7 +8,7 @@
     "build": "nuxt generate",
     "preview": "nuxt preview",
     "lint": "nuxt prepare && eslint .",
-    "typecheck": "nuxt typecheck",
+    "typecheck": "nuxt typecheck && tsc -p tsconfig.tests.json",
     "generate-client": "openapi-ts",
     "test": "bunx playwright test",
     "test:ui": "bunx playwright test --ui"
