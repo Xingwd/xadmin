@@ -85,7 +85,9 @@
       "admin": "Admin",
       "settings": "Settings",
       "roles": "Roles",
-      "permissions": "Permissions"
+      "permissions": "Permissions",
+      "users": "Users",
+      "menus": "Menus"
     },
     "user": {
       "menuLabel": "User menu",
@@ -433,6 +435,105 @@
       "codeRequired": "Permission code is required",
       "codePattern": "Permission code must look like {'<'}domain{'>'}:{'<'}resource{'>'}:{'<'}action{'>'}, e.g. ui:report:view",
       "titleRequired": "Title is required"
+    }
+  },
+  "menus": {
+    "pageDescription": "Manage navigation menus, directories and visibility permissions",
+    "add": "Add Menu",
+    "searchPlaceholder": "Search menu title or code",
+    "search": "Search",
+    "reset": "Reset",
+    "refresh": "Refresh",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "loadError": "Failed to load menus",
+    "retry": "Retry",
+    "table": {
+      "title": "Title",
+      "icon": "Icon",
+      "type": "Type",
+      "component": "Component",
+      "path": "Path",
+      "visibility": "Visibility",
+      "weight": "Sort",
+      "status": "Status",
+      "noMenus": "No menus",
+      "noMenusDescription": "Click \"Add Menu\" to create one",
+      "noComponent": "—",
+      "noVisibility": "All users",
+      "toggleExpand": "Expand or collapse {title}",
+      "total": "{count} total"
+    },
+    "type": {
+      "dir": "Directory",
+      "tab": "Tab",
+      "iframe": "Iframe",
+      "link": "External link"
+    },
+    "status": {
+      "enabled": "Enabled",
+      "disabled": "Disabled"
+    },
+    "fields": {
+      "parent": "Parent menu",
+      "parentRoot": "Top level",
+      "title": "Title",
+      "code": "Code",
+      "codeHelp": "Globally unique, used as route name and audit key, e.g. system.users",
+      "itemType": "Menu type",
+      "path": "Path",
+      "pathHelp": "Without leading /, e.g. system/users",
+      "component": "Logical component",
+      "componentHelp": "Defaults to the menu code when empty; use a registry key, never a file path",
+      "url": "URL",
+      "icon": "Icon",
+      "iconPlaceholder": "Search icon name",
+      "visibility": "Visibility permission",
+      "visibilityPlaceholder": "Leave empty to make it visible to every signed-in user",
+      "visibilityHelp": "When set, only users holding this permission can see the menu. Iframe and external links usually rely on a UI-only permission.",
+      "remark": "Remark",
+      "weight": "Sort",
+      "cache": "Cache",
+      "status": "Status"
+    },
+    "create": {
+      "title": "Add Menu",
+      "description": "Fill in the details below to add a menu or directory."
+    },
+    "edit": {
+      "title": "Edit Menu",
+      "description": "Update the menu details, icon and visibility."
+    },
+    "delete": {
+      "title": "Delete Menu",
+      "description": "This menu will be permanently deleted and its children will be lifted to its parent. Are you sure? You will not be able to undo this action.",
+      "confirm": "Delete"
+    },
+    "actions": {
+      "label": "Actions",
+      "edit": "Edit Menu",
+      "delete": "Delete Menu",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "messages": {
+      "created": "Menu created successfully",
+      "updated": "Menu updated successfully",
+      "deleted": "Menu deleted successfully"
+    },
+    "errors": {
+      "operationFailed": "Something went wrong, please try again",
+      "deleteFailed": "Failed to delete the menu",
+      "permissionOptionsFailed": "Failed to load permission options. Saving keeps the existing visibility permission.",
+      "retry": "Retry"
+    },
+    "validation": {
+      "titleRequired": "Menu title is required",
+      "codeRequired": "Menu code is required",
+      "pathRequired": "Menu path is required",
+      "urlRequired": "Menu URL is required",
+      "urlInvalid": "Please enter a valid URL",
+      "iconInvalid": "Icon must start with i-lucide-"
     }
   }
 }

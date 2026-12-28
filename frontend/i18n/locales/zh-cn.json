@@ -85,7 +85,9 @@
       "admin": "管理",
       "settings": "设置",
       "roles": "角色管理",
-      "permissions": "权限管理"
+      "permissions": "权限管理",
+      "users": "用户管理",
+      "menus": "菜单管理"
     },
     "user": {
       "menuLabel": "用户菜单",
@@ -433,6 +435,105 @@
       "codeRequired": "请输入权限码",
       "codePattern": "权限码格式为 {'<'}domain{'>'}:{'<'}resource{'>'}:{'<'}action{'>'}，例如 ui:report:view",
       "titleRequired": "请输入名称"
+    }
+  },
+  "menus": {
+    "pageDescription": "管理后台导航菜单、目录与可见性权限",
+    "add": "新增菜单",
+    "searchPlaceholder": "搜索菜单标题或标识",
+    "search": "搜索",
+    "reset": "重置",
+    "refresh": "刷新",
+    "expandAll": "展开全部",
+    "collapseAll": "收起全部",
+    "loadError": "加载菜单列表失败",
+    "retry": "重试",
+    "table": {
+      "title": "标题",
+      "icon": "图标",
+      "type": "类型",
+      "component": "组件",
+      "path": "路径",
+      "visibility": "可见权限",
+      "weight": "排序",
+      "status": "状态",
+      "noMenus": "暂无菜单",
+      "noMenusDescription": "点击“新增菜单”开始创建",
+      "noComponent": "—",
+      "noVisibility": "所有用户",
+      "toggleExpand": "展开或收起 {title}",
+      "total": "共 {count} 项"
+    },
+    "type": {
+      "dir": "目录",
+      "tab": "选项卡",
+      "iframe": "Iframe",
+      "link": "站外链接"
+    },
+    "status": {
+      "enabled": "启用",
+      "disabled": "禁用"
+    },
+    "fields": {
+      "parent": "上级菜单",
+      "parentRoot": "顶级菜单",
+      "title": "标题",
+      "code": "标识",
+      "codeHelp": "全局唯一，用于路由名和操作日志，如 system.users",
+      "itemType": "菜单类型",
+      "path": "路由路径",
+      "pathHelp": "无需以 / 开头，如 system/users",
+      "component": "逻辑组件名",
+      "componentHelp": "留空则默认等于菜单标识；只填组件注册表键，不要填文件路径",
+      "url": "链接地址",
+      "icon": "图标",
+      "iconPlaceholder": "搜索图标名称",
+      "visibility": "可见权限",
+      "visibilityPlaceholder": "留空表示所有登录用户可见",
+      "visibilityHelp": "选择权限后，只有持有该权限的用户能看到此菜单；iframe 和站外链接通常使用 UI-only 权限",
+      "remark": "备注",
+      "weight": "排序",
+      "cache": "缓存",
+      "status": "状态"
+    },
+    "create": {
+      "title": "新增菜单",
+      "description": "填写以下信息以创建菜单或目录。"
+    },
+    "edit": {
+      "title": "编辑菜单",
+      "description": "修改菜单信息、图标与可见性。"
+    },
+    "delete": {
+      "title": "删除菜单",
+      "description": "该菜单将被永久删除，其子菜单会提升到上一级。确定继续吗？此操作无法撤销。",
+      "confirm": "删除"
+    },
+    "actions": {
+      "label": "操作",
+      "edit": "编辑菜单",
+      "delete": "删除菜单",
+      "save": "保存",
+      "cancel": "取消"
+    },
+    "messages": {
+      "created": "菜单创建成功",
+      "updated": "菜单更新成功",
+      "deleted": "菜单删除成功"
+    },
+    "errors": {
+      "operationFailed": "操作失败，请稍后重试",
+      "deleteFailed": "删除菜单失败",
+      "permissionOptionsFailed": "权限选项加载失败，保存时将保留原有可见权限。",
+      "retry": "重试"
+    },
+    "validation": {
+      "titleRequired": "请输入菜单标题",
+      "codeRequired": "请输入菜单标识",
+      "pathRequired": "请输入路由路径",
+      "urlRequired": "请输入链接地址",
+      "urlInvalid": "请输入正确的 URL",
+      "iconInvalid": "图标需以 i-lucide- 开头"
     }
   }
 }

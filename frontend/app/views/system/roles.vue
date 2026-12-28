@@ -4,8 +4,6 @@ import { UBadge, UButton, UCheckbox, USwitch } from '#components'
 import { RolesService, type RolePublic } from '~/client'
 import { PERMISSIONS } from '~/utils/permissions'
 
-definePageMeta({ layout: 'default' })
-
 const { t } = useI18n()
 const { hasPermission } = usePermission()
 

@@ -8,13 +8,13 @@ test.use({ storageState: { cookies: [], origins: [] } })
 test.describe('Admin page (superuser)', () => {
   test.beforeEach(async ({ page }) => {
     await logInUser(page, firstSuperuser, firstSuperuserPassword)
-    await page.goto('/admin')
+    await page.goto('/system/users')
   })
 
   test('is accessible and shows the heading and Add User button', async ({
     page,
   }) => {
-    await expect(page.getByRole('heading', { name: '管理' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '用户管理', exact: true })).toBeVisible()
     await expect(page.getByText('管理用户账号与权限')).toBeVisible()
     await expect(page.getByRole('button', { name: '新增用户' })).toBeVisible()
   })
@@ -180,7 +180,7 @@ test.describe('Admin page (superuser)', () => {
 })
 
 test.describe('Admin page access control', () => {
-  test('non-superuser is redirected away from admin', async ({
+  test('non-superuser is redirected away from users page', async ({
     page,
     request,
     createdUsers,
@@ -191,14 +191,14 @@ test.describe('Admin page access control', () => {
     await createUser(request, { email, password })
 
     await logInUser(page, email, password)
-    await page.goto('/admin')
+    await page.goto('/system/users')
 
     await page.waitForURL('/')
-    await expect(page.getByRole('heading', { name: '管理' })).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: '用户管理', exact: true })).toHaveCount(0)
   })
 
   test('logged-out visitor is redirected to login', async ({ page }) => {
-    await page.goto('/admin')
+    await page.goto('/system/users')
     await page.waitForURL('/login')
   })
 
@@ -213,7 +213,7 @@ test.describe('Admin page access control', () => {
     await createUser(request, { email, password })
 
     await logInUser(page, firstSuperuser, firstSuperuserPassword)
-    await page.goto('/admin')
+    await page.goto('/system/users')
     await expect(page.getByRole('row').filter({ hasText: email })).toBeVisible()
   })
 })

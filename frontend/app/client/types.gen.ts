@@ -131,6 +131,65 @@ export type ItemsPublic = {
 };
 
 /**
+ * MenuCreate
+ */
+export type MenuCreate = {
+    /**
+     * Parent Id
+     */
+    parent_id?: string | null;
+    /**
+     * Code
+     *
+     * 菜单的稳定标识，用于前端路由名与操作日志
+     */
+    code: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Path
+     */
+    path?: string | null;
+    /**
+     * Icon
+     */
+    icon?: string | null;
+    menu_item_type?: MenuItemType | null;
+    /**
+     * Url
+     */
+    url?: string | null;
+    /**
+     * Component
+     */
+    component?: string | null;
+    /**
+     * Remark
+     */
+    remark?: string | null;
+    /**
+     * Cache
+     */
+    cache?: boolean;
+    /**
+     * Weight
+     */
+    weight?: number;
+    /**
+     * Status
+     */
+    status?: boolean;
+    /**
+     * Visibility Permission Id
+     *
+     * 可见性门槛。为空时对全部已登录用户可见
+     */
+    visibility_permission_id?: string | null;
+};
+
+/**
  * MenuItemType
  */
 export type MenuItemType = 'tab' | 'iframe' | 'link';
@@ -155,6 +214,146 @@ export type MenuOption = {
      * Parent Id
      */
     parent_id?: string | null;
+};
+
+/**
+ * MenuTreePublic
+ */
+export type MenuTreePublic = {
+    /**
+     * Parent Id
+     */
+    parent_id?: string | null;
+    /**
+     * Code
+     *
+     * 菜单的稳定标识，用于前端路由名与操作日志
+     */
+    code: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Path
+     */
+    path?: string | null;
+    /**
+     * Icon
+     */
+    icon?: string | null;
+    menu_item_type?: MenuItemType | null;
+    /**
+     * Url
+     */
+    url?: string | null;
+    /**
+     * Component
+     */
+    component?: string | null;
+    /**
+     * Remark
+     */
+    remark?: string | null;
+    /**
+     * Cache
+     */
+    cache?: boolean;
+    /**
+     * Weight
+     */
+    weight?: number;
+    /**
+     * Status
+     */
+    status?: boolean;
+    /**
+     * Visibility Permission Id
+     *
+     * 可见性门槛。为空时对全部已登录用户可见
+     */
+    visibility_permission_id?: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Children
+     */
+    children?: Array<MenuTreePublic> | null;
+};
+
+/**
+ * MenuTreesPublic
+ */
+export type MenuTreesPublic = {
+    /**
+     * Data
+     */
+    data: Array<MenuTreePublic>;
+};
+
+/**
+ * MenuUpdate
+ */
+export type MenuUpdate = {
+    /**
+     * Parent Id
+     */
+    parent_id?: string | null;
+    /**
+     * Code
+     */
+    code?: string | null;
+    /**
+     * Title
+     */
+    title?: string | null;
+    /**
+     * Path
+     */
+    path?: string | null;
+    /**
+     * Icon
+     */
+    icon?: string | null;
+    menu_item_type?: MenuItemType | null;
+    /**
+     * Url
+     */
+    url?: string | null;
+    /**
+     * Component
+     */
+    component?: string | null;
+    /**
+     * Remark
+     */
+    remark?: string | null;
+    /**
+     * Cache
+     */
+    cache?: boolean | null;
+    /**
+     * Weight
+     */
+    weight?: number | null;
+    /**
+     * Status
+     */
+    status?: boolean | null;
+    /**
+     * Visibility Permission Id
+     */
+    visibility_permission_id?: string | null;
 };
 
 /**
@@ -1552,6 +1751,63 @@ export type rolesReplaceRolePermissionsResponses = {
 
 export type rolesReplaceRolePermissionsResponse = rolesReplaceRolePermissionsResponses[keyof rolesReplaceRolePermissionsResponses];
 
+export type menusReadMenusData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Quick Search
+         *
+         * Quick search
+         */
+        quick_search?: string | null;
+    };
+    url: '/api/v1/menus/';
+};
+
+export type menusReadMenusErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type menusReadMenusError = menusReadMenusErrors[keyof menusReadMenusErrors];
+
+export type menusReadMenusResponses = {
+    /**
+     * Successful Response
+     */
+    200: MenuTreesPublic;
+};
+
+export type menusReadMenusResponse = menusReadMenusResponses[keyof menusReadMenusResponses];
+
+export type menusCreateMenuData = {
+    body: MenuCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/menus/';
+};
+
+export type menusCreateMenuErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type menusCreateMenuError = menusCreateMenuErrors[keyof menusCreateMenuErrors];
+
+export type menusCreateMenuResponses = {
+    /**
+     * Successful Response
+     */
+    201: MenuTreePublic;
+};
+
+export type menusCreateMenuResponse = menusCreateMenuResponses[keyof menusCreateMenuResponses];
+
 export type menusReadMenuOptionsData = {
     body?: never;
     path?: never;
@@ -1569,6 +1825,96 @@ export type menusReadMenuOptionsResponses = {
 };
 
 export type menusReadMenuOptionsResponse = menusReadMenuOptionsResponses[keyof menusReadMenuOptionsResponses];
+
+export type menusDeleteMenuData = {
+    body?: never;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/menus/{id}';
+};
+
+export type menusDeleteMenuErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type menusDeleteMenuError = menusDeleteMenuErrors[keyof menusDeleteMenuErrors];
+
+export type menusDeleteMenuResponses = {
+    /**
+     * Successful Response
+     */
+    200: Message;
+};
+
+export type menusDeleteMenuResponse = menusDeleteMenuResponses[keyof menusDeleteMenuResponses];
+
+export type menusReadMenuData = {
+    body?: never;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/menus/{id}';
+};
+
+export type menusReadMenuErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type menusReadMenuError = menusReadMenuErrors[keyof menusReadMenuErrors];
+
+export type menusReadMenuResponses = {
+    /**
+     * Successful Response
+     */
+    200: MenuTreePublic;
+};
+
+export type menusReadMenuResponse = menusReadMenuResponses[keyof menusReadMenuResponses];
+
+export type menusUpdateMenuData = {
+    body: MenuUpdate;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/menus/{id}';
+};
+
+export type menusUpdateMenuErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type menusUpdateMenuError = menusUpdateMenuErrors[keyof menusUpdateMenuErrors];
+
+export type menusUpdateMenuResponses = {
+    /**
+     * Successful Response
+     */
+    200: MenuTreePublic;
+};
+
+export type menusUpdateMenuResponse = menusUpdateMenuResponses[keyof menusUpdateMenuResponses];
 
 export type permissionsReadPermissionOptionsData = {
     body?: never;

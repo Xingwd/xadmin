@@ -1,53 +1,6 @@
 <script setup lang="ts">
-import { PERMISSIONS } from '~/utils/permissions'
-
-type NavItem = {
-  label: string
-  icon: string
-  to: string
-  exact: boolean
-}
-
 const { t } = useI18n()
-const { hasPermission } = usePermission()
-
-const navItems = computed<NavItem[]>(() => {
-  const items: NavItem[] = [
-    { label: t('shell.nav.dashboard'), icon: 'i-lucide-house', to: '/', exact: true },
-    { label: t('shell.nav.items'), icon: 'i-lucide-briefcase', to: '/items', exact: true },
-  ]
-  if (hasPermission(PERMISSIONS.SYSTEM_ROLE_READ)) {
-    items.push({
-      label: t('shell.nav.roles'),
-      icon: 'i-lucide-shield',
-      to: '/system/roles',
-      exact: true,
-    })
-  }
-  if (hasPermission(PERMISSIONS.SYSTEM_PERMISSION_READ)) {
-    items.push({
-      label: t('shell.nav.permissions'),
-      icon: 'i-lucide-lock',
-      to: '/system/permissions',
-      exact: true,
-    })
-  }
-  if (hasPermission(PERMISSIONS.SYSTEM_USER_READ)) {
-    items.push({
-      label: t('shell.nav.admin'),
-      icon: 'i-lucide-users',
-      to: '/admin',
-      exact: true,
-    })
-  }
-  items.push({
-    label: t('shell.nav.settings'),
-    icon: 'i-lucide-settings',
-    to: '/settings',
-    exact: true,
-  })
-  return items
-})
+const { navItems } = useMenus()
 </script>
 
 <template>

@@ -23,7 +23,7 @@ test.describe('authenticated shell', () => {
     page,
   }) => {
     const nav = page.getByRole('navigation', { name: '主导航' })
-    for (const label of ['仪表盘', '条目', '角色管理', '管理']) {
+    for (const label of ['仪表盘', '条目', '角色管理', '用户管理']) {
       await expect(
         nav.getByRole('link', { name: label, exact: true }),
       ).toBeVisible()
@@ -58,7 +58,7 @@ test.describe('authenticated shell', () => {
   test('user menu navigates to settings', async ({ page }) => {
     await page.getByTestId('user-menu').click()
     await page.getByRole('menuitem', { name: '用户设置' }).click()
-    await page.waitForURL('/settings')
+    await page.waitForURL('/routine/user-info')
     await expect(
       page.getByRole('tab', { name: '我的资料' }),
     ).toBeVisible()
@@ -82,9 +82,9 @@ test.describe('regular user shell', () => {
     await expect(nav.getByRole('link', { name: '仪表盘', exact: true })).toBeVisible()
     await expect(nav.getByRole('link', { name: '条目', exact: true })).toBeVisible()
     await expect(nav.getByRole('link', { name: '角色管理', exact: true })).toHaveCount(0)
-    await expect(nav.getByRole('link', { name: '管理', exact: true })).toHaveCount(0)
+    await expect(nav.getByRole('link', { name: '用户管理', exact: true })).toHaveCount(0)
 
-    await page.goto('/admin')
+    await page.goto('/system/users')
     await page.waitForURL('/')
   })
 })
@@ -122,7 +122,7 @@ test.describe('narrow viewport', () => {
   })
 
   test('content area scrolls without horizontal overflow', async ({ page }) => {
-    await page.goto('/settings')
+    await page.goto('/routine/user-info')
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     )

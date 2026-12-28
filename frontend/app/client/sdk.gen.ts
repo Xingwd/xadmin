@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, type Options as Options2, type RequestResult, type TDataShape, urlSearchParamsBodySerializer } from './client';
 import { client } from './client.gen';
-import type { itemsCreateItemData, itemsCreateItemErrors, itemsCreateItemResponses, itemsDeleteItemData, itemsDeleteItemErrors, itemsDeleteItemResponses, itemsReadItemData, itemsReadItemErrors, itemsReadItemResponses, itemsReadItemsData, itemsReadItemsErrors, itemsReadItemsResponses, itemsUpdateItemData, itemsUpdateItemErrors, itemsUpdateItemResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginRecoverPasswordData, loginRecoverPasswordErrors, loginRecoverPasswordHtmlContentData, loginRecoverPasswordHtmlContentErrors, loginRecoverPasswordHtmlContentResponses, loginRecoverPasswordResponses, loginResetPasswordData, loginResetPasswordErrors, loginResetPasswordResponses, loginTestTokenData, loginTestTokenResponses, menusReadMenuOptionsData, menusReadMenuOptionsResponses, permissionsCreatePermissionData, permissionsCreatePermissionErrors, permissionsCreatePermissionResponses, permissionsDeletePermissionData, permissionsDeletePermissionErrors, permissionsDeletePermissionResponses, permissionsReadPermissionOptionsData, permissionsReadPermissionOptionsResponses, permissionsReadPermissionsData, permissionsReadPermissionsErrors, permissionsReadPermissionsResponses, permissionsUpdatePermissionData, permissionsUpdatePermissionErrors, permissionsUpdatePermissionResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, rolesCreateRoleData, rolesCreateRoleErrors, rolesCreateRoleResponses, rolesDeleteRoleData, rolesDeleteRoleErrors, rolesDeleteRoleResponses, rolesDeleteRolesBatchData, rolesDeleteRolesBatchErrors, rolesDeleteRolesBatchResponses, rolesReadRoleData, rolesReadRoleErrors, rolesReadRoleResponses, rolesReadRolesData, rolesReadRolesErrors, rolesReadRolesResponses, rolesReplaceRolePermissionsData, rolesReplaceRolePermissionsErrors, rolesReplaceRolePermissionsResponses, rolesUpdateRoleData, rolesUpdateRoleErrors, rolesUpdateRoleResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserMeData, usersDeleteUserMeResponses, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersRegisterUserData, usersRegisterUserErrors, usersRegisterUserResponses, usersReplaceUserRolesData, usersReplaceUserRolesErrors, usersReplaceUserRolesResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses, utilsHealthCheckData, utilsHealthCheckResponses, utilsTestEmailData, utilsTestEmailErrors, utilsTestEmailResponses } from './types.gen';
+import type { itemsCreateItemData, itemsCreateItemErrors, itemsCreateItemResponses, itemsDeleteItemData, itemsDeleteItemErrors, itemsDeleteItemResponses, itemsReadItemData, itemsReadItemErrors, itemsReadItemResponses, itemsReadItemsData, itemsReadItemsErrors, itemsReadItemsResponses, itemsUpdateItemData, itemsUpdateItemErrors, itemsUpdateItemResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginRecoverPasswordData, loginRecoverPasswordErrors, loginRecoverPasswordHtmlContentData, loginRecoverPasswordHtmlContentErrors, loginRecoverPasswordHtmlContentResponses, loginRecoverPasswordResponses, loginResetPasswordData, loginResetPasswordErrors, loginResetPasswordResponses, loginTestTokenData, loginTestTokenResponses, menusCreateMenuData, menusCreateMenuErrors, menusCreateMenuResponses, menusDeleteMenuData, menusDeleteMenuErrors, menusDeleteMenuResponses, menusReadMenuData, menusReadMenuErrors, menusReadMenuOptionsData, menusReadMenuOptionsResponses, menusReadMenuResponses, menusReadMenusData, menusReadMenusErrors, menusReadMenusResponses, menusUpdateMenuData, menusUpdateMenuErrors, menusUpdateMenuResponses, permissionsCreatePermissionData, permissionsCreatePermissionErrors, permissionsCreatePermissionResponses, permissionsDeletePermissionData, permissionsDeletePermissionErrors, permissionsDeletePermissionResponses, permissionsReadPermissionOptionsData, permissionsReadPermissionOptionsResponses, permissionsReadPermissionsData, permissionsReadPermissionsErrors, permissionsReadPermissionsResponses, permissionsUpdatePermissionData, permissionsUpdatePermissionErrors, permissionsUpdatePermissionResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, rolesCreateRoleData, rolesCreateRoleErrors, rolesCreateRoleResponses, rolesDeleteRoleData, rolesDeleteRoleErrors, rolesDeleteRoleResponses, rolesDeleteRolesBatchData, rolesDeleteRolesBatchErrors, rolesDeleteRolesBatchResponses, rolesReadRoleData, rolesReadRoleErrors, rolesReadRoleResponses, rolesReadRolesData, rolesReadRolesErrors, rolesReadRolesResponses, rolesReplaceRolePermissionsData, rolesReplaceRolePermissionsErrors, rolesReplaceRolePermissionsResponses, rolesUpdateRoleData, rolesUpdateRoleErrors, rolesUpdateRoleResponses, usersCreateUserData, usersCreateUserErrors, usersCreateUserResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserMeData, usersDeleteUserMeResponses, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersRegisterUserData, usersRegisterUserErrors, usersRegisterUserResponses, usersReplaceUserRolesData, usersReplaceUserRolesErrors, usersReplaceUserRolesResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserData, usersUpdateUserErrors, usersUpdateUserMeData, usersUpdateUserMeErrors, usersUpdateUserMeResponses, usersUpdateUserResponses, utilsHealthCheckData, utilsHealthCheckResponses, utilsTestEmailData, utilsTestEmailErrors, utilsTestEmailResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -367,6 +367,36 @@ export class RolesService {
 
 export class MenusService {
     /**
+     * Read Menus
+     *
+     * Read the menu tree.
+     */
+    public static readMenus<ThrowOnError extends boolean = false>(options?: Options<menusReadMenusData, ThrowOnError>): RequestResult<menusReadMenusResponses, menusReadMenusErrors, ThrowOnError> {
+        return (options?.client ?? client).get<menusReadMenusResponses, menusReadMenusErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/menus/',
+            ...options
+        });
+    }
+    
+    /**
+     * Create Menu
+     *
+     * Create a menu. Tab menus default their component to the menu code.
+     */
+    public static createMenu<ThrowOnError extends boolean = false>(options: Options<menusCreateMenuData, ThrowOnError>): RequestResult<menusCreateMenuResponses, menusCreateMenuErrors, ThrowOnError> {
+        return (options.client ?? client).post<menusCreateMenuResponses, menusCreateMenuErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/menus/',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
      * Read Menu Options
      *
      * Read a flat menu list for selector controls.
@@ -376,6 +406,49 @@ export class MenusService {
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/api/v1/menus/options',
             ...options
+        });
+    }
+    
+    /**
+     * Delete Menu
+     *
+     * Delete a menu. Children are lifted to the deleted menu's parent.
+     */
+    public static deleteMenu<ThrowOnError extends boolean = false>(options: Options<menusDeleteMenuData, ThrowOnError>): RequestResult<menusDeleteMenuResponses, menusDeleteMenuErrors, ThrowOnError> {
+        return (options.client ?? client).delete<menusDeleteMenuResponses, menusDeleteMenuErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/menus/{id}',
+            ...options
+        });
+    }
+    
+    /**
+     * Read Menu
+     *
+     * Read a menu by id.
+     */
+    public static readMenu<ThrowOnError extends boolean = false>(options: Options<menusReadMenuData, ThrowOnError>): RequestResult<menusReadMenuResponses, menusReadMenuErrors, ThrowOnError> {
+        return (options.client ?? client).get<menusReadMenuResponses, menusReadMenuErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/menus/{id}',
+            ...options
+        });
+    }
+    
+    /**
+     * Update Menu
+     *
+     * Update a menu.
+     */
+    public static updateMenu<ThrowOnError extends boolean = false>(options: Options<menusUpdateMenuData, ThrowOnError>): RequestResult<menusUpdateMenuResponses, menusUpdateMenuErrors, ThrowOnError> {
+        return (options.client ?? client).put<menusUpdateMenuResponses, menusUpdateMenuErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/menus/{id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
         });
     }
 }

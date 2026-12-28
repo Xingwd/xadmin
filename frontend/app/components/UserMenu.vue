@@ -7,6 +7,11 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const auth = useAuthStore()
+const { pathForCode } = useMenus()
+
+const settingsPath = computed(
+  () => pathForCode('routine.user-info') ?? '/routine/user-info',
+)
 
 const avatarText = computed(() => {
   const name = auth.user?.full_name || auth.user?.email || '?'
@@ -30,7 +35,7 @@ const items = computed<DropdownMenuItem[][]>(() => [
     {
       label: t('shell.user.settings'),
       icon: 'i-lucide-settings',
-      to: '/settings',
+      to: settingsPath.value,
     },
     {
       label: t('shell.user.logout'),

@@ -30,7 +30,7 @@ def test_get_users_superuser_me(
     assert current_user["username"] == settings.FIRST_SUPERUSER
     assert current_user["permissions"] == ["*"]
     root_codes = [menu["code"] for menu in current_user["menus"]]
-    assert {"home", "routine", "system"} <= set(root_codes)
+    assert {"dashboard", "routine", "system"} <= set(root_codes)
 
 
 def test_get_users_normal_user_me(

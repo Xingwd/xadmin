@@ -8,8 +8,6 @@ import {
 } from '~/client'
 import { PERMISSIONS } from '~/utils/permissions'
 
-definePageMeta({ layout: 'default' })
-
 const { t } = useI18n()
 const { hasPermission } = usePermission()
 

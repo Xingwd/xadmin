@@ -25,7 +25,7 @@ async function createAndLogin(
 test.describe('user settings shell', () => {
   test.beforeEach(async ({ page }) => {
     await logInUser(page, firstSuperuser, firstSuperuserPassword)
-    await page.goto('/settings')
+    await page.goto('/routine/user-info')
   })
 
   test('shows the page heading and three tabs with profile active by default', async ({
@@ -61,7 +61,7 @@ test.describe('edit user profile', () => {
     createdUsers,
   }) => {
     await createAndLogin(page, request, createdUsers)
-    await page.goto('/settings')
+    await page.goto('/routine/user-info')
     const updatedName = '测试用户二号'
 
     await page.getByRole('button', { name: '编辑' }).click()
@@ -80,7 +80,7 @@ test.describe('edit user profile', () => {
     createdUsers,
   }) => {
     await createAndLogin(page, request, createdUsers)
-    await page.goto('/settings')
+    await page.goto('/routine/user-info')
     const updatedEmail = randomEmail()
 
     await page.getByRole('button', { name: '编辑' }).click()
@@ -99,7 +99,7 @@ test.describe('edit user profile', () => {
     createdUsers,
   }) => {
     await createAndLogin(page, request, createdUsers)
-    await page.goto('/settings')
+    await page.goto('/routine/user-info')
 
     await page.getByRole('button', { name: '编辑' }).click()
     await page.getByLabel('邮箱').fill('')
@@ -114,7 +114,7 @@ test.describe('edit user profile', () => {
     createdUsers,
   }) => {
     const { email } = await createAndLogin(page, request, createdUsers)
-    await page.goto('/settings')
+    await page.goto('/routine/user-info')
 
     await page.getByRole('button', { name: '编辑' }).click()
     await page.getByLabel('姓名').fill('Should Not Persist')
@@ -139,7 +139,7 @@ test.describe('change password', () => {
       createdUsers,
     )
     const newPassword = randomPassword()
-    await page.goto('/settings')
+    await page.goto('/routine/user-info')
     await page.getByRole('tab', { name: '修改密码' }).click()
 
     await page.getByTestId('current-password-input').fill(password)
@@ -162,7 +162,7 @@ test.describe('change password', () => {
     createdUsers,
   }) => {
     const { password } = await createAndLogin(page, request, createdUsers)
-    await page.goto('/settings')
+    await page.goto('/routine/user-info')
     await page.getByRole('tab', { name: '修改密码' }).click()
 
     await page.getByTestId('current-password-input').fill(password)
@@ -179,7 +179,7 @@ test.describe('change password', () => {
     createdUsers,
   }) => {
     const { password } = await createAndLogin(page, request, createdUsers)
-    await page.goto('/settings')
+    await page.goto('/routine/user-info')
     await page.getByRole('tab', { name: '修改密码' }).click()
 
     await page.getByTestId('current-password-input').fill(password)
@@ -196,7 +196,7 @@ test.describe('change password', () => {
     createdUsers,
   }) => {
     const { password } = await createAndLogin(page, request, createdUsers)
-    await page.goto('/settings')
+    await page.goto('/routine/user-info')
     await page.getByRole('tab', { name: '修改密码' }).click()
 
     await page.getByTestId('current-password-input').fill(password)
@@ -215,7 +215,7 @@ test.describe('danger zone', () => {
     createdUsers,
   }) => {
     await createAndLogin(page, request, createdUsers)
-    await page.goto('/settings')
+    await page.goto('/routine/user-info')
     await page.getByRole('tab', { name: '危险区域' }).click()
 
     await page.getByRole('button', { name: '删除账户' }).click()
@@ -225,7 +225,7 @@ test.describe('danger zone', () => {
     await expect(page.getByText('你的账户已成功删除', { exact: true })).toBeVisible()
     await page.waitForURL('/login')
 
-    await page.goto('/settings')
+    await page.goto('/routine/user-info')
     await page.waitForURL('/login')
   })
 
@@ -233,7 +233,7 @@ test.describe('danger zone', () => {
     page,
   }) => {
     await logInUser(page, firstSuperuser, firstSuperuserPassword)
-    await page.goto('/settings')
+    await page.goto('/routine/user-info')
     await page.getByRole('tab', { name: '危险区域' }).click()
 
     await page.getByRole('button', { name: '删除账户' }).click()
@@ -242,7 +242,7 @@ test.describe('danger zone', () => {
     await expect(
       page.getByText('超级用户不允许删除自己的账户', { exact: true }),
     ).toBeVisible()
-    await expect(page).toHaveURL(/\/settings\/?$/)
+    await expect(page).toHaveURL(/\/routine\/user-info\/?$/)
     await expect(page.getByTestId('user-menu')).toBeVisible()
   })
 })
@@ -250,7 +250,7 @@ test.describe('danger zone', () => {
 test.describe('appearance', () => {
   test.beforeEach(async ({ page }) => {
     await logInUser(page, firstSuperuser, firstSuperuserPassword)
-    await page.goto('/settings')
+    await page.goto('/routine/user-info')
   })
 
   test('theme toggle is visible and switches dark mode', async ({ page }) => {

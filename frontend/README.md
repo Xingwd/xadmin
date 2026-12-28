@@ -51,14 +51,19 @@ Commit the changes. The generated client is written to `frontend/app/client`.
 ## Code Structure
 
 - `frontend/app` - The Nuxt application:
-  - `pages` - File-based routes: auth pages (`login`, `signup`, `recover-password`,
-    `reset-password`), the authenticated pages (`index` dashboard, `items`, `admin`, `settings`),
-    and the catch-all 404 page.
+  - `pages` - Auth pages (`login`, `signup`, `recover-password`, `reset-password`) and a single
+    catch-all page that resolves every authenticated path against the user's visible menu tree
+    (`/users/me`). Unknown paths and missing logical components render 404.
+  - `views` - Page components registered by logical component name in
+    `utils/view-registry.ts` (e.g. `system.menus`, `routine.user-info`).
   - `layouts/default.vue` - Authenticated app shell (`UDashboardGroup` with `AppSidebar` and a
-    navbar); auth pages and the 404 page opt out with `definePageMeta({ layout: false })`.
-  - `components` - `AppSidebar`, `UserMenu`, and per-feature components under `Items/`, `Admin/`,
-    and `UserSettings/`.
-  - `middleware/auth.global.ts` - Login guard and superuser-only route guard for `/admin`.
+    navbar driven by the menu tree); auth pages and the 404 page opt out of the layout.
+  - `components` - `AppSidebar`, `UserMenu`, `MenuIframeView`, and per-feature components under
+    `Menus/`, `Items/`, `Admin/`, `Roles/`, `Permissions/`, and `UserSettings/`.
+  - `middleware/auth.global.ts` - Login guard; menu-driven route reachability and standalone 404
+    layout selection.
+  - `modules/lucide-icons.ts` - Exposes the bundled Lucide icon names to the menu icon picker
+    (icons are bundled locally from `@iconify-json/lucide`, no remote Iconify API).
   - `stores/auth.ts` - Token persistence and auth/user API wrappers.
   - `client` - Generated API client (do not hand-edit).
 - `frontend/i18n/locales` - Locale message files (`zh-cn` default, `en`).

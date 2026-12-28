@@ -3,8 +3,6 @@ import type { TableColumn } from '@nuxt/ui'
 import { UBadge } from '#components'
 import { UsersService, type UserPublic } from '~/client'
 
-definePageMeta({ layout: 'default' })
-
 const { t } = useI18n()
 const auth = useAuthStore()
 
@@ -108,13 +106,13 @@ const columns = computed<TableColumn<UserPublic>[]>(() => [
   },
 ])
 
-useSeoMeta({ title: () => `${t('shell.nav.admin')} - ${t('app.title')}` })
+useSeoMeta({ title: () => `${t('shell.nav.users')} - ${t('app.title')}` })
 </script>
 
 <template>
   <div class="flex flex-col gap-6">
     <UPageHeader
-      :title="t('shell.nav.admin')"
+      :title="t('shell.nav.users')"
       :description="t('admin.pageDescription')"
       class="border-b-0 py-0"
       :ui="{ wrapper: 'flex-col sm:flex-row sm:items-center sm:justify-between' }"

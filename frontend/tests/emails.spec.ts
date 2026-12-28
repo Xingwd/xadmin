@@ -16,7 +16,7 @@ test('admin creating a user sends the new account email to Mailpit', async ({
   createdUsers.push(email)
 
   await logInUser(page, firstSuperuser, firstSuperuserPassword)
-  await page.goto('/admin')
+  await page.goto('/system/users')
   await page.getByRole('button', { name: '新增用户' }).click()
   await page.getByPlaceholder('邮箱').fill(email)
   await page.getByPlaceholder('设置密码').first().fill(password)

@@ -1,5 +1,6 @@
 import uuid
 from collections.abc import Sequence
+from datetime import UTC, datetime
 
 from sqlmodel import Session, col, func, select
 
@@ -9,6 +10,7 @@ from app.crud.common import handle_quick_search
 from app.models import (
     Menu,
     MenuCreate,
+    MenuItemType,
     MenuOption,
     MenuTreePublic,
     MenuTreesPublic,
@@ -29,7 +31,10 @@ def get_menu_by_id(*, session: Session, id: uuid.UUID) -> Menu | None:
 
 
 def create_menu(*, session: Session, menu_in: MenuCreate) -> Menu:
-    menu = Menu.model_validate(menu_in)
+    data = menu_in.model_dump()
+    if data.get("menu_item_type") == MenuItemType.tab and not data.get("component"):
+        data["component"] = data["code"]
+    menu = Menu.model_validate(data)
     session.add(menu)
     session.commit()
     session.refresh(menu)
@@ -37,7 +42,21 @@ def create_menu(*, session: Session, menu_in: MenuCreate) -> Menu:
 
 
 def update_menu(*, session: Session, menu: Menu, menu_in: MenuUpdate) -> Menu:
-    menu.sqlmodel_update(menu_in.model_dump(exclude_unset=True))
+    data = menu_in.model_dump(exclude_unset=True)
+    effective_type = data.get("menu_item_type", menu.menu_item_type)
+    effective_code = data.get("code", menu.code)
+    if effective_type == MenuItemType.tab:
+        # 逻辑组件名默认等于 code：改 code 而未显式指定 component 时保持同步
+        if "component" in data:
+            if not data["component"]:
+                data["component"] = effective_code
+        elif effective_code and menu.component in (None, "", menu.code):
+            data["component"] = effective_code
+    elif "component" not in data:
+        # iframe/link/目录不需要组件，切换类型时清掉旧值
+        data["component"] = None
+    menu.sqlmodel_update(data)
+    menu.updated_at = datetime.now(UTC)
     session.add(menu)
     session.commit()
     session.refresh(menu)

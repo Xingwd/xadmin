@@ -2,8 +2,6 @@
 import type { TableColumn } from '@nuxt/ui'
 import { ItemsService, type ItemPublic } from '~/client'
 
-definePageMeta({ layout: 'default' })
-
 const { t } = useI18n()
 
 const {

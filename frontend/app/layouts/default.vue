@@ -1,18 +1,8 @@
 <script setup lang="ts">
 const { t } = useI18n()
-const route = useRoute()
+const { currentMenu } = useMenus()
 
-const pageTitle = computed(() => {
-  const titles: Record<string, string> = {
-    '/': t('shell.nav.dashboard'),
-    '/items': t('shell.nav.items'),
-    '/admin': t('shell.nav.admin'),
-    '/system/roles': t('shell.nav.roles'),
-    '/system/permissions': t('shell.nav.permissions'),
-    '/settings': t('shell.user.settings'),
-  }
-  return titles[route.path] ?? t('app.title')
-})
+const pageTitle = computed(() => currentMenu.value?.title ?? t('app.title'))
 </script>
 
 <template>
