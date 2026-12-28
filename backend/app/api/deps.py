@@ -1,7 +1,7 @@
 from collections.abc import Callable, Generator
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from jwt.exceptions import InvalidTokenError
 from pydantic import ValidationError
@@ -31,7 +31,7 @@ SessionDep = Annotated[Session, Depends(get_db)]
 TokenDep = Annotated[str, Depends(reusable_oauth2)]
 
 
-def get_current_user(session: SessionDep, token: TokenDep) -> User:
+def get_current_user(session: SessionDep, token: TokenDep, request: Request) -> User:
     """Authenticate the caller. Authorization is never decided here."""
     try:
         payload = decode_token(token)
@@ -55,6 +55,8 @@ def get_current_user(session: SessionDep, token: TokenDep) -> User:
             detail="Inactive user",
             headers={"WWW-Authenticate": "Bearer"},
         )
+    # 供审计中间件读取操作人；授权判断不依赖它
+    request.state.user = user
     return user
 
 
@@ -68,7 +70,12 @@ def require_permission(*codes: str) -> Callable[..., User]:
     through ``core.authorization`` and nowhere else.
     """
 
-    def dependency(session: SessionDep, current_user: CurrentUser) -> User:
+    def dependency(
+        session: SessionDep, current_user: CurrentUser, request: Request
+    ) -> User:
+        if codes:
+            # 供审计中间件使用；在鉴权失败前写入，403 也能记录操作码
+            request.state.permission_code = codes[0]
         if not has_all_permissions(session=session, user=current_user, codes=codes):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,

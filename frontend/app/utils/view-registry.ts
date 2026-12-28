@@ -13,6 +13,7 @@ const loaders: Record<string, () => Promise<Component>> = {
   'system.roles': () => import('~/views/system/roles.vue'),
   'system.permissions': () => import('~/views/system/permissions.vue'),
   'system.menus': () => import('~/views/system/menus.vue'),
+  'system.operation-logs': () => import('~/views/system/operation-logs.vue'),
   'routine.user-info': () => import('~/views/routine/userInfo.vue'),
 }
 

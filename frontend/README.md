@@ -55,11 +55,13 @@ Commit the changes. The generated client is written to `frontend/app/client`.
     catch-all page that resolves every authenticated path against the user's visible menu tree
     (`/users/me`). Unknown paths and missing logical components render 404.
   - `views` - Page components registered by logical component name in
-    `utils/view-registry.ts` (e.g. `system.menus`, `routine.user-info`).
+    `utils/view-registry.ts` (e.g. `system.menus`, `system.operation-logs`,
+    `routine.user-info`).
   - `layouts/default.vue` - Authenticated app shell (`UDashboardGroup` with `AppSidebar` and a
     navbar driven by the menu tree); auth pages and the 404 page opt out of the layout.
   - `components` - `AppSidebar`, `UserMenu`, `MenuIframeView`, and per-feature components under
-    `Menus/`, `Items/`, `Admin/`, `Roles/`, `Permissions/`, and `UserSettings/`.
+    `Menus/`, `Items/`, `Admin/`, `Roles/`, `Permissions/`, `OperationLogs/`, and
+    `UserSettings/`.
   - `middleware/auth.global.ts` - Login guard; menu-driven route reachability and standalone 404
     layout selection.
   - `modules/lucide-icons.ts` - Exposes the bundled Lucide icon names to the menu icon picker

@@ -4,6 +4,7 @@ from app.api.routes import (
     items,
     login,
     menus,
+    operation_logs,
     permissions,
     private,
     roles,
@@ -19,6 +20,9 @@ api_router.include_router(roles.router, prefix="/roles", tags=["roles"])
 api_router.include_router(menus.router, prefix="/menus", tags=["menus"])
 api_router.include_router(
     permissions.router, prefix="/permissions", tags=["permissions"]
+)
+api_router.include_router(
+    operation_logs.router, prefix="/operation-logs", tags=["operation-logs"]
 )
 api_router.include_router(utils.router)
 api_router.include_router(items.router)

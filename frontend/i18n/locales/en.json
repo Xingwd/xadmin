@@ -87,7 +87,8 @@
       "roles": "Roles",
       "permissions": "Permissions",
       "users": "Users",
-      "menus": "Menus"
+      "menus": "Menus",
+      "operationLogs": "Operation Logs"
     },
     "user": {
       "menuLabel": "User menu",
@@ -534,6 +535,77 @@
       "urlRequired": "Menu URL is required",
       "urlInvalid": "Please enter a valid URL",
       "iconInvalid": "Icon must start with i-lucide-"
+    }
+  },
+  "operationLogs": {
+    "pageDescription": "View and trace system operation records with search, filters, detail and delete",
+    "searchPlaceholder": "Search title, operator or path",
+    "search": "Search",
+    "reset": "Reset",
+    "refresh": "Refresh",
+    "batchDelete": "Delete selected",
+    "loadError": "Failed to load operation logs",
+    "retry": "Retry",
+    "table": {
+      "id": "ID",
+      "time": "Time",
+      "username": "Operator",
+      "userId": "User ID",
+      "title": "Title",
+      "requestMethod": "Method",
+      "requestPath": "Path",
+      "queryParams": "Query params",
+      "statusCode": "Status code",
+      "permissionCode": "Permission code",
+      "menuCode": "Menu",
+      "noLogs": "No operation logs",
+      "noLogsDescription": "Records appear here after a user performs a permission-protected write or signs in",
+      "selectAll": "Select all on page",
+      "selectRow": "Select log {id}",
+      "total": "{count} total"
+    },
+    "methodFilter": {
+      "label": "Filter by request method",
+      "all": "All methods"
+    },
+    "statusFilter": {
+      "label": "Filter by status code",
+      "all": "All status",
+      "success": "2xx Success",
+      "redirect": "3xx Redirect",
+      "clientError": "4xx Client error",
+      "serverError": "5xx Server error"
+    },
+    "actions": {
+      "label": "Actions",
+      "detail": "View details",
+      "delete": "Delete log",
+      "close": "Close",
+      "cancel": "Cancel"
+    },
+    "detail": {
+      "title": "Operation Log Detail",
+      "description": "View the full record of this operation.",
+      "empty": "—",
+      "loadError": "Failed to load operation log detail"
+    },
+    "delete": {
+      "title": "Delete Operation Log",
+      "description": "This log will be permanently deleted. Continue? This cannot be undone.",
+      "confirm": "Delete"
+    },
+    "batchDeleteConfirm": {
+      "title": "Delete Operation Logs",
+      "description": "{count} selected operation logs will be permanently deleted. Continue? This cannot be undone.",
+      "confirm": "Delete"
+    },
+    "messages": {
+      "deleted": "Operation log deleted successfully",
+      "batchDeleted": "Operation logs deleted successfully"
+    },
+    "errors": {
+      "operationFailed": "Operation failed, please try again later",
+      "deleteFailed": "Failed to delete operation log"
     }
   }
 }

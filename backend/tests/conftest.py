@@ -15,6 +15,7 @@ from app.main import app
 from app.models import (
     Item,
     Menu,
+    OperationLog,
     Permission,
     Role,
     RoleGrantLink,
@@ -30,7 +31,16 @@ def db() -> Generator[Session]:
     with Session(engine) as session:
         init_db(session)
         yield session
-        for model in (RoleGrantLink, UserRoleLink, Item, Menu, Permission, Role, User):
+        for model in (
+            RoleGrantLink,
+            UserRoleLink,
+            Item,
+            Menu,
+            Permission,
+            Role,
+            User,
+            OperationLog,
+        ):
             session.execute(delete(model))
         session.commit()
         init_db(session)

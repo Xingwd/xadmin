@@ -381,6 +381,80 @@ export type NewPassword = {
 };
 
 /**
+ * OperationLogBatchDelete
+ */
+export type OperationLogBatchDelete = {
+    /**
+     * Ids
+     */
+    ids?: Array<string>;
+};
+
+/**
+ * OperationLogPublic
+ */
+export type OperationLogPublic = {
+    /**
+     * User Id
+     */
+    user_id?: string | null;
+    /**
+     * Username
+     */
+    username?: string | null;
+    /**
+     * Permission Code
+     */
+    permission_code?: string | null;
+    /**
+     * Menu Code
+     */
+    menu_code?: string | null;
+    /**
+     * Title
+     */
+    title?: string | null;
+    /**
+     * Request Method
+     */
+    request_method?: string | null;
+    /**
+     * Request Path
+     */
+    request_path?: string | null;
+    /**
+     * Request Query Params
+     */
+    request_query_params?: string | null;
+    /**
+     * Response Status Code
+     */
+    response_status_code?: number | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
+ * OperationLogsPublic
+ */
+export type OperationLogsPublic = {
+    /**
+     * Data
+     */
+    data: Array<OperationLogPublic>;
+    /**
+     * Count
+     */
+    count: number;
+};
+
+/**
  * OrderDirection
  */
 export type OrderDirection = 'asc' | 'desc';
@@ -1309,6 +1383,41 @@ export type usersCreateUserResponses = {
 
 export type usersCreateUserResponse = usersCreateUserResponses[keyof usersCreateUserResponses];
 
+export type usersReadMyOperationLogsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+        order_direction?: OrderDirection;
+    };
+    url: '/api/v1/users/operation-logs';
+};
+
+export type usersReadMyOperationLogsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type usersReadMyOperationLogsError = usersReadMyOperationLogsErrors[keyof usersReadMyOperationLogsErrors];
+
+export type usersReadMyOperationLogsResponses = {
+    /**
+     * Successful Response
+     */
+    200: OperationLogsPublic;
+};
+
+export type usersReadMyOperationLogsResponse = usersReadMyOperationLogsResponses[keyof usersReadMyOperationLogsResponses];
+
 export type usersDeleteUserMeData = {
     body?: never;
     path?: never;
@@ -2075,6 +2184,160 @@ export type permissionsUpdatePermissionResponses = {
 };
 
 export type permissionsUpdatePermissionResponse = permissionsUpdatePermissionResponses[keyof permissionsUpdatePermissionResponses];
+
+export type operationLogsReadOperationLogsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+        /**
+         * Order By
+         */
+        order_by?: string | null;
+        order_direction?: OrderDirection;
+        /**
+         * Quick Search
+         *
+         * Quick search
+         */
+        quick_search?: string | null;
+        /**
+         * Username
+         *
+         * Filter by username
+         */
+        username?: string | null;
+        /**
+         * Request Method
+         *
+         * Filter by request method
+         */
+        request_method?: string | null;
+        /**
+         * Response Status Code
+         *
+         * Filter by response status code
+         */
+        response_status_code?: number | null;
+        /**
+         * Status Class
+         *
+         * Filter by status class, e.g. 2xx or 4xx
+         */
+        status_class?: string | null;
+    };
+    url: '/api/v1/operation-logs/';
+};
+
+export type operationLogsReadOperationLogsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type operationLogsReadOperationLogsError = operationLogsReadOperationLogsErrors[keyof operationLogsReadOperationLogsErrors];
+
+export type operationLogsReadOperationLogsResponses = {
+    /**
+     * Successful Response
+     */
+    200: OperationLogsPublic;
+};
+
+export type operationLogsReadOperationLogsResponse = operationLogsReadOperationLogsResponses[keyof operationLogsReadOperationLogsResponses];
+
+export type operationLogsDeleteOperationLogData = {
+    body?: never;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/operation-logs/{id}';
+};
+
+export type operationLogsDeleteOperationLogErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type operationLogsDeleteOperationLogError = operationLogsDeleteOperationLogErrors[keyof operationLogsDeleteOperationLogErrors];
+
+export type operationLogsDeleteOperationLogResponses = {
+    /**
+     * Successful Response
+     */
+    200: Message;
+};
+
+export type operationLogsDeleteOperationLogResponse = operationLogsDeleteOperationLogResponses[keyof operationLogsDeleteOperationLogResponses];
+
+export type operationLogsReadOperationLogData = {
+    body?: never;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/operation-logs/{id}';
+};
+
+export type operationLogsReadOperationLogErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type operationLogsReadOperationLogError = operationLogsReadOperationLogErrors[keyof operationLogsReadOperationLogErrors];
+
+export type operationLogsReadOperationLogResponses = {
+    /**
+     * Successful Response
+     */
+    200: OperationLogPublic;
+};
+
+export type operationLogsReadOperationLogResponse = operationLogsReadOperationLogResponses[keyof operationLogsReadOperationLogResponses];
+
+export type operationLogsDeleteOperationLogsBatchData = {
+    body: OperationLogBatchDelete;
+    path?: never;
+    query?: never;
+    url: '/api/v1/operation-logs/batch-delete';
+};
+
+export type operationLogsDeleteOperationLogsBatchErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type operationLogsDeleteOperationLogsBatchError = operationLogsDeleteOperationLogsBatchErrors[keyof operationLogsDeleteOperationLogsBatchErrors];
+
+export type operationLogsDeleteOperationLogsBatchResponses = {
+    /**
+     * Successful Response
+     */
+    200: Message;
+};
+
+export type operationLogsDeleteOperationLogsBatchResponse = operationLogsDeleteOperationLogsBatchResponses[keyof operationLogsDeleteOperationLogsBatchResponses];
 
 export type utilsTestEmailData = {
     body?: never;

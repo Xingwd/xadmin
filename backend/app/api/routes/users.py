@@ -16,10 +16,12 @@ from app.core.config import settings
 from app.core.permissions import PermissionCode
 from app.core.security import get_password_hash, verify_password
 from app.crud import menu as menu_crud
+from app.crud import operation_log as operation_log_crud
 from app.crud import role as role_crud
 from app.models import (
     Item,
     Message,
+    OperationLogsPublic,
     UpdatePassword,
     User,
     UserCreate,
@@ -122,6 +124,26 @@ def create_user(
             html_content=email_data.html_content,
         )
     return user
+
+
+@router.get("/operation-logs", response_model=OperationLogsPublic)
+def read_my_operation_logs(
+    session: SessionDep,
+    current_user: CurrentUser,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=1000),
+    order_direction: OrderDirection = Query(OrderDirection.desc),
+) -> OperationLogsPublic:
+    """Read the current user's own operation logs. Authentication only."""
+    if current_user.id is None:
+        raise HTTPException(status_code=400, detail="Current user id is missing")
+    return operation_log_crud.get_user_operation_logs(
+        session=session,
+        user_id=current_user.id,
+        skip=skip,
+        limit=limit,
+        order_direction=order_direction,
+    )
 
 
 @router.get("/me", response_model=UserMePublic)

@@ -1,7 +1,7 @@
 from sqlmodel import SQLModel
 
 # for 'alembic autogenerate' support
-from . import link, menu, permission, role, security, user  # noqa
+from . import link, menu, operation_log, permission, role, security, user  # noqa
 from .link import RoleGrantLink, UserRoleLink
 from .menu import (
     Menu,
@@ -13,6 +13,12 @@ from .menu import (
     MenuTreesPublic,
     MenuUpdate,
     UserMenuTreePublic,
+)
+from .operation_log import (
+    OperationLog,
+    OperationLogCreate,
+    OperationLogPublic,
+    OperationLogsPublic,
 )
 from .permission import (
     Permission,
@@ -77,6 +83,10 @@ __all__ = [
     "MenuUpdate",
     "Message",
     "NewPassword",
+    "OperationLog",
+    "OperationLogCreate",
+    "OperationLogPublic",
+    "OperationLogsPublic",
     "Permission",
     "PermissionBase",
     "PermissionCreate",
