@@ -1,33 +1,27 @@
-import { readFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
+import { icons as lucideCollection } from '@iconify-json/lucide'
 import { addTemplate, defineNuxtModule } from 'nuxt/kit'
 
-export interface ModuleOptions {
-  prefix?: string
-}
+/** Bare local Lucide icon names (e.g. `star`), shared with the menu icon picker. */
+export const lucideIconNames = Object.keys(lucideCollection.icons).sort()
+
+/** `@nuxt/icon` client bundle entries (`lucide:star`), bundled locally. */
+export const lucideCollectionIcons = lucideIconNames.map((name) => `lucide:${name}`)
 
 /**
  * Expose the local Lucide icon name list to the app so the menu icon picker can
  * offer exactly the icons that are bundled by `@nuxt/icon` (no remote Iconify API).
  */
-export default defineNuxtModule<ModuleOptions>({
+export default defineNuxtModule({
   meta: {
     name: 'lucide-icons',
     configKey: 'lucideIcons',
   },
   setup(_options, nuxt) {
-    const require = createRequire(import.meta.url)
-    const iconsPath = require.resolve('@iconify-json/lucide/icons.json')
-    const collection = JSON.parse(readFileSync(iconsPath, 'utf-8')) as {
-      icons: Record<string, unknown>
-    }
-    const names = Object.keys(collection.icons).sort()
-
     addTemplate({
       filename: 'lucide-icon-names.ts',
       write: true,
       getContents: () =>
-        `export const lucideIconNames = ${JSON.stringify(names)} as const\n`,
+        `export const lucideIconNames = ${JSON.stringify(lucideIconNames)} as const\n`,
     })
 
     nuxt.options.alias ||= {}

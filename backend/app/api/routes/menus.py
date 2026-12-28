@@ -64,6 +64,10 @@ def _validate_menu(
         parent = crud.get_menu_by_id(session=session, id=parent_id)
         if parent is None:
             raise HTTPException(status_code=400, detail="Parent menu not found")
+        if parent.menu_item_type is not None:
+            raise HTTPException(
+                status_code=400, detail="Parent menu must be a directory"
+            )
         if menu_id is not None:
             cursor: Menu | None = parent
             while cursor is not None:
@@ -86,12 +90,6 @@ def _validate_menu(
                 status_code=400, detail="Visibility permission not found"
             )
 
-    if component and not _is_logical_component_name(component):
-        raise HTTPException(
-            status_code=400,
-            detail="Menu component must be a logical component name",
-        )
-
     if icon and not icon.startswith("i-lucide-"):
         raise HTTPException(status_code=400, detail="Menu icon must use i-lucide-*")
 
@@ -106,6 +104,11 @@ def _validate_menu(
                 status_code=400,
                 detail="Menu component must be a logical component name",
             )
+    elif component and not _is_logical_component_name(component):
+        raise HTTPException(
+            status_code=400,
+            detail="Menu component must be a logical component name",
+        )
     if menu_item_type in (MenuItemType.iframe, MenuItemType.link) and not url:
         raise HTTPException(
             status_code=400, detail="An iframe/link menu requires a url"

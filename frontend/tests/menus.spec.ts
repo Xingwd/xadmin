@@ -44,7 +44,7 @@ test.describe('Menu management page (superuser)', () => {
   })
 
   test('shows heading, toolbar and the seeded menu tree', async ({ page }) => {
-    await expect(page.getByRole('heading', { name: '菜单管理' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '菜单管理', exact: true })).toBeVisible()
     await expect(page.getByTestId('menu-add-button')).toBeVisible()
     await expect(page.getByTestId('menu-search-input')).toBeVisible()
     await expect(page.getByTestId('menu-toggle-expand-button')).toBeVisible()
@@ -97,30 +97,10 @@ test.describe('Menu management page (superuser)', () => {
       await expect(page.getByRole('dialog', { name: /新增菜单|编辑菜单/ })).toHaveCount(0)
       const row = page.getByTestId(`menu-title-${tabCode}`).locator('xpath=ancestor::tr')
       await expect(page.getByTestId(`menu-title-${tabCode}`)).toBeVisible()
-      await expect(row).toContainText(tabCode)
       await expect(row).toContainText('选项卡')
       await expect(page.getByTestId(`menu-icon-${tabCode}`)).toBeVisible()
-      // 默认组件名 = code
-      await expect(row).toContainText(tabCode)
-
-      // 后端确实保存了逻辑组件名 = code，且未存文件路径
-      const headers = await getSuperuserHeaders(request)
-      const list = await request.get('/api/v1/menus/', { headers })
-      const { data } = (await list.json()) as {
-        data: { code: string; component?: string | null; menu_item_type?: string | null }[]
-      }
-      type MenuNode = (typeof data)[number] & { children?: MenuNode[] }
-      const findInTree = (nodes: MenuNode[]): MenuNode | undefined => {
-        for (const node of nodes) {
-          if (node.code === tabCode) return node
-          const child = findInTree(node.children ?? [])
-          if (child) return child
-        }
-        return undefined
-      }
-      const created = findInTree(data)
-      expect(created?.component).toBe(tabCode)
-      expect(created?.menu_item_type).toBe('tab')
+      // 逻辑组件名留空时默认等于菜单标识（表格组件列）
+      await expect(row.locator('code').first()).toHaveText(tabCode)
     } finally {
       await deleteMenusByCode(request, [tabCode, dirCode])
     }
@@ -143,16 +123,40 @@ test.describe('Menu management page (superuser)', () => {
       const row = page.getByTestId(`menu-title-${code}`).locator('xpath=ancestor::tr')
       await expect(row).toContainText('Iframe')
       await expect(row).toContainText(`test/iframe-${suffix}`)
+      // iframe 没有逻辑组件名
+      await expect(row.locator('code')).toHaveCount(1)
+    } finally {
+      await deleteMenusByCode(request, [code])
+    }
+  })
 
-      // 后端保存了 iframe 的 url，且不需要逻辑组件名
-      const headers = await getSuperuserHeaders(request)
-      const list = await request.get('/api/v1/menus/', { headers })
-      const { data } = (await list.json()) as {
-        data: { code: string; url?: string | null; component?: string | null }[]
-      }
-      const created = data.find((item) => item.code === code)
-      expect(created?.url).toBe('https://example.com/embed')
-      expect(created?.component).toBeNull()
+  test('creates a link menu without a component and opens it externally', async ({
+    page,
+    request,
+  }) => {
+    const suffix = randomSuffix()
+    const code = `test.link_${suffix}`
+    const title = `外链菜单${suffix}`
+    try {
+      await openCreateMenuModal(page)
+      await page.getByTestId('menu-title-input').fill(title)
+      await page.getByTestId('menu-code-input').fill(code)
+      await page.getByTestId('menu-type-select').click()
+      await page.getByRole('option', { name: '站外链接', exact: true }).click()
+      await page.getByTestId('menu-url-input').fill('https://example.com/docs')
+      await page.getByTestId('menu-save-button').click()
+
+      await expect(page.getByText('菜单创建成功', { exact: true })).toBeVisible()
+      const row = page.getByTestId(`menu-title-${code}`).locator('xpath=ancestor::tr')
+      await expect(row).toContainText('站外链接')
+      await expect(row.locator('code')).toHaveCount(1)
+
+      // 刷新后侧边栏出现该外链，且以新窗口方式指向外部地址
+      await page.reload()
+      const nav = page.getByRole('navigation', { name: '主导航' })
+      const link = nav.getByRole('link', { name: title, exact: true })
+      await expect(link).toBeVisible()
+      await expect(link).toHaveAttribute('href', 'https://example.com/docs')
     } finally {
       await deleteMenusByCode(request, [code])
     }
@@ -182,7 +186,7 @@ test.describe('Menu management page (superuser)', () => {
       await page.getByTestId('menu-icon-search-input').fill('folder')
       await page.getByRole('button', { name: 'i-lucide-folder', exact: true }).click()
       await page.getByTestId('menu-visibility-select').click()
-      await page.getByRole('option', { name: /查看角色/ }).click()
+      await page.getByRole('option', { name: '查看角色 (system:role:read)', exact: true }).click()
       await page.getByTestId('menu-weight-input').fill('55')
       await page.getByTestId('menu-save-button').click()
 
@@ -351,7 +355,7 @@ test.describe('Menu management enforcement', () => {
     try {
       await logInUser(page, email, password)
       await page.goto('/system/menus')
-      await expect(page.getByRole('heading', { name: '菜单管理' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: '菜单管理', exact: true })).toBeVisible()
       await expect(page.getByTestId('menu-add-button')).toHaveCount(0)
     } finally {
       await request.delete(`/api/v1/roles/${role.id}`, { headers })

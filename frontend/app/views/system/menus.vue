@@ -40,6 +40,20 @@ const {
   },
 )
 
+// 父级选择器始终基于完整菜单树，搜索过滤后的扁平结果不能作为父级来源
+const fullMenus = ref<MenuTreePublic[]>([])
+
+async function loadFullMenus() {
+  try {
+    const result = await MenusService.readMenus()
+    if (result.response?.ok && result.data) {
+      fullMenus.value = result.data.data
+    }
+  } catch {
+    // 搜索期间完整树加载失败时退回当前过滤结果
+  }
+}
+
 const permissionOptions = ref<PermissionOption[]>([])
 const permissionTitleById = computed(() => {
   const map = new Map<string, string>()
@@ -62,6 +76,7 @@ async function loadPermissionOptions() {
 
 onMounted(() => {
   void loadPermissionOptions()
+  void loadFullMenus()
 })
 
 const rows = computed(() => menus.value?.data ?? [])
@@ -172,6 +187,7 @@ function openDelete(menu: MenuTreePublic) {
 async function onChanged() {
   await refresh()
   await loadPermissionOptions()
+  await loadFullMenus()
   // 菜单变更后立即重新拉取 /users/me，让侧边栏与可访问路由同步更新
   await useAuthStore().fetchMe()
 }
@@ -491,7 +507,7 @@ useSeoMeta({ title: () => `${t('shell.nav.menus')} - ${t('app.title')}` })
     <MenusMenuFormModal
       v-model:open="formOpen"
       :menu="editingMenu"
-      :tree="rows"
+      :tree="fullMenus.length ? fullMenus : rows"
       :default-parent-id="defaultParentId"
       @saved="onChanged"
     />

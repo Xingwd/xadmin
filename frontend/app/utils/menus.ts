@@ -34,6 +34,10 @@ export function isMenuDirectory(menu: MenuNode): boolean {
   return !menu.menu_item_type
 }
 
+function menuRoutePath(menu: MenuNode): string {
+  return resolveMenuPath(menu.path, menu.code.replaceAll('.', '/'))
+}
+
 /**
  * Flatten the visible menu tree into leaf routes. Directories are containers
  * only; tab and iframe menus produce internal routes, while link menus point
@@ -46,10 +50,9 @@ export function flattenMenuRoutes(menus: MenuNode[]): ResolvedMenuRoute[] {
       routes.push(...flattenMenuRoutes(menu.children ?? []))
       continue
     }
-    const defaultPath = menu.code.replaceAll('.', '/')
     if (menu.menu_item_type === 'tab') {
       routes.push({
-        path: resolveMenuPath(menu.path, defaultPath),
+        path: menuRoutePath(menu),
         name: menu.code,
         kind: 'tab',
         componentKey: menu.component || menu.code,
@@ -60,7 +63,7 @@ export function flattenMenuRoutes(menus: MenuNode[]): ResolvedMenuRoute[] {
     }
     if (menu.menu_item_type === 'iframe') {
       routes.push({
-        path: resolveMenuPath(menu.path, defaultPath),
+        path: menuRoutePath(menu),
         name: menu.code,
         kind: 'iframe',
         componentKey: null,
@@ -114,9 +117,8 @@ export function buildNavigationItems(menus: MenuNode[]): NavigationMenuItem[] {
       })
       continue
     }
-    const defaultPath = menu.code.replaceAll('.', '/')
     if (menu.menu_item_type === 'tab' || menu.menu_item_type === 'iframe') {
-      const to = resolveMenuPath(menu.path, defaultPath)
+      const to = menuRoutePath(menu)
       items.push({
         label: menu.title,
         icon: menu.icon ?? undefined,
@@ -138,28 +140,8 @@ export function buildNavigationItems(menus: MenuNode[]): NavigationMenuItem[] {
   return items
 }
 
-/** Flatten the menu tree into indented options for the parent selector. */
-export function flattenMenuOptions(
-  menus: MenuTreePublic[],
-  depth = 0,
-  excludeIds: Set<string> = new Set(),
-): { label: string; value: string }[] {
-  const options: { label: string; value: string }[] = []
-  for (const menu of menus) {
-    if (excludeIds.has(menu.id)) continue
-    options.push({
-      label: `${'\u3000'.repeat(depth)}${menu.title} (${menu.code})`,
-      value: menu.id,
-    })
-    if (menu.children?.length) {
-      options.push(...flattenMenuOptions(menu.children, depth + 1, excludeIds))
-    }
-  }
-  return options
-}
-
-/** Collect the ids of a menu and all its descendants (for cycle-safe parent options). */
-export function collectMenuIds(
+/** Select a menu and its whole subtree so it can be excluded from parent options. */
+export function subtreeMenuIds(
   menus: MenuTreePublic[],
   excludeId?: string,
 ): Set<string> {

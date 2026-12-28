@@ -47,17 +47,17 @@ const treeItems = computed<ParentNode[]>(() => {
   ]
 })
 
-function findNode(nodes: ParentNode[], id: string | null): ParentNode | undefined {
+function findNodeByMenuId(nodes: ParentNode[], id: string | null): ParentNode | undefined {
   for (const node of nodes) {
     if (node.menuId === id) return node
-    const found = findNode(node.children ?? [], id)
+    const found = findNodeByMenuId(node.children ?? [], id)
     if (found) return found
   }
   return undefined
 }
 
 const selectedNode = computed(
-  () => findNode(treeItems.value, props.modelValue) ?? treeItems.value[0]!,
+  () => findNodeByMenuId(treeItems.value, props.modelValue) ?? treeItems.value[0]!,
 )
 const selectedLabel = computed(
   () => selectedNode.value?.label ?? t('menus.fields.parentRoot'),

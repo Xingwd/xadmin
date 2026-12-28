@@ -1,13 +1,4 @@
-import { readFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
-
-const require = createRequire(import.meta.url)
-const lucideCollection = JSON.parse(
-  readFileSync(require.resolve('@iconify-json/lucide/icons.json'), 'utf-8'),
-) as { icons: Record<string, unknown> }
-const lucideIcons = Object.keys(lucideCollection.icons).map(
-  (name) => `lucide:${name}`,
-)
+import { lucideCollectionIcons } from './modules/lucide-icons'
 
 export default defineNuxtConfig({
   ssr: false,
@@ -25,7 +16,7 @@ export default defineNuxtConfig({
     // 并关闭远程 Iconify API 回退，离线也能渲染任意 `i-lucide-*` 图标。
     provider: 'none',
     clientBundle: {
-      icons: lucideIcons,
+      icons: lucideCollectionIcons,
       sizeLimitKb: 0,
     },
   },

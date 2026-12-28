@@ -285,11 +285,38 @@ def test_create_iframe_menu_requires_url(
         json={
             "code": f"test.nourl_{random_lower_string()[:8]}",
             "title": "缺链接",
-            "menu_item_type": "link",
+            "menu_item_type": "iframe",
+            "path": "test/nourl",
         },
     )
     assert r.status_code == 400
     assert r.json()["detail"] == "An iframe/link menu requires a url"
+
+
+def test_parent_menu_must_be_a_directory(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    parent = client.post(
+        f"{settings.API_V1_STR}/menus/",
+        headers=superuser_token_headers,
+        json={
+            "code": f"test.tab_parent_{random_lower_string()[:8]}",
+            "title": "页面不能作为父级",
+            "menu_item_type": "tab",
+            "path": "test/tab-parent",
+        },
+    ).json()
+    r = client.post(
+        f"{settings.API_V1_STR}/menus/",
+        headers=superuser_token_headers,
+        json={
+            "code": f"test.child_{random_lower_string()[:8]}",
+            "title": "子菜单",
+            "parent_id": parent["id"],
+        },
+    )
+    assert r.status_code == 400
+    assert r.json()["detail"] == "Parent menu must be a directory"
 
 
 def test_create_menu_duplicate_code_and_unknown_parent(
@@ -341,10 +368,8 @@ def test_update_menu_fields_and_reject_cycles(
         headers=superuser_token_headers,
         json={
             "code": child_code,
-            "title": "子页面",
+            "title": "子目录",
             "parent_id": parent["id"],
-            "menu_item_type": "tab",
-            "path": "test/child",
         },
     ).json()
 
@@ -357,9 +382,7 @@ def test_update_menu_fields_and_reject_cycles(
         f"{settings.API_V1_STR}/menus/{child['id']}",
         headers=superuser_token_headers,
         json={
-            "title": "改名页面",
-            "path": "test/renamed",
-            "component": "custom.component",
+            "title": "改名目录",
             "visibility_permission_id": permission_id,
             "weight": 42,
             "status": False,
@@ -367,9 +390,7 @@ def test_update_menu_fields_and_reject_cycles(
     )
     assert r.status_code == 200
     updated = r.json()
-    assert updated["title"] == "改名页面"
-    assert updated["path"] == "test/renamed"
-    assert updated["component"] == "custom.component"
+    assert updated["title"] == "改名目录"
     assert updated["visibility_permission_id"] == permission_id
     assert updated["weight"] == 42
     assert updated["status"] is False
@@ -382,6 +403,36 @@ def test_update_menu_fields_and_reject_cycles(
     )
     assert r.status_code == 400
     assert r.json()["detail"] == "Parent menu cannot be a descendant"
+
+
+def test_update_tab_menu_fields(
+    client: TestClient, superuser_token_headers: dict[str, str]
+) -> None:
+    code = f"test.tabupd_{random_lower_string()[:8]}"
+    created = client.post(
+        f"{settings.API_V1_STR}/menus/",
+        headers=superuser_token_headers,
+        json={
+            "code": code,
+            "title": "原始页面",
+            "menu_item_type": "tab",
+            "path": "test/orig",
+        },
+    ).json()
+    r = client.put(
+        f"{settings.API_V1_STR}/menus/{created['id']}",
+        headers=superuser_token_headers,
+        json={
+            "title": "改名页面",
+            "path": "test/renamed",
+            "component": "custom.component",
+        },
+    )
+    assert r.status_code == 200
+    updated = r.json()
+    assert updated["title"] == "改名页面"
+    assert updated["path"] == "test/renamed"
+    assert updated["component"] == "custom.component"
 
 
 def test_update_tab_menu_keeps_default_component_in_sync_with_code(

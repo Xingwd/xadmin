@@ -129,11 +129,11 @@ const permissionItems = computed(() => [
   })),
 ])
 
-const DEFAULT_COMPONENT = computed(() => state.code.trim() || state.title.trim())
+const DEFAULT_COMPONENT = computed(() => state.code.trim())
 
 const excludedParentIds = computed(() => {
   if (!props.menu) return new Set<string>()
-  return collectMenuIds(props.tree, props.menu.id)
+  return subtreeMenuIds(props.tree, props.menu.id)
 })
 
 const isExternal = computed(
@@ -166,7 +166,9 @@ function resetForm() {
   state.code = menu?.code ?? ''
   state.itemType = menu?.menu_item_type ?? 'dir'
   state.path = menu?.path ?? ''
-  state.component = menu?.component ?? ''
+  // 逻辑组件名等于 code 时视为默认值，留空让后端按 code 推导并在改 code 时保持同步
+  state.component =
+    menu?.component && menu.component !== menu.code ? menu.component : ''
   state.url = menu?.url ?? ''
   state.icon = menu?.icon ?? null
   state.visibilityPermissionId = menu?.visibility_permission_id ?? ALL_USERS
