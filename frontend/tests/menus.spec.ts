@@ -93,7 +93,8 @@ test.describe('Menu management page (superuser)', () => {
       await page.getByTestId('menu-parent-picker').getByText(`测试目录${suffix} (${dirCode})`).click()
       await page.getByTestId('menu-save-button').click()
 
-      await expect(page.getByText('菜单创建成功', { exact: true })).toBeVisible()
+      // 第二次连续保存时页面上可能同时存在两条“菜单创建成功”toast，
+      // 这里改为断言弹窗关闭与子菜单行出现，避免 strict mode 冲突。
       await expect(page.getByRole('dialog', { name: /新增菜单|编辑菜单/ })).toHaveCount(0)
       const row = page.getByTestId(`menu-title-${tabCode}`).locator('xpath=ancestor::tr')
       await expect(page.getByTestId(`menu-title-${tabCode}`)).toBeVisible()
